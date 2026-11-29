@@ -3044,7 +3044,7 @@ export const PageEditorPage: React.FC = () => {
         </div>
 
         {/* Right Column: Embedded Real-time Website Preview (6 cols, sticky) */}
-        <div className="lg:col-span-6 sticky top-20 space-y-3">
+        <div className="lg:col-span-6 lg:sticky lg:top-4 space-y-3">
           {/* Viewport Control Bar */}
           <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
             <div className="flex items-center gap-2">

@@ -1,24 +1,42 @@
 import { resolveRegion } from "@/config/region";
-import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { getPublicSiteSettings, getPublicMenu, getPublicPage } from "@/lib/cms";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Cookie Policy — Nexora",
-  description:
-    "Explanation of cookie usage, consent management, and regional privacy preferences on the Nexora platform.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const region = resolveRegion();
+  const cmsPage = await getPublicPage("cookies", region.code);
+  if (cmsPage) {
+    return {
+      title: cmsPage.metaTitle || cmsPage.title || "Cookie Policy — Nexora",
+      description:
+        cmsPage.metaDescription ||
+        "Explanation of cookie usage, consent management, and regional privacy preferences on the Nexora platform.",
+      alternates: { canonical: cmsPage.canonicalUrl || undefined },
+      robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
+    };
+  }
+  return {
+    title: "Cookie Policy — Nexora",
+    description:
+      "Explanation of cookie usage, consent management, and regional privacy preferences on the Nexora platform.",
+  };
+}
 
 export default async function CookiePolicyPage() {
   const region = resolveRegion();
 
-  const [siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+    getPublicPage("cookies", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
   ]);
+
+  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
@@ -28,6 +46,11 @@ export default async function CookiePolicyPage() {
         menu={headerMenu}
       />
 
+      {hasCmsBlocks ? (
+        <main className="flex-1">
+          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+        </main>
+      ) : (
       <main className="flex-1 py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 space-y-3">
@@ -83,6 +106,7 @@ export default async function CookiePolicyPage() {
           </div>
         </div>
       </main>
+      )}
 
       <Footer settings={siteSettings} />
     </div>

@@ -5,26 +5,18 @@ import {
 } from "../../store/api/adminApi";
 import type { RedirectRule } from "../../types";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import { toast } from "../../utils/toast";
 import {
   ArrowLeftRight,
   Plus,
   Trash2,
   Edit2,
-  ExternalLink,
-  ShieldCheck,
   Check,
   X,
-  Sparkles,
   Link2,
 } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "../../components/ui/Card";
+import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { SearchInput } from "../../components/ui/SearchInput";
@@ -168,7 +160,7 @@ export const RedirectsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -396,7 +388,8 @@ export const RedirectsPage: React.FC = () => {
 
       {/* Create / Edit Modal Dialog */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-100">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-100">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
@@ -519,6 +512,7 @@ export const RedirectsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Delete Rule Confirmation Dialog */}

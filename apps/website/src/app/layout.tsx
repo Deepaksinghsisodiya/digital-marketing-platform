@@ -9,13 +9,7 @@ import { MobileStickyBar } from "../components/layout/MobileStickyBar";
 import { FloatingWhatsApp } from "../components/layout/FloatingWhatsApp";
 import { ToastProvider } from "../components/ui/ToastProvider";
 import { ScrollProgressBar } from "../components/motion/ScrollProgressBar";
-import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
-import { getPublicSiteSettings, getPublicTheme } from "../lib/cms";
-import {
-  TEAL_CORAL_PRESET,
-  resolveTheme,
-  themeToCss,
-} from "@nexora/design-tokens";
+import { getPublicSiteSettings } from "../lib/cms";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -35,6 +29,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSiteSettings();
   const company = settings?.companyName || "Nexora";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  let defaultOgImageUrl: string | undefined;
+  if (settings?.sectionVisibilityJson) {
+    try {
+      const parsed = JSON.parse(settings.sectionVisibilityJson);
+      if (typeof parsed.defaultOgImageUrl === "string" && parsed.defaultOgImageUrl.trim()) {
+        defaultOgImageUrl = parsed.defaultOgImageUrl.trim();
+      }
+    } catch {
+      // safe fallback
+    }
+  }
   return {
     metadataBase: new URL(siteUrl),
     title: {
@@ -51,12 +56,14 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       siteName: company,
       url: siteUrl,
+      images: defaultOgImageUrl ? [{ url: defaultOgImageUrl }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: `${company} | Enterprise Digital Marketing & Growth Platform`,
       description:
         "A unified enterprise digital marketing and growth execution platform.",
+      images: defaultOgImageUrl ? [defaultOgImageUrl] : undefined,
     },
   };
 }
@@ -68,20 +75,7 @@ export default async function RootLayout({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
-  const [settings, publicTheme] = await Promise.all([
-    getPublicSiteSettings(),
-    getPublicTheme("website"),
-  ]);
-
-  const resolvedTheme = resolveTheme(
-    (publicTheme?.config as Parameters<typeof resolveTheme>[0]) ?? null,
-  );
-  const darkThemes = new Set(["dark-charcoal-neon-lime", "modern-growth", "electric-indigo"]);
-  const effectiveTheme = darkThemes.has(resolvedTheme.slug || publicTheme?.themeId || "")
-    ? TEAL_CORAL_PRESET
-    : resolvedTheme;
-  const activeTheme = effectiveTheme.slug || TEAL_CORAL_PRESET.slug;
-  const themeCss = themeToCss(effectiveTheme, { mode: "light" });
+  const settings = await getPublicSiteSettings();
 
   let trackingCodes: {
     gtmContainerId?: string;
@@ -91,6 +85,21 @@ export default async function RootLayout({
   } = {};
 
   let animationMode = "full";
+  let siteControls: {
+    showWhatsAppWidget?: boolean;
+    showMobileStickyBar?: boolean;
+    showCookieBanner?: boolean;
+    cookieBannerTitle?: string;
+    cookieBannerMessage?: string;
+  } = {};
+
+  if (settings?.sectionVisibilityJson) {
+    try {
+      siteControls = JSON.parse(settings.sectionVisibilityJson);
+    } catch {
+      // safe fallback
+    }
+  }
 
   if (settings?.trackingCodesJson) {
     try {
@@ -131,7 +140,6 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      data-theme={activeTheme}
       data-animation-mode={animationMode}
       suppressHydrationWarning
     >
@@ -169,30 +177,31 @@ export default async function RootLayout({
             />
           </noscript>
         )}
-        {themeCss ? (
-          <style
-            id="nexora-theme-tokens"
-            suppressHydrationWarning
-            dangerouslySetInnerHTML={{ __html: themeCss }}
-          />
-        ) : null}
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ToastProvider />
           <ScrollProgressBar />
           <div className="flex min-h-screen flex-col pb-20 lg:pb-0">
             {children}
           </div>
-          <CookieBanner />
-          <FloatingWhatsApp
-            phone={settings?.supportPhone}
-            companyName={settings?.companyName}
-          />
-          <ThemeSwitcher />
-          <MobileStickyBar
-            supportPhone={settings?.supportPhone}
-            bookingUrl={settings?.bookingUrl || "/book-a-call"}
-            companyName={settings?.companyName}
-          />
+          {siteControls.showCookieBanner !== false && (
+            <CookieBanner
+              title={siteControls.cookieBannerTitle}
+              message={siteControls.cookieBannerMessage}
+            />
+          )}
+          {siteControls.showWhatsAppWidget !== false && (
+            <FloatingWhatsApp
+              phone={settings?.supportPhone}
+              companyName={settings?.companyName}
+            />
+          )}
+          {siteControls.showMobileStickyBar !== false && (
+            <MobileStickyBar
+              supportPhone={settings?.supportPhone}
+              bookingUrl={settings?.bookingUrl || "/book-a-call"}
+              companyName={settings?.companyName}
+            />
+          )}
         </NextIntlClientProvider>
       </body>
     </html>

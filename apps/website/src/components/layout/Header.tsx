@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
             <div className="flex flex-col min-w-0">
-              <span className="font-black text-slate-900 text-sm sm:text-base tracking-tight leading-none group-hover:text-teal-700 transition-colors truncate max-w-[160px] sm:max-w-[260px] md:max-w-none">
+              <span className="font-black text-slate-900 text-sm sm:text-base tracking-tight leading-none group-hover:text-primary transition-colors truncate max-w-[160px] sm:max-w-[260px] md:max-w-none">
                 {companyName}
               </span>
               {tagline && (
@@ -229,8 +229,8 @@ export const Header: React.FC<HeaderProps> = ({
                       type="button"
                       className={`h-full px-3 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary relative ${
                         activeDropdown === dropdownKey || isItemActive
-                          ? "text-teal-700 font-bold"
-                          : "hover:text-teal-700 hover:bg-slate-50/70"
+                          ? "text-primary font-bold"
+                          : "hover:text-primary hover:bg-slate-50/70"
                       }`}
                       aria-expanded={activeDropdown === dropdownKey}
                       aria-haspopup="true"
@@ -244,12 +244,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 ${
                           activeDropdown === dropdownKey
-                            ? "rotate-180 text-teal-700"
+                            ? "rotate-180 text-primary"
                             : "text-slate-400"
                         }`}
                       />
                       {(activeDropdown === dropdownKey || isItemActive) && (
-                        <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-teal-600 z-10" />
+                        <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-primary z-10" />
                       )}
                     </button>
 
@@ -270,7 +270,7 @@ export const Header: React.FC<HeaderProps> = ({
                           {item.url && (
                             <Link
                               href={item.url}
-                              className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-hover transition-colors"
                             >
                               <span>Explore all {item.label}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -290,11 +290,11 @@ export const Header: React.FC<HeaderProps> = ({
                             <Link
                               key={child.id || child.url}
                               href={child.url}
-                              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold text-slate-700 hover:text-teal-700 hover:bg-teal-50/70 hover:border-teal-100 transition-all group"
+                              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group"
                             >
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-teal-600 transition-colors shrink-0" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-primary transition-colors shrink-0" />
                               <span className="leading-snug">{child.label}</span>
-                              <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-teal-700 transition-all shrink-0" />
+                              <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
                             </Link>
                           ))}
                         </div>
@@ -311,13 +311,13 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <Link
                     href={item.url}
-                    className={`h-full px-3 flex items-center transition-colors whitespace-nowrap shrink-0 relative hover:text-teal-700 ${
-                      isItemActive ? "text-teal-700 font-bold" : "hover:bg-slate-50/70"
+                    className={`h-full px-3 flex items-center transition-colors whitespace-nowrap shrink-0 relative hover:text-primary ${
+                      isItemActive ? "text-primary font-bold" : "hover:bg-slate-50/70"
                     }`}
                   >
                     <span>{item.label}</span>
                     {isItemActive && (
-                      <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-teal-600 z-10" />
+                      <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-primary z-10" />
                     )}
                   </Link>
                 </div>
@@ -332,7 +332,7 @@ export const Header: React.FC<HeaderProps> = ({
                 href="/search"
                 aria-label="Search site"
                 title="Search"
-                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-slate-100 transition border border-slate-200/80"
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition border border-slate-200/80"
               >
                 <Search className="w-4 h-4" />
               </Link>
@@ -352,7 +352,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg text-slate-700 hover:text-teal-700 hover:bg-slate-100 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg text-slate-700 hover:text-primary hover:bg-slate-100 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               aria-label="Open Mobile Menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -420,20 +420,20 @@ export const Header: React.FC<HeaderProps> = ({
                           <ChevronDown
                             className={`w-4 h-4 transition-transform ${
                               mobileAccordion === dropdownKey
-                                ? "rotate-180 text-teal-700"
+                                ? "rotate-180 text-primary"
                                 : "text-slate-400"
                             }`}
                           />
                         </button>
 
                         {mobileAccordion === dropdownKey && (
-                          <div className="pl-3 pr-2 py-2 border-l-2 border-teal-500/40 ml-3 text-xs space-y-1">
+                          <div className="pl-3 pr-2 py-2 border-l-2 border-primary/40 ml-3 text-xs space-y-1">
                             {sortedChildren.map((child) => (
                               <Link
                                 key={child.id || child.url}
                                 href={child.url}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="block py-1.5 text-slate-600 hover:text-teal-700 transition-colors"
+                                className="block py-1.5 text-slate-600 hover:text-primary transition-colors"
                               >
                                 {child.label}
                               </Link>
@@ -449,7 +449,7 @@ export const Header: React.FC<HeaderProps> = ({
                       key={dropdownKey}
                       href={item.url}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-teal-700 transition"
+                      className="block py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-primary transition"
                     >
                       {item.label}
                     </Link>

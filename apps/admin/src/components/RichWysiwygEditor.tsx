@@ -12,8 +12,6 @@ import {
   Image as ImageIcon,
   Eye,
   Code2,
-  Undo2,
-  Redo2,
   Minus,
 } from "lucide-react";
 import { MediaPickerModal, resolveMediaUrl } from "../pages/media/MediaLibraryPage";

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
   Sparkles,
   Plus,
@@ -499,8 +500,8 @@ export const AnnouncementBarPage: React.FC = () => {
             disabled={isSaving}
             className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
               autoplay
-                ? "bg-teal-50 border-teal-200 text-teal-700"
-                : "bg-slate-50 border-slate-200 text-slate-600"
+                ? "bg-primary/10 border-primary/30 text-primary"
+                : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
             }`}
             title="Toggle automatic sliding when multiple announcements are active"
           >
@@ -775,10 +776,11 @@ export const AnnouncementBarPage: React.FC = () => {
         )}
       </div>
 
-      {/* 3. Modal Form (Positioned strictly below header top-14 with zero blur over navbar) */}
+      {/* 3. Modal Form */}
       {isFormOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-14 z-40 flex items-center justify-center p-3 sm:p-4 bg-black/60">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-xl max-h-[calc(100vh-5rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
@@ -976,6 +978,7 @@ export const AnnouncementBarPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
       {/* Delete Announcement Confirmation Dialog */}
       <ConfirmDialog

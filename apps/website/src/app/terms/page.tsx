@@ -1,24 +1,42 @@
 import { resolveRegion } from "@/config/region";
-import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { getPublicSiteSettings, getPublicMenu, getPublicPage } from "@/lib/cms";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Terms of Service — Nexora",
-  description:
-    "Terms and conditions governing the use of Nexora's enterprise digital marketing platform and professional services.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const region = resolveRegion();
+  const cmsPage = await getPublicPage("terms", region.code);
+  if (cmsPage) {
+    return {
+      title: cmsPage.metaTitle || cmsPage.title || "Terms of Service — Nexora",
+      description:
+        cmsPage.metaDescription ||
+        "Terms and conditions governing the use of Nexora's enterprise digital marketing platform and professional services.",
+      alternates: { canonical: cmsPage.canonicalUrl || undefined },
+      robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
+    };
+  }
+  return {
+    title: "Terms of Service — Nexora",
+    description:
+      "Terms and conditions governing the use of Nexora's enterprise digital marketing platform and professional services.",
+  };
+}
 
 export default async function TermsPage() {
   const region = resolveRegion();
 
-  const [siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+    getPublicPage("terms", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
   ]);
+
+  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
@@ -28,6 +46,11 @@ export default async function TermsPage() {
         menu={headerMenu}
       />
 
+      {hasCmsBlocks ? (
+        <main className="flex-1">
+          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+        </main>
+      ) : (
       <main className="flex-1 py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 space-y-3">
@@ -73,6 +96,7 @@ export default async function TermsPage() {
           </div>
         </div>
       </main>
+      )}
 
       <Footer settings={siteSettings} />
     </div>

@@ -57,7 +57,15 @@ function saveStoredConsent(prefs: CookiePreferences) {
   window.dispatchEvent(new Event("nexora_cookie_consent_updated"));
 }
 
-export const CookieBanner: React.FC = () => {
+export interface CookieBannerProps {
+  title?: string;
+  message?: string;
+}
+
+export const CookieBanner: React.FC<CookieBannerProps> = ({
+  title = "We Value Your Privacy",
+  message = "We use essential cookies to ensure site security and optional cookies to analyze website traffic and optimize our marketing campaigns. You can adjust your preferences anytime.",
+}) => {
   const [visible, setVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
@@ -136,15 +144,15 @@ export const CookieBanner: React.FC = () => {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0 mt-0.5">
-            <Cookie className="w-5 h-5 text-emerald-600" />
+          <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0 mt-0.5">
+            <Cookie className="w-5 h-5 text-primary" />
           </div>
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              We Value Your Privacy
+              {title}
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              We use essential cookies to ensure site security and optional cookies to analyze website traffic and optimize our marketing campaigns. You can adjust your preferences anytime.
+              {message}
             </p>
           </div>
         </div>
@@ -213,7 +221,7 @@ export const CookieBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowPreferences(!showPreferences)}
-            className="text-[11px] text-emerald-700 hover:text-emerald-800 font-bold underline underline-offset-2 cursor-pointer"
+            className="text-[11px] text-primary hover:text-primary-hover font-bold underline underline-offset-2 cursor-pointer"
           >
             {showPreferences ? "Hide Options" : "Customize"}
           </button>
@@ -243,7 +251,7 @@ export const CookieBanner: React.FC = () => {
             onClick={handleAcceptAll}
             variant="default"
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-1.5 cursor-pointer shadow-sm"
+            className="bg-primary hover:bg-primary-hover text-white font-bold text-xs px-4 py-1.5 cursor-pointer shadow-sm"
           >
             Accept All
           </Button>

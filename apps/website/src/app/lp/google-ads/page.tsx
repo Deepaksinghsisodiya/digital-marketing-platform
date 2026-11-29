@@ -1,5 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
+import { resolveRegion } from "@/config/region";
+import { getPublicPage, getPublicSiteSettings } from "@/lib/cms";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { AdLandingHeader } from "@/components/landing-pages/AdLandingHeader";
 import { AdLandingFooter } from "@/components/landing-pages/AdLandingFooter";
 import { PPCLeadForm } from "@/components/landing-pages/PPCLeadForm";
@@ -20,15 +23,29 @@ import {
 } from "lucide-react";
 import { siteConfig, isRealValue } from "@/content/site.config";
 
-export const metadata: Metadata = {
-  title: "Google Ads Management & Performance PPC Agency | Nexora",
-  description:
-    "Stop wasting ad spend on low-intent search terms. Get predictable inbound leads and scalable e-commerce sales from Google Ads. Claim your free 48-hour account audit.",
-  robots: {
-    index: false, // Prevents organic search cannibalization; dedicated strictly to PPC traffic
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const region = resolveRegion();
+  const cmsPage = await getPublicPage("lp/google-ads", region.code);
+  if (cmsPage) {
+    return {
+      title: cmsPage.metaTitle || cmsPage.title || "Google Ads Management & Performance PPC Agency | Nexora",
+      description:
+        cmsPage.metaDescription ||
+        "Stop wasting ad spend on low-intent search terms. Get predictable inbound leads and scalable e-commerce sales from Google Ads. Claim your free 48-hour account audit.",
+      alternates: { canonical: cmsPage.canonicalUrl || undefined },
+      robots: cmsPage.noIndex ? { index: false, follow: false } : { index: false, follow: false },
+    };
+  }
+  return {
+    title: "Google Ads Management & Performance PPC Agency | Nexora",
+    description:
+      "Stop wasting ad spend on low-intent search terms. Get predictable inbound leads and scalable e-commerce sales from Google Ads. Claim your free 48-hour account audit.",
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 const WASTE_VECTORS = [
   {
@@ -126,16 +143,27 @@ const FAQS = [
   },
 ];
 
-export default function GoogleAdsLandingPage() {
-  const phone = isRealValue(siteConfig.contact.phone)
-    ? siteConfig.contact.phone
-    : null;
+export default async function GoogleAdsLandingPage() {
+  const region = resolveRegion();
+  const [cmsPage, siteSettings] = await Promise.all([
+    getPublicPage("lp/google-ads", region.code),
+    getPublicSiteSettings(),
+  ]);
+  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
+  const phone =
+    siteSettings?.supportPhone ||
+    (isRealValue(siteConfig.contact.phone) ? siteConfig.contact.phone : null);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-emerald-500 selection:text-white" id="top">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-primary selection:text-white" id="top">
       {/* Distraction-Free Header */}
       <AdLandingHeader campaignBadge="Google Ads Performance Agency" />
 
+      {hasCmsBlocks ? (
+        <main className="flex-1">
+          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+        </main>
+      ) : (
       <main className="flex-1">
         {/* ========================================================
             HERO SECTION: High-impact hook + Above-The-Fold Form
@@ -430,6 +458,7 @@ export default function GoogleAdsLandingPage() {
           </div>
         </section>
       </main>
+      )}
 
       {/* Compliant Ad Landing Footer */}
       <AdLandingFooter platform="google" />

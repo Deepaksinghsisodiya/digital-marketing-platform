@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { toast } from "../../utils/toast";
+import { Portal } from "../../components/ui/Portal";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import {
   useGetRolesQuery,
   useGetPermissionsQuery,
@@ -151,6 +153,7 @@ export const RolesPage: React.FC = () => {
   const [editRoleModalOpen, setEditRoleModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<RoleDto | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -260,6 +263,8 @@ export const RolesPage: React.FC = () => {
     } catch (err: unknown) {
       const errorObj = err as { data?: { error?: string } };
       toast.error(errorObj?.data?.error || "Failed to delete role.");
+    } finally {
+      setRoleToDelete(null);
     }
   };
 
@@ -382,7 +387,7 @@ export const RolesPage: React.FC = () => {
                   {!isSys && (
                     <button
                       type="button"
-                      onClick={() => handleDelete(r.name)}
+                      onClick={() => setRoleToDelete(r.name)}
                       disabled={isDeleting}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
                       title="Delete Custom Role"
@@ -489,6 +494,7 @@ export const RolesPage: React.FC = () => {
 
       {/* Create Custom Role Modal */}
       {createModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 shrink-0">
@@ -639,10 +645,12 @@ export const RolesPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Edit Role Permissions Modal */}
       {editRoleModalOpen && editingRole && (
+        <Portal>
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 shrink-0">
@@ -763,7 +771,19 @@ export const RolesPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(roleToDelete)}
+        title="Delete Custom Role"
+        description={`Are you sure you want to permanently delete the custom role "${roleToDelete}"? Staff assigned to this role may lose access.`}
+        confirmText="Delete Role"
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={() => (roleToDelete ? handleDelete(roleToDelete) : Promise.resolve())}
+        onClose={() => setRoleToDelete(null)}
+      />
     </div>
   );
 };

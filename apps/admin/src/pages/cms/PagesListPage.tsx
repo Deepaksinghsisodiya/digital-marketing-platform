@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "../../utils/toast";
+import { Portal } from "../../components/ui/Portal";
 import {
   useGetPagesQuery,
   useGetPageByIdQuery,
@@ -1297,7 +1298,7 @@ export const PagesListPage: React.FC = () => {
             </div>
 
             {/* RIGHT COLUMN: Live Interactive Website Simulator (7 cols) */}
-            <div className="lg:col-span-7 sticky top-20 space-y-3">
+            <div className="lg:col-span-7 lg:sticky lg:top-4 space-y-3">
               {/* Browser Mockup Chrome */}
               <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-slate-900 shadow-2xl overflow-hidden">
                 {/* Simulated Browser Address Bar */}
@@ -1484,6 +1485,7 @@ export const PagesListPage: React.FC = () => {
 
       {/* Create New Page Modal */}
       {showCreateModal && (
+        <Portal>
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
@@ -1559,10 +1561,12 @@ export const PagesListPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Version History & Rollback Modal */}
       {showVersionsModal && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -1650,10 +1654,12 @@ export const PagesListPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* SEO & Social Metadata Modal */}
       {isSeoModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-xl w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
@@ -1792,6 +1798,7 @@ export const PagesListPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Archive Page Confirmation Dialog */}

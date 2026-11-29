@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { useGetAuditLogsQuery } from "../../store/api/adminApi";
-import { Clock, AlertCircle, CheckCircle2, ShieldCheck, FileText } from "lucide-react";
+import { Clock, AlertCircle, CheckCircle2, FileText } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ErrorState } from "../../components/ui/ErrorState";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 
 export const AuditLogsPage: React.FC = () => {
@@ -13,7 +15,7 @@ export const AuditLogsPage: React.FC = () => {
   const [actionFilter, setActionFilter] = useState("");
   const [outcomeFilter, setOutcomeFilter] = useState("");
 
-  const { data, isLoading } = useGetAuditLogsQuery({
+  const { data, isLoading, isError, refetch } = useGetAuditLogsQuery({
     page,
     pageSize: 15,
     action: actionFilter || undefined,
@@ -21,20 +23,12 @@ export const AuditLogsPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Security Audit Trail
-          </h1>
-          <Badge variant="primary">Immutable Ledger</Badge>
-        </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Append-only tamper-proof security governance log protected by database
-          triggers
-        </p>
-      </div>
+    <div className="space-y-6 w-full">
+      <PageHeader
+        title="Security Audit Trail"
+        badge={<Badge variant="primary">Immutable Ledger</Badge>}
+        description="Append-only tamper-proof security governance log protected by database triggers"
+      />
 
       {/* Filter Bar */}
       <Card className="p-3">
@@ -70,6 +64,14 @@ export const AuditLogsPage: React.FC = () => {
         {isLoading ? (
           <div className="p-4">
             <TableSkeleton rows={6} columns={5} hasControls={false} />
+          </div>
+        ) : isError ? (
+          <div className="p-6">
+            <ErrorState
+              title="Failed to load audit logs"
+              description="Could not retrieve security audit records from the server."
+              onRetry={() => refetch()}
+            />
           </div>
         ) : !data || data.items.length === 0 ? (
           <div className="p-6">

@@ -81,5 +81,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // API offline during static pre-rendering
   }
 
-  return [...staticEntries, ...dynamicPageEntries, ...dynamicPostEntries];
+  let dynamicServiceEntries: MetadataRoute.Sitemap = [];
+  try {
+    const res = await fetch(`${apiUrl}/api/v1/public/services`, {
+      next: { revalidate: 3600, tags: ["services"] },
+    });
+    if (res.ok) {
+      const services: { slug: string; updatedAtUtc?: string }[] = await res.json();
+      dynamicServiceEntries = services
+        .filter((s) => s.slug)
+        .map((s) => ({
+          url: `${siteUrl}/services/${s.slug}`,
+          lastModified: s.updatedAtUtc ? new Date(s.updatedAtUtc) : new Date(),
+          changeFrequency: "weekly",
+          priority: 0.8,
+        }));
+    }
+  } catch {
+    // API offline during static pre-rendering
+  }
+
+  return [...staticEntries, ...dynamicPageEntries, ...dynamicPostEntries, ...dynamicServiceEntries];
 }

@@ -412,7 +412,7 @@ app.MapAuthEndpoints();
 app.MapAdminUserEndpoints();
 app.MapAdminAuditEndpoints();
 app.MapSettingsEndpoints();
-app.MapThemeEndpoints();
+// Theme Studio endpoints disabled — platform uses a fixed clean Blue theme.
 app.MapCmsEndpoints();
 app.MapMediaEndpoints();
 app.MapMenuEndpoints();

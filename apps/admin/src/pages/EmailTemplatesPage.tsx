@@ -22,7 +22,6 @@ import {
   Laptop,
   Smartphone,
   Sparkles,
-  Search,
   Code2,
   FileText,
   Sliders,
@@ -597,7 +596,7 @@ export const EmailTemplatesPage: React.FC = () => {
           </div>
 
           {/* Right Column: Live Interactive Email Client Mockup (6 cols) */}
-          <div className="lg:col-span-6 xl:col-span-6 sticky top-20 space-y-3">
+          <div className="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-4 space-y-3">
             {/* Mockup Toolbar */}
             <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
               <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
   useGetAdminMenusQuery,
   useSaveAdminMenuMutation,
@@ -158,7 +159,6 @@ export const MenusPage: React.FC = () => {
         smtpPort: settings.smtpPort,
         smtpUseSsl: settings.smtpUseSsl,
         smtpUserName: settings.smtpUserName,
-        smtpPassword: settings.smtpPassword,
         smtpFromEmail: settings.smtpFromEmail,
         smtpFromName: settings.smtpFromName,
         sectionVisibilityJson: settings.sectionVisibilityJson,
@@ -500,7 +500,7 @@ export const MenusPage: React.FC = () => {
   const isHeaderMenu = activeMenuKey.toLowerCase() === "header";
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-12">
+    <div className="space-y-5 w-full pb-12">
       {/* Top Page Title & New Menu Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -788,14 +788,14 @@ export const MenusPage: React.FC = () => {
                                 type="text"
                                 value={inlineLabel}
                                 onChange={(e) => setInlineLabel(e.target.value)}
-                                className="flex-1 px-2.5 py-1 rounded-lg border border-primary text-xs font-semibold text-slate-900 focus:outline-none"
+                                className="flex-1 px-2.5 py-1 rounded-lg border border-primary bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
                                 placeholder="Label"
                               />
                               <input
                                 type="text"
                                 value={inlineUrl}
                                 onChange={(e) => setInlineUrl(e.target.value)}
-                                className="flex-1 px-2.5 py-1 rounded-lg border border-primary text-xs font-mono text-slate-900 focus:outline-none"
+                                className="flex-1 px-2.5 py-1 rounded-lg border border-primary bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"
                                 placeholder="/url"
                               />
                             </div>
@@ -1069,6 +1069,7 @@ export const MenusPage: React.FC = () => {
 
       {/* Add Sub-Link Modal */}
       {isItemModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-6">
             <div className="flex items-center justify-between mb-4">
@@ -1170,10 +1171,12 @@ export const MenusPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Create Menu Modal */}
       {isCreateMenuModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-6">
             <div className="flex items-center justify-between mb-4">
@@ -1247,6 +1250,7 @@ export const MenusPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       <ConfirmDialog

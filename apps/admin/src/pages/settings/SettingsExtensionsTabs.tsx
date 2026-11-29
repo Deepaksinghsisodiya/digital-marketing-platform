@@ -22,7 +22,6 @@ import {
   Trash2,
   Copy,
   CheckCircle2,
-  ShieldCheck,
   RefreshCw,
   Send,
   FileCode2,

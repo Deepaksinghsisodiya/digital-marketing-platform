@@ -109,7 +109,8 @@ public sealed class CmsService : ICmsService
             blocks,
             page.CreatedAtUtc,
             page.UpdatedAtUtc,
-            page.OgImageUrl);
+            page.OgImageUrl,
+            page.ScheduledPublishAtUtc);
     }
 
     public async Task<(bool Success, string? Error, Guid? PageId)> CreatePageAsync(
@@ -470,7 +471,8 @@ public sealed class CmsService : ICmsService
             blocks,
             page.CreatedAtUtc,
             page.UpdatedAtUtc,
-            page.OgImageUrl);
+            page.OgImageUrl,
+            page.ScheduledPublishAtUtc);
     }
 
     public async Task<PageDetailDto?> GetPageByPreviewTokenAsync(
@@ -509,7 +511,8 @@ public sealed class CmsService : ICmsService
             blocks,
             page.CreatedAtUtc,
             page.UpdatedAtUtc,
-            page.OgImageUrl);
+            page.OgImageUrl,
+            page.ScheduledPublishAtUtc);
     }
 
     private static IReadOnlyList<CmsBlockDto> DeserializeBlocks(string? json)

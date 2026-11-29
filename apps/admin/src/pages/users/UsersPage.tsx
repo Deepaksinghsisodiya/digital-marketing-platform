@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
+import { ErrorState } from "../../components/ui/ErrorState";
 import {
   useGetUsersQuery,
+  useGetRolesQuery,
   useInviteUserMutation,
   useResendInvitationMutation,
   useSendUserPasswordResetMutation,
@@ -76,12 +79,16 @@ export const UsersPage: React.FC = () => {
     setShowPassword(true);
   };
 
-  const { data, isLoading, refetch } = useGetUsersQuery({
+  const { data, isLoading, isError, refetch } = useGetUsersQuery({
     page,
     pageSize: 10,
     search: search || undefined,
     role: roleFilter || undefined,
   });
+  const { data: rolesData } = useGetRolesQuery();
+  const availableRoles = rolesData?.length
+    ? rolesData.map((r) => r.name)
+    : ["Owner", "Admin", "Editor", "Sales"];
 
   const [inviteUser, { isLoading: isInviting }] = useInviteUserMutation();
   const [resendInvitation, { isLoading: isResending }] =
@@ -176,7 +183,7 @@ export const UsersPage: React.FC = () => {
   const isOwner = currentUser?.roles?.includes("Owner");
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -226,10 +233,11 @@ export const UsersPage: React.FC = () => {
             className="px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">All Roles</option>
-            <option value="Owner">Owner</option>
-            <option value="Admin">Admin</option>
-            <option value="Editor">Editor</option>
-            <option value="Sales">Sales</option>
+            {availableRoles.map((rName) => (
+              <option key={rName} value={rName}>
+                {rName}
+              </option>
+            ))}
           </select>
         </div>
       </Card>
@@ -239,6 +247,14 @@ export const UsersPage: React.FC = () => {
         {isLoading ? (
           <div className="p-4">
             <TableSkeleton rows={5} columns={5} hasControls={false} />
+          </div>
+        ) : isError ? (
+          <div className="p-6">
+            <ErrorState
+              title="Failed to Load Staff Accounts"
+              description="Could not retrieve the staff directory from the backend."
+              onRetry={() => refetch()}
+            />
           </div>
         ) : !data || data.items.length === 0 ? (
           <div className="p-6">
@@ -418,7 +434,8 @@ export const UsersPage: React.FC = () => {
 
       {/* Invite Modal */}
       {isInviteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-100">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-100">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-100">
             <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2">
@@ -495,12 +512,13 @@ export const UsersPage: React.FC = () => {
                     onChange={(e) => setInviteRole(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary font-medium"
                   >
-                    <option value="Admin">Admin (Full Administrative Access)</option>
-                    <option value="Editor">Editor (CMS, Pages & Blog Content)</option>
-                    <option value="Sales">Sales (CRM & Inbound Leads)</option>
-                    {isOwner && (
-                      <option value="Owner">Owner (Platform Superuser)</option>
-                    )}
+                    {availableRoles
+                      .filter((rName) => rName !== "Owner" || isOwner)
+                      .map((rName) => (
+                        <option key={rName} value={rName}>
+                          {rName}
+                        </option>
+                      ))}
                   </select>
                 </div>
 
@@ -582,6 +600,7 @@ export const UsersPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Delete User Confirmation Dialog */}

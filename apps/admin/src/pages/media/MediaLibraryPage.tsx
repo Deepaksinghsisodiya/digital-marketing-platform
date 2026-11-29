@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { toast } from "../../utils/toast";
+import { Portal } from "../../components/ui/Portal";
 import {
   useGetMediaAssetsQuery,
   useUploadMediaMutation,
@@ -143,6 +144,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   };
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
         {/* Header */}
@@ -319,6 +321,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
         </div>
       </div>
     </div>
+    </Portal>
   );
 };
 
@@ -371,22 +374,38 @@ export const MediaLibraryPage: React.FC = () => {
   const handleBulkFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    setBulkProgress({ current: 0, total: files.length });
+    const validFiles = files.filter((f) => {
+      if (f.size > 5 * 1024 * 1024) {
+        toast.error(`Skipped "${f.name}" — exceeds 5 MB limit.`);
+        return false;
+      }
+      return true;
+    });
+    if (validFiles.length === 0) {
+      e.target.value = "";
+      return;
+    }
+    setBulkProgress({ current: 0, total: validFiles.length });
     let uploaded = 0;
-    for (const file of files) {
+    let failed = 0;
+    for (const file of validFiles) {
       const fd = new FormData();
       fd.append("file", file);
       try {
         await uploadMedia(fd).unwrap();
         uploaded++;
       } catch {
-        // continue remaining
+        failed++;
       }
-      setBulkProgress({ current: uploaded, total: files.length });
+      setBulkProgress({ current: uploaded + failed, total: validFiles.length });
     }
     setBulkProgress(null);
     e.target.value = "";
-    toast.success(`Uploaded ${uploaded} of ${files.length} assets.`);
+    if (failed > 0) {
+      toast.warning(`Uploaded ${uploaded} of ${validFiles.length} assets (${failed} failed).`);
+    } else {
+      toast.success(`Uploaded ${uploaded} of ${validFiles.length} assets.`);
+    }
     refetch();
   };
 
@@ -437,10 +456,11 @@ export const MediaLibraryPage: React.FC = () => {
     if (!assetToDelete) return;
     try {
       await deleteMediaAsset(assetToDelete.id).unwrap();
+      toast.success(`Deleted "${assetToDelete.fileName}".`);
       setAssetToDelete(null);
       refetch();
     } catch {
-      // Handled by query cache invalidation or error display
+      toast.error("Failed to delete media asset. It may still be referenced.");
     }
   };
 
@@ -624,8 +644,8 @@ export const MediaLibraryPage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Quick actions hover overlay */}
-                    <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
+                    {/* Quick actions hover/focus overlay (always accessible on touch) */}
+                    <div className="absolute inset-0 bg-slate-950/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2">
                       <button
                         onClick={() => setInspectedAsset(asset)}
                         title="Inspect Asset Details & Usage"
@@ -726,6 +746,7 @@ export const MediaLibraryPage: React.FC = () => {
 
       {/* Upload Modal */}
       {isUploadModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl p-6">
             <div className="flex items-center justify-between mb-4">
@@ -815,10 +836,12 @@ export const MediaLibraryPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Delete Confirmation Modal */}
       {assetToDelete && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl p-6">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -849,11 +872,13 @@ export const MediaLibraryPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Asset Usage & Metadata Inspector Modal */}
       {inspectedAsset && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <Portal>
+        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
@@ -996,6 +1021,7 @@ export const MediaLibraryPage: React.FC = () => {
             </div>
           </div>
         </div>
+        </Portal>
       )}
     </div>
   );

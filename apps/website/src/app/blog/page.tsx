@@ -3,6 +3,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Reveal } from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { resolveRegion } from "@/config/region";
 
 interface BlogPostSummary {
   id: string;
@@ -52,11 +54,17 @@ export const metadata = {
 };
 
 export default async function BlogIndexPage() {
-  const posts = await getPublishedPosts();
+  const region = resolveRegion();
+  const [posts, siteSettings, headerMenu, footerMenu] = await Promise.all([
+    getPublishedPosts(),
+    getPublicSiteSettings(),
+    getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Header />
+      <Header settings={siteSettings} menu={headerMenu} currentRegionCode={region.code} />
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
         <Reveal variant="fade-up" distance="lg" duration="slower" as="div" className="max-w-3xl mb-12">
           <span className="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
@@ -156,7 +164,7 @@ export default async function BlogIndexPage() {
           </Stagger>
         )}
       </main>
-      <Footer />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

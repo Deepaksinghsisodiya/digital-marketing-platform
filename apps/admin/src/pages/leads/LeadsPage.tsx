@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { TableSkeleton } from "../../components/ui/Skeleton";
@@ -25,7 +26,6 @@ import {
 import { useAuth } from "../../hooks/useAuth";
 import type { LeadStatus } from "../../types";
 import {
-  Search,
   Download,
   ArrowUpRight,
   Phone,
@@ -42,8 +42,6 @@ import {
   UserX,
   Trash2,
   BarChart3,
-  Globe,
-  Tag,
 } from "lucide-react";
 
 interface StatusBadge {
@@ -190,6 +188,7 @@ export const LeadsPage: React.FC = () => {
   const [scheduleFollowUp, { isLoading: isSchedulingFollowUp }] = useScheduleLeadFollowUpMutation();
   const [followUpDate, setFollowUpDate] = useState("");
   const [followUpNote, setFollowUpNote] = useState("");
+  const [drawerTab, setDrawerTab] = useState<"overview" | "outreach" | "compliance">("overview");
 
   const handleAnonymizeLead = async () => {
     if (!selectedLead) return;
@@ -874,28 +873,60 @@ export const LeadsPage: React.FC = () => {
       )}
 
       {/* Slide-over Detailed Lead Dossier Drawer */}
-      {selectedLeadId && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-xs flex justify-end">
-          <div className="w-full max-w-lg bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200/80 dark:border-slate-800/80 p-6 overflow-y-auto space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
-              <div>
-                <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                  Prospect Executive Dossier
-                </h2>
-                <p className="text-xs text-slate-400 font-mono mt-0.5">
-                  ID: {selectedLeadId}
-                </p>
+      {selectedLeadId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-sm flex justify-end"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedLeadId(null);
+            }}
+          >
+            <div className="w-full max-w-lg bg-white dark:bg-slate-900 h-full shadow-2xl border-l border-slate-200/80 dark:border-slate-800/80 flex flex-col">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 shrink-0">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    {selectedLead?.fullName || "Prospect Executive Dossier"}
+                  </h2>
+                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+                    ID: {selectedLeadId}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedLeadId(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setSelectedLeadId(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
+              {/* Dossier Tabs */}
+              <div className="flex items-center gap-1 px-6 pt-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/30 shrink-0">
+                {[
+                  { id: "overview" as const, label: "Overview" },
+                  { id: "outreach" as const, label: "Outreach & Follow-up" },
+                  { id: "compliance" as const, label: "Compliance & Log" },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setDrawerTab(t.id)}
+                    className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                      drawerTab === t.id
+                        ? "border-primary text-primary"
+                        : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6 space-y-5">
             {selectedLead && (
               <div className="space-y-5">
+                {drawerTab === "overview" && (
+                  <>
                 {/* Status Switcher & Convert Action */}
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 space-y-3">
                   <div className="flex items-center justify-between">
@@ -944,7 +975,11 @@ export const LeadsPage: React.FC = () => {
                     </button>
                   )}
                 </div>
+                </>
+                )}
 
+                {drawerTab === "outreach" && (
+                  <>
                 {/* Staff Assignment & Direct Outreach */}
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 space-y-3">
                   <div className="flex items-center justify-between">
@@ -1004,20 +1039,20 @@ export const LeadsPage: React.FC = () => {
                           {(selectedLead as any).followUpNote ? ` — ${(selectedLead as any).followUpNote}` : ""}
                         </div>
                       )}
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="datetime-local"
                           aria-label="Follow-up date and time"
                           value={followUpDate}
                           onChange={(e) => setFollowUpDate(e.target.value)}
-                          className="flex-1 min-w-[160px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+                          className="w-full sm:w-44 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
                         />
                         <input
                           type="text"
                           value={followUpNote}
                           onChange={(e) => setFollowUpNote(e.target.value)}
                           placeholder="Follow-up reminder note..."
-                          className="flex-1 min-w-[140px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+                          className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
                         />
                         <button
                           type="button"
@@ -1045,7 +1080,11 @@ export const LeadsPage: React.FC = () => {
                     </div>
                   )}
                 </div>
+                </>
+                )}
 
+                {drawerTab === "overview" && (
+                  <>
                 {/* Contact Dossier */}
                 <div className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
@@ -1186,7 +1225,11 @@ export const LeadsPage: React.FC = () => {
                     })()}
                   </div>
                 </div>
+                  </>
+                )}
 
+                {drawerTab === "compliance" && (
+                  <>
                 {/* Privacy & Compliance Evidence */}
                 <div className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2">
@@ -1237,7 +1280,11 @@ export const LeadsPage: React.FC = () => {
                     )}
                   </div>
                 </div>
+                  </>
+                )}
 
+                {drawerTab === "outreach" && (
+                  <>
                 {/* Follow-up Note Form */}
                 {hasPermission("leads.manage") && (
                   <form onSubmit={handleAddNote} className="space-y-2">
@@ -1262,7 +1309,11 @@ export const LeadsPage: React.FC = () => {
                     </div>
                   </form>
                 )}
+                  </>
+                )}
 
+                {drawerTab === "compliance" && (
+                  <>
                 {/* Activity Trail */}
                 <div className="space-y-3 pt-2">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
@@ -1282,11 +1333,15 @@ export const LeadsPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
+                  </>
+                )}
               </div>
             )}
+              </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
       {/* Convert Lead Confirmation Dialog */}
       <ConfirmDialog
         isOpen={isConvertConfirmOpen}
@@ -1339,8 +1394,10 @@ export const LeadsPage: React.FC = () => {
       />
 
       {/* Send Direct Outbound Email Modal */}
-      {isEmailModalOpen && selectedLead && (
-        <div className="fixed inset-0 z-60 overflow-hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+      {isEmailModalOpen &&
+        selectedLead &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] overflow-hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
@@ -1436,8 +1493,9 @@ export const LeadsPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
 
       {/* Floating Batch Actions Bar (Linear Style) */}
       {selectedLeadIds.length > 0 && (

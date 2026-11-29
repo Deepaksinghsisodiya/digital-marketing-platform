@@ -36,7 +36,8 @@ public record PageDetailDto(
     IReadOnlyList<CmsBlockDto> Blocks,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
-    string? OgImageUrl = null);
+    string? OgImageUrl = null,
+    DateTime? ScheduledPublishAtUtc = null);
 
 public record CreatePageRequest(
     string Slug,

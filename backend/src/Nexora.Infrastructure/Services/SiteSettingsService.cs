@@ -64,7 +64,9 @@ public class SiteSettingsService : ISiteSettingsService
             TrackingCodesJson: string.IsNullOrWhiteSpace(settings.TrackingCodesJson) ? "{}" : settings.TrackingCodesJson,
             BookingUrl: settings.BookingUrl,
             AnnouncementBarJson: string.IsNullOrWhiteSpace(settings.AnnouncementBarJson) ? "{}" : settings.AnnouncementBarJson,
-            RedirectRulesJson: string.IsNullOrWhiteSpace(settings.RedirectRulesJson) ? "[]" : settings.RedirectRulesJson);
+            RedirectRulesJson: string.IsNullOrWhiteSpace(settings.RedirectRulesJson) ? "[]" : settings.RedirectRulesJson,
+            LegalName: settings.LegalName,
+            Address: settings.Address);
     }
 
     public async Task<(bool Success, string? Error, bool Conflict, SiteSettingsDto? Settings)> UpdateSettingsAsync(

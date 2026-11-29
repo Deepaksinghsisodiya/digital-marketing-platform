@@ -21,8 +21,6 @@ import type {
   LeadDetail,
   LeadStats,
   LeadStatus,
-  AssignLeadRequest,
-  SendLeadEmailRequest,
   EmailTemplateDto,
   UpdateEmailTemplateRequest,
   SendTestEmailRequest,
@@ -51,18 +49,6 @@ import type {
   SaveMenuRequest,
   PageVersionSummaryDto,
   RollbackPageRequest,
-  ThemeSummaryDto,
-  ThemeDetailDto,
-  ThemeVersionDto,
-  ThemeSettingsDto,
-  CreateThemeRequest,
-  SaveThemeDraftRequest,
-  PublishThemeRequest,
-  ActivateThemeRequest,
-  RollbackThemeRequest,
-  ImportThemeRequest,
-  DuplicateThemeRequest,
-  UpdateThemeSettingsRequest,
 } from "../../types";
 
 export const adminApi = apiSlice.injectEndpoints({
@@ -927,116 +913,6 @@ export const adminApi = apiSlice.injectEndpoints({
       invalidatesTags: ["CmsPage"],
     }),
 
-    // Dynamic Theme Engine
-    getThemes: builder.query<ThemeSummaryDto[], { includeDeleted?: boolean } | void>({
-      query: (args) => ({
-        url: "/api/v1/admin/themes",
-        params: args?.includeDeleted ? { includeDeleted: true } : undefined,
-      }),
-      providesTags: ["Theme"],
-    }),
-    getThemeById: builder.query<ThemeDetailDto, string>({
-      query: (id) => `/api/v1/admin/themes/${id}`,
-      providesTags: (_result, _error, id) => [{ type: "Theme", id }],
-    }),
-    getThemeSettings: builder.query<ThemeSettingsDto, void>({
-      query: () => "/api/v1/admin/themes/settings",
-      providesTags: ["ThemeSettings"],
-    }),
-    updateThemeSettings: builder.mutation<
-      ThemeSettingsDto,
-      UpdateThemeSettingsRequest
-    >({
-      query: (body) => ({
-        url: "/api/v1/admin/themes/settings",
-        method: "PUT",
-        body,
-      }),
-      invalidatesTags: ["ThemeSettings", "Theme"],
-    }),
-    createTheme: builder.mutation<ThemeDetailDto, CreateThemeRequest>({
-      query: (body) => ({
-        url: "/api/v1/admin/themes",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Theme"],
-    }),
-    saveThemeDraft: builder.mutation<
-      ThemeDetailDto,
-      { id: string; request: SaveThemeDraftRequest }
-    >({
-      query: ({ id, request }) => ({
-        url: `/api/v1/admin/themes/${id}/draft`,
-        method: "PUT",
-        body: request,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: "Theme", id }, "Theme"],
-    }),
-    deleteTheme: builder.mutation<{ success: boolean }, string>({
-      query: (id) => ({
-        url: `/api/v1/admin/themes/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Theme", "ThemeSettings"],
-    }),
-    duplicateTheme: builder.mutation<
-      ThemeDetailDto,
-      { id: string; request: DuplicateThemeRequest }
-    >({
-      query: ({ id, request }) => ({
-        url: `/api/v1/admin/themes/${id}/duplicate`,
-        method: "POST",
-        body: request,
-      }),
-      invalidatesTags: ["Theme"],
-    }),
-    publishTheme: builder.mutation<
-      ThemeVersionDto,
-      { id: string; request: PublishThemeRequest }
-    >({
-      query: ({ id, request }) => ({
-        url: `/api/v1/admin/themes/${id}/publish`,
-        method: "POST",
-        body: request,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: "Theme", id }, "Theme"],
-    }),
-    activateTheme: builder.mutation<
-      ThemeSettingsDto,
-      { id: string; request: ActivateThemeRequest }
-    >({
-      query: ({ id, request }) => ({
-        url: `/api/v1/admin/themes/${id}/activate`,
-        method: "POST",
-        body: request,
-      }),
-      invalidatesTags: ["ThemeSettings", "Theme"],
-    }),
-    getThemeVersions: builder.query<ThemeVersionDto[], string>({
-      query: (id) => `/api/v1/admin/themes/${id}/versions`,
-      providesTags: (_result, _error, id) => [{ type: "Theme", id }],
-    }),
-    rollbackTheme: builder.mutation<
-      ThemeDetailDto,
-      { id: string; request: RollbackThemeRequest }
-    >({
-      query: ({ id, request }) => ({
-        url: `/api/v1/admin/themes/${id}/rollback`,
-        method: "POST",
-        body: request,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: "Theme", id }, "Theme"],
-    }),
-    importTheme: builder.mutation<ThemeDetailDto, ImportThemeRequest>({
-      query: (body) => ({
-        url: "/api/v1/admin/themes/import",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Theme"],
-    }),
-
     // Dashboard Revenue & Date-Range Analytics
     getDashboardAnalytics: builder.query<
       {
@@ -1386,19 +1262,6 @@ export const {
   useDeleteAdminMenuMutation,
   useGetPageVersionsQuery,
   useRollbackPageMutation,
-  useGetThemesQuery,
-  useGetThemeByIdQuery,
-  useGetThemeSettingsQuery,
-  useUpdateThemeSettingsMutation,
-  useCreateThemeMutation,
-  useSaveThemeDraftMutation,
-  useDeleteThemeMutation,
-  useDuplicateThemeMutation,
-  usePublishThemeMutation,
-  useActivateThemeMutation,
-  useGetThemeVersionsQuery,
-  useRollbackThemeMutation,
-  useImportThemeMutation,
   useGetDashboardAnalyticsQuery,
   useTestOutboundWebhookMutation,
   useGetApiKeysQuery,

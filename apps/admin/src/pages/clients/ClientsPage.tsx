@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import {
@@ -13,11 +14,10 @@ import {
   useGetCountryRegionsQuery,
 } from "../../store/api/adminApi";
 import type { ClientSummary, ClientStatus } from "../../types";
-import { DEFAULT_GLOBAL_COUNTRIES } from "../settings/SettingsPage";
+import { DEFAULT_GLOBAL_COUNTRIES } from "../../constants/countries";
 import { ClientExtensionsPanels } from "./ClientExtensionsPanels";
 import {
   Building2,
-  Search,
   Plus,
   ArrowUpRight,
   CheckCircle2,
@@ -26,15 +26,12 @@ import {
   ExternalLink,
   X,
   UserCheck,
-  Calendar,
   TrendingUp,
   Mail,
   AlertCircle,
   Edit3,
   Download,
 } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/Badge";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -149,6 +146,7 @@ export const ClientsPage: React.FC = () => {
   // Activity note state
   const [newActivityNote, setNewActivityNote] = useState("");
   const [activityError, setActivityError] = useState<string | null>(null);
+  const [drawerTab, setDrawerTab] = useState<"overview" | "stakeholders" | "portal">("overview");
 
   const handlePhoneChange = (dialCode: string, national: string) => {
     setPhoneCountryCode(dialCode);
@@ -809,18 +807,24 @@ export const ClientsPage: React.FC = () => {
       </div>
 
       {/* Client Detail Slide-Over Drawer */}
-      {selectedClientId && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-sm flex justify-end">
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-2xl h-full shadow-2xl flex flex-col overflow-y-auto border-l border-slate-200/80 dark:border-slate-800/80">
+      {selectedClientId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 overflow-hidden bg-slate-950/60 backdrop-blur-sm flex justify-end"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedClientId(null);
+            }}
+          >
+          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-2xl h-full shadow-2xl flex flex-col overflow-hidden border-l border-slate-200/80 dark:border-slate-800/80">
             {loadingDetail || !clientDetail ? (
               <div className="p-12 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                 <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 <span>Loading account dossier...</span>
               </div>
             ) : (
-              <div className="p-6 md:p-8 space-y-6">
-                {/* Drawer Header */}
-                <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800/80 pb-5">
+              <>
+                {/* Fixed Non-Scrolling Drawer Header */}
+                <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800/80 px-6 py-5 md:px-8 shrink-0 bg-white dark:bg-slate-900">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary to-primary-hover text-white flex items-center justify-center font-black text-sm shadow-md shadow-primary/25">
                       {getInitials(clientDetail.name)}
@@ -860,6 +864,32 @@ export const ClientsPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {/* Drawer Tabs */}
+                <div className="flex items-center gap-1 px-6 md:px-8 pt-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/30 shrink-0">
+                  {[
+                    { id: "overview" as const, label: "Overview & Metrics" },
+                    { id: "stakeholders" as const, label: `Stakeholders & Log (${clientDetail.contacts.length})` },
+                    { id: "portal" as const, label: "Portal & Extensions" },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setDrawerTab(t.id)}
+                      className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                        drawerTab === t.id
+                          ? "border-primary text-primary"
+                          : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
+                {drawerTab === "overview" && (
+                  <>
 
                 {/* Status Switcher Bar */}
                 <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
@@ -1057,7 +1087,11 @@ export const ClientsPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                  </>
+                )}
 
+                {drawerTab === "stakeholders" && (
+                  <>
                 {/* Contacts Section */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -1154,20 +1188,27 @@ export const ClientsPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
+                  </>
+                )}
 
+                {drawerTab === "portal" && (
                 <ClientExtensionsPanels
                   clientId={clientDetail.id}
                   portalEnabled={(clientDetail as any).portalEnabled}
                   portalToken={(clientDetail as any).portalToken}
                 />
-              </div>
+                )}
+                </div>
+              </>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
 
       {/* Create Client Modal */}
-      {createModalOpen && (
+      {createModalOpen &&
+        createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between shrink-0">
@@ -1390,11 +1431,13 @@ export const ClientsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Add Contact Modal */}
-      {contactModalOpen && selectedClientId && (
+      {contactModalOpen && selectedClientId &&
+        createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
@@ -1501,11 +1544,13 @@ export const ClientsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Edit Client Modal */}
-      {editModalOpen && selectedClientId && (
+      {editModalOpen && selectedClientId &&
+        createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
@@ -1646,7 +1691,8 @@ export const ClientsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
     </div>

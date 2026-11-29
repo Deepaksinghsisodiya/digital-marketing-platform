@@ -229,7 +229,7 @@ public static class CmsEndpoints
             CancellationToken ct) =>
         {
             var pages = await db.Pages.AsNoTracking()
-                .Where(p => p.Status == PageStatus.Published && !p.NoIndex)
+                .Where(p => p.Status == PageStatus.Published && p.IsEnabled && !p.NoIndex)
                 .Select(p => new
                 {
                     p.Slug,

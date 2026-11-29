@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "../../utils/toast";
+import { Portal } from "../../components/ui/Portal";
 import {
   useGetSettingsQuery,
   useUpdateSettingsMutation,
@@ -40,56 +40,21 @@ import {
   Eye,
   EyeOff,
   Send,
-  Layout,
   BarChart3,
-  Grid,
-  BookOpen,
-  HelpCircle,
-  Megaphone,
-  Palette,
   Sparkles,
-  Phone,
-  Check,
   AlertTriangle,
+  Search,
+  Webhook,
+  Database,
+  Key,
+  Shield,
+  FileCode2,
+  SlidersHorizontal,
 } from "lucide-react";
-
-export interface GlobalCountryMeta {
-  code: string;
-  name: string;
-  dialCode: string;
-  flag: string;
-  currencyCode: string;
-  currencySymbol: string;
-}
-
-export const DEFAULT_GLOBAL_COUNTRIES: GlobalCountryMeta[] = [
-  { code: "IN", name: "India", dialCode: "+91", flag: "🇮🇳", currencyCode: "INR", currencySymbol: "₹" },
-  { code: "US", name: "United States", dialCode: "+1", flag: "🇺🇸", currencyCode: "USD", currencySymbol: "$" },
-  { code: "GB", name: "United Kingdom", dialCode: "+44", flag: "🇬🇧", currencyCode: "GBP", currencySymbol: "£" },
-  { code: "AE", name: "United Arab Emirates", dialCode: "+971", flag: "🇦🇪", currencyCode: "AED", currencySymbol: "AED" },
-  { code: "SG", name: "Singapore", dialCode: "+65", flag: "🇸🇬", currencyCode: "SGD", currencySymbol: "S$" },
-  { code: "CA", name: "Canada", dialCode: "+1", flag: "🇨🇦", currencyCode: "CAD", currencySymbol: "$" },
-  { code: "AU", name: "Australia", dialCode: "+61", flag: "🇦🇺", currencyCode: "AUD", currencySymbol: "$" },
-  { code: "DE", name: "Germany", dialCode: "+49", flag: "🇩🇪", currencyCode: "EUR", currencySymbol: "€" },
-  { code: "FR", name: "France", dialCode: "+33", flag: "🇫🇷", currencyCode: "EUR", currencySymbol: "€" },
-  { code: "SA", name: "Saudi Arabia", dialCode: "+966", flag: "🇸🇦", currencyCode: "SAR", currencySymbol: "﷼" },
-  { code: "JP", name: "Japan", dialCode: "+81", flag: "🇯🇵", currencyCode: "JPY", currencySymbol: "¥" },
-  { code: "MY", name: "Malaysia", dialCode: "+60", flag: "🇲🇾", currencyCode: "MYR", currencySymbol: "RM" },
-  { code: "ID", name: "Indonesia", dialCode: "+62", flag: "🇮🇩", currencyCode: "IDR", currencySymbol: "Rp" },
-  { code: "ZA", name: "South Africa", dialCode: "+27", flag: "🇿🇦", currencyCode: "ZAR", currencySymbol: "R" },
-  { code: "NL", name: "Netherlands", dialCode: "+31", flag: "🇳🇱", currencyCode: "EUR", currencySymbol: "€" },
-  { code: "CH", name: "Switzerland", dialCode: "+41", flag: "🇨🇭", currencyCode: "CHF", currencySymbol: "CHF" },
-  { code: "BD", name: "Bangladesh", dialCode: "+880", flag: "🇧🇩", currencyCode: "BDT", currencySymbol: "৳" },
-  { code: "PK", name: "Pakistan", dialCode: "+92", flag: "🇵🇰", currencyCode: "PKR", currencySymbol: "Rs" },
-  { code: "NP", name: "Nepal", dialCode: "+977", flag: "🇳🇵", currencyCode: "NPR", currencySymbol: "रू" },
-  { code: "LK", name: "Sri Lanka", dialCode: "+94", flag: "🇱🇰", currencyCode: "LKR", currencySymbol: "Rs" },
-  { code: "BR", name: "Brazil", dialCode: "+55", flag: "🇧🇷", currencyCode: "BRL", currencySymbol: "R$" },
-  { code: "MX", name: "Mexico", dialCode: "+52", flag: "🇲🇽", currencyCode: "MXN", currencySymbol: "$" },
-  { code: "IT", name: "Italy", dialCode: "+39", flag: "🇮🇹", currencyCode: "EUR", currencySymbol: "€" },
-  { code: "ES", name: "Spain", dialCode: "+34", flag: "🇪🇸", currencyCode: "EUR", currencySymbol: "€" },
-  { code: "NZ", name: "New Zealand", dialCode: "+64", flag: "🇳🇿", currencyCode: "NZD", currencySymbol: "$" },
-  { code: "IE", name: "Ireland", dialCode: "+353", flag: "🇮🇪", currencyCode: "EUR", currencySymbol: "€" },
-];
+import {
+  DEFAULT_GLOBAL_COUNTRIES,
+  type GlobalCountryMeta,
+} from "../../constants/countries";
 
 export const phoneValidationSchema = yup.object().shape({
   phoneCountryCode: yup
@@ -112,8 +77,10 @@ export const phoneValidationSchema = yup.object().shape({
 
 export const SettingsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
-    "identity" | "pipelines" | "regions" | "smtp" | "tracking" | "webhooks" | "backups" | "domain" | "apikeys" | "forms"
+    "identity" | "controls" | "pipelines" | "regions" | "smtp" | "tracking" | "webhooks" | "backups" | "domain" | "apikeys" | "forms"
   >("identity");
+  const [settingsSearch, setSettingsSearch] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
 
   // Site Settings Query & Mutation
   const { data: settings, isLoading, refetch } = useGetSettingsQuery();
@@ -139,8 +106,7 @@ export const SettingsPage: React.FC = () => {
   // Dynamic Lookups (Backend .NET Timezones & Currencies)
   const { data: systemTimezones, isLoading: loadingTimezones } =
     useGetSystemTimezonesQuery();
-  const { data: globalCurrencies, isLoading: loadingCurrencies } =
-    useGetCurrenciesQuery();
+  const { data: globalCurrencies } = useGetCurrenciesQuery();
 
   // Tab 1: Identity Form State
   const [companyName, setCompanyName] = useState("");
@@ -172,24 +138,7 @@ export const SettingsPage: React.FC = () => {
     message: string;
   } | null>(null);
 
-  const [primaryColor, setPrimaryColor] = useState("#10b981");
-  const [accentColor, setAccentColor] = useState("#06b6d4");
-  const [navyColor, setNavyColor] = useState("#080c14");
-  const [fontSans, setFontSans] = useState("Inter");
-  const [fontHeading, setFontHeading] = useState("Plus Jakarta Sans");
-  const [borderRadius, setBorderRadius] = useState("0.5rem");
-  const [buttonStyle, setButtonStyle] = useState("rounded");
   const [animationMode, setAnimationMode] = useState<"full" | "reduced" | "off">("full");
-  const [animationEnabled, setAnimationEnabled] = useState(true);
-  const [animationSpeed, setAnimationSpeed] = useState<
-    "fast" | "normal" | "slow"
-  >("normal");
-  const [announcementEnabled, setAnnouncementEnabled] = useState(true);
-  const [announcementText, setAnnouncementText] = useState(
-    "Enterprise Engine 2.0 Global B2B Performance Marketing",
-  );
-  const [announcementLink, setAnnouncementLink] = useState("/book-a-call");
-  const [announcementBadge, setAnnouncementBadge] = useState("Enterprise 2.0");
 
   // Tab 2: Pipeline Stages State
   const [selectedCategory, setSelectedCategory] = useState<string>("Lead");
@@ -224,6 +173,13 @@ export const SettingsPage: React.FC = () => {
   const [smtpFromName, setSmtpFromName] = useState("");
   const [smtpShowPassword, setSmtpShowPassword] = useState(false);
   const [testRecipientEmail, setTestRecipientEmail] = useState("");
+  const [socialLinks, setSocialLinks] = useState<{
+    linkedin: string;
+    twitter: string;
+    instagram: string;
+    facebook: string;
+    youtube: string;
+  }>({ linkedin: "", twitter: "", instagram: "", facebook: "", youtube: "" });
   const [testEmailResult, setTestEmailResult] = useState<{
     success: boolean;
     message: string;
@@ -236,16 +192,37 @@ export const SettingsPage: React.FC = () => {
   const [searchConsoleVerification, setSearchConsoleVerification] = useState("");
   const [bookingUrl, setBookingUrl] = useState("");
 
-  // Tab 5: Website Section Visibility State
+  // Tab 5: Website Section Visibility, Maintenance Mode & Widget Controls State
   const [sectionVisibility, setSectionVisibility] = useState<
-    Record<string, boolean>
+    Record<string, boolean | string>
   >({
+    maintenanceMode: false,
+    maintenanceTitle: "We're Performing Scheduled Maintenance",
+    maintenanceMessage:
+      "Our platform is currently undergoing a quick upgrade to serve you better. We'll be back online shortly.",
+    maintenanceEta: "",
+    maintenanceStartAtUtc: "",
+    maintenanceEndAtUtc: "",
     showHero: true,
     showMetricsBar: true,
     showCapabilitiesGrid: true,
     showBlogInsights: true,
     showCtaBanner: true,
     showFaq: true,
+    showWhatsAppWidget: true,
+    showMobileStickyBar: true,
+    showCookieBanner: true,
+    footerDescription: "",
+    businessHours: "",
+    copyrightText: "",
+    defaultOgImageUrl: "",
+    robotsDisallowPaths: "/preview, /api/",
+    cookieBannerTitle: "We Value Your Privacy",
+    cookieBannerMessage:
+      "We use essential cookies to ensure site security and optional cookies to analyze website traffic and optimize our marketing campaigns. You can adjust your preferences anytime.",
+    notFoundTitle: "Page Not Found",
+    notFoundMessage:
+      "The requested marketing resource or page has either moved or is not yet published in our CMS.",
   });
 
   useEffect(() => {
@@ -297,44 +274,33 @@ export const SettingsPage: React.FC = () => {
       setSmtpPort(settings.smtpPort || 1025);
       setSmtpUseSsl(Boolean(settings.smtpUseSsl));
       setSmtpUserName(settings.smtpUserName || "");
-      setSmtpPassword(settings.smtpPassword || "");
+      setSmtpPassword("");
       setSmtpFromEmail(settings.smtpFromEmail || "noreply@nexora.local");
       setSmtpFromName(settings.smtpFromName || "Nexora Growth Platform");
+
+      if (settings.socialLinksJson) {
+        try {
+          const parsedSocials = JSON.parse(settings.socialLinksJson);
+          setSocialLinks({
+            linkedin: parsedSocials.linkedin || "",
+            twitter: parsedSocials.twitter || parsedSocials.x || "",
+            instagram: parsedSocials.instagram || "",
+            facebook: parsedSocials.facebook || "",
+            youtube: parsedSocials.youtube || "",
+          });
+        } catch {
+          // ignore malformed social JSON
+        }
+      }
 
       if (settings.themeTokensJson) {
         try {
           const parsed = JSON.parse(settings.themeTokensJson);
-          if (parsed.primaryColor) setPrimaryColor(parsed.primaryColor);
-          if (parsed.accentColor) setAccentColor(parsed.accentColor);
-          if (parsed.navyColor) setNavyColor(parsed.navyColor);
-          if (parsed.fontSans) setFontSans(parsed.fontSans);
-          if (parsed.fontHeading) setFontHeading(parsed.fontHeading);
-          if (parsed.radius) setBorderRadius(parsed.radius);
-          if (parsed.buttonStyle) setButtonStyle(parsed.buttonStyle);
           if (parsed.animationMode) {
             setAnimationMode(parsed.animationMode);
           } else if (parsed.animation?.enabled === false) {
             setAnimationMode("off");
           }
-          if (parsed.animation) {
-            if (typeof parsed.animation.enabled === "boolean")
-              setAnimationEnabled(parsed.animation.enabled);
-            if (parsed.animation.speed)
-              setAnimationSpeed(parsed.animation.speed);
-          }
-        } catch {
-          // fallback
-        }
-      }
-
-      if (settings.announcementBarJson) {
-        try {
-          const parsed = JSON.parse(settings.announcementBarJson);
-          if (typeof parsed.enabled === "boolean")
-            setAnnouncementEnabled(parsed.enabled);
-          if (parsed.text) setAnnouncementText(parsed.text);
-          if (parsed.link) setAnnouncementLink(parsed.link);
-          if (parsed.badge) setAnnouncementBadge(parsed.badge);
         } catch {
           // fallback
         }
@@ -442,6 +408,37 @@ export const SettingsPage: React.FC = () => {
     };
   };
 
+  const buildBaseSettingsPayload = (regionsOverride?: string[], phoneOverride?: string) => ({
+    companyName,
+    legalName: legalName || null,
+    supportEmail,
+    supportPhone: phoneOverride ?? supportPhone,
+    address: address || null,
+    defaultRegion,
+    supportedRegions: regionsOverride ?? activeRegionCodes,
+    timeZoneId,
+    logoMediaId,
+    versionToken,
+    smtpHost: smtpHost ? smtpHost.trim() : null,
+    smtpPort: smtpPort ? Number(smtpPort) : null,
+    smtpUseSsl,
+    smtpUserName: smtpUserName ? smtpUserName.trim() : null,
+    smtpPassword: smtpPassword ? smtpPassword.trim() : null,
+    smtpFromEmail: smtpFromEmail ? smtpFromEmail.trim() : null,
+    smtpFromName: smtpFromName ? smtpFromName.trim() : null,
+    sectionVisibilityJson: JSON.stringify(sectionVisibility),
+    socialLinksJson: JSON.stringify(socialLinks),
+    themeTokensJson: JSON.stringify({
+      ...(settings?.themeTokensJson ? JSON.parse(settings.themeTokensJson) : {}),
+      animationMode,
+      animation: {
+        enabled: animationMode !== "off",
+        speed: animationMode === "reduced" ? "slow" : "normal",
+      },
+    }),
+    announcementBarJson: settings?.announcementBarJson || undefined,
+  });
+
   const handleIdentitySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
@@ -471,42 +468,12 @@ export const SettingsPage: React.FC = () => {
       : "";
 
     try {
-      const res = await updateSettings({
-        companyName,
-        legalName: legalName || null,
-        supportEmail,
-        supportPhone: fullPhone,
-        address: address || null,
-        defaultRegion,
-        supportedRegions: activeRegionCodes,
-        timeZoneId,
-        logoMediaId,
-        versionToken,
-        smtpHost: smtpHost.trim() || null,
-        smtpPort: smtpPort ? Number(smtpPort) : null,
-        smtpUseSsl,
-        smtpUserName: smtpUserName.trim() || null,
-        smtpPassword: smtpPassword.trim() || null,
-        smtpFromEmail: smtpFromEmail.trim() || null,
-        smtpFromName: smtpFromName.trim() || null,
-        sectionVisibilityJson: JSON.stringify(sectionVisibility),
-        themeTokensJson: JSON.stringify({
-          ...(settings?.themeTokensJson ? JSON.parse(settings.themeTokensJson) : {}),
-          animationMode,
-          animation: {
-            enabled: animationMode !== "off",
-            speed: animationMode === "reduced" ? "slow" : "normal",
-          },
-        }),
-        announcementBarJson: JSON.stringify({
-          enabled: announcementEnabled,
-          text: announcementText,
-          link: announcementLink,
-          badge: announcementBadge,
-        }),
-      }).unwrap();
+      const res = await updateSettings(
+        buildBaseSettingsPayload(activeRegionCodes, fullPhone),
+      ).unwrap();
 
       setVersionToken(res.versionToken);
+      setIsDirty(false);
       setFeedback({
         type: "success",
         message: "Platform settings updated successfully!",
@@ -556,6 +523,7 @@ export const SettingsPage: React.FC = () => {
       }).unwrap();
 
       setVersionToken(res.versionToken);
+      setIsDirty(false);
       setFeedback({
         type: "success",
         message: "Marketing analytics, pixels, and tracking tags saved and deployed to live website!",
@@ -616,42 +584,16 @@ export const SettingsPage: React.FC = () => {
         .filter(Boolean);
 
       const res = await updateSettings({
-        companyName,
-        legalName: legalName || null,
-        supportEmail,
-        supportPhone,
-        address: address || null,
-        defaultRegion,
-        supportedRegions: regionsList,
-        timeZoneId,
-        logoMediaId,
-        versionToken,
+        ...buildBaseSettingsPayload(regionsList),
         smtpHost: smtpHost.trim(),
         smtpPort: Number(smtpPort),
-        smtpUseSsl,
-        smtpUserName: smtpUserName.trim() || null,
-        smtpPassword: smtpPassword.trim() || null,
         smtpFromEmail:
           smtpFromEmail.trim() || supportEmail || "noreply@nexora.local",
         smtpFromName: smtpFromName.trim() || companyName || "Nexora Platform",
-        sectionVisibilityJson: JSON.stringify(sectionVisibility),
-        themeTokensJson: JSON.stringify({
-          ...(settings?.themeTokensJson ? JSON.parse(settings.themeTokensJson) : {}),
-          animationMode,
-          animation: {
-            enabled: animationMode !== "off",
-            speed: animationMode === "reduced" ? "slow" : "normal",
-          },
-        }),
-        announcementBarJson: JSON.stringify({
-          enabled: announcementEnabled,
-          text: announcementText,
-          link: announcementLink,
-          badge: announcementBadge,
-        }),
       }).unwrap();
 
       setVersionToken(res.versionToken);
+      setIsDirty(false);
       setFeedback({
         type: "success",
         message:
@@ -712,42 +654,12 @@ export const SettingsPage: React.FC = () => {
         .map((s) => s.trim().toUpperCase())
         .filter(Boolean);
 
-      const res = await updateSettings({
-        companyName,
-        legalName: legalName || null,
-        supportEmail,
-        supportPhone,
-        address: address || null,
-        defaultRegion,
-        supportedRegions: regionsList,
-        timeZoneId,
-        logoMediaId,
-        versionToken,
-        smtpHost: smtpHost ? smtpHost.trim() : null,
-        smtpPort: smtpPort ? Number(smtpPort) : null,
-        smtpUseSsl,
-        smtpUserName: smtpUserName ? smtpUserName.trim() : null,
-        smtpPassword: smtpPassword ? smtpPassword.trim() : null,
-        smtpFromEmail: smtpFromEmail ? smtpFromEmail.trim() : null,
-        smtpFromName: smtpFromName ? smtpFromName.trim() : null,
-        sectionVisibilityJson: JSON.stringify(sectionVisibility),
-        themeTokensJson: JSON.stringify({
-          ...(settings?.themeTokensJson ? JSON.parse(settings.themeTokensJson) : {}),
-          animationMode,
-          animation: {
-            enabled: animationMode !== "off",
-            speed: animationMode === "reduced" ? "slow" : "normal",
-          },
-        }),
-        announcementBarJson: JSON.stringify({
-          enabled: announcementEnabled,
-          text: announcementText,
-          link: announcementLink,
-          badge: announcementBadge,
-        }),
-      }).unwrap();
+      const res = await updateSettings(
+        buildBaseSettingsPayload(regionsList),
+      ).unwrap();
 
       setVersionToken(res.versionToken);
+      setIsDirty(false);
       setFeedback({
         type: "success",
         message:
@@ -965,98 +877,206 @@ export const SettingsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Sticky Settings Sub-Navigation Tabs */}
-      <div className="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md py-2 border-b border-slate-200/80 dark:border-slate-800/80">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-200/60 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab("identity")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === "identity"
-                ? "bg-white dark:bg-slate-800 text-primary shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
+      {/* Mobile / Tablet Quick Tab Selector */}
+      <div className="lg:hidden space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={settingsSearch}
+              onChange={(e) => setSettingsSearch(e.target.value)}
+              placeholder="Filter settings..."
+              className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"
+            />
+          </div>
+          <select
+            aria-label="Select settings section"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
+            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
           >
-            <Building2 className="w-4 h-4" />
-            <span>Platform Identity</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("pipelines")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === "pipelines"
-                ? "bg-white dark:bg-slate-800 text-primary shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Pipeline Stages ({pipelineStages?.length ?? 0})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("regions")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === "regions"
-                ? "bg-white dark:bg-slate-800 text-primary shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <Globe className="w-4 h-4" />
-            <span>Global Regions ({countryRegions?.length ?? 0})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("smtp")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === "smtp"
-                ? "bg-white dark:bg-slate-800 text-primary shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <Mail className="w-4 h-4" />
-            <span>Email & SMTP Gateway</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("tracking")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === "tracking"
-                ? "bg-white dark:bg-slate-800 text-primary shadow-xs"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Marketing Pixels & Analytics</span>
-          </button>
-
-          {(
-            [
-              { id: "webhooks", label: "Webhooks" },
-              { id: "backups", label: "Backups" },
-              { id: "domain", label: "Domain & SSL" },
-              { id: "apikeys", label: "API Keys" },
-              { id: "forms", label: "Form Builder" },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border ${
-                activeTab === t.id
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <span>{t.label}</span>
-            </button>
-          ))}
+            <option value="identity">Platform Identity</option>
+            <option value="controls">Site Controls & Maintenance</option>
+            <option value="pipelines">Pipeline Stages ({pipelineStages?.length ?? 0})</option>
+            <option value="regions">Global Regions ({countryRegions?.length ?? 0})</option>
+            <option value="smtp">Email & SMTP Gateway</option>
+            <option value="tracking">Marketing Pixels & Analytics</option>
+            <option value="webhooks">Webhooks</option>
+            <option value="domain">Domain & SSL</option>
+            <option value="apikeys">API Keys</option>
+            <option value="forms">Form Builder</option>
+            <option value="backups">Backups</option>
+          </select>
         </div>
       </div>
+
+      {/* 2-Column Enterprise Settings Layout (Left Grouped Sidebar + Right Content) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
+        <aside className="hidden lg:block sticky top-4 bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-3.5 space-y-4 shadow-xs">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={settingsSearch}
+              onChange={(e) => setSettingsSearch(e.target.value)}
+              placeholder="Filter settings..."
+              className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-primary focus:outline-none"
+            />
+          </div>
+
+          <nav className="space-y-4" aria-label="Settings navigation">
+            {[
+              {
+                group: "Brand & Website",
+                items: [
+                  {
+                    id: "identity" as const,
+                    label: "Platform Identity",
+                    icon: Building2,
+                    badge: null,
+                  },
+                  {
+                    id: "controls" as const,
+                    label: "Site Controls & Maintenance",
+                    icon: SlidersHorizontal,
+                    badge: sectionVisibility.maintenanceMode ? (
+                      <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                        Maint ON
+                      </span>
+                    ) : (
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Site Live" />
+                    ),
+                  },
+                ],
+              },
+              {
+                group: "CRM & Localization",
+                items: [
+                  {
+                    id: "pipelines" as const,
+                    label: "Pipeline Stages",
+                    icon: Layers,
+                    badge: (
+                      <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {pipelineStages?.length ?? 0}
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "regions" as const,
+                    label: "Global Regions",
+                    icon: Globe,
+                    badge: (
+                      <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {countryRegions?.length ?? 0}
+                      </span>
+                    ),
+                  },
+                ],
+              },
+              {
+                group: "Email & Tracking",
+                items: [
+                  {
+                    id: "smtp" as const,
+                    label: "Email & SMTP Gateway",
+                    icon: Mail,
+                    badge: (
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          settings?.smtpIsConfigured ? "bg-emerald-500" : "bg-amber-400"
+                        }`}
+                        title={settings?.smtpIsConfigured ? "SMTP Configured" : "SMTP Not Configured"}
+                      />
+                    ),
+                  },
+                  {
+                    id: "tracking" as const,
+                    label: "Marketing Pixels",
+                    icon: BarChart3,
+                    badge: null,
+                  },
+                  {
+                    id: "webhooks" as const,
+                    label: "Outbound Webhooks",
+                    icon: Webhook,
+                    badge: settings?.webhookUrl ? (
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    ) : null,
+                  },
+                ],
+              },
+              {
+                group: "Developer & Ops",
+                items: [
+                  {
+                    id: "domain" as const,
+                    label: "Domain & SSL",
+                    icon: Shield,
+                    badge: null,
+                  },
+                  {
+                    id: "apikeys" as const,
+                    label: "API Keys",
+                    icon: Key,
+                    badge: null,
+                  },
+                  {
+                    id: "forms" as const,
+                    label: "Form Builder",
+                    icon: FileCode2,
+                    badge: null,
+                  },
+                  {
+                    id: "backups" as const,
+                    label: "Database Backups",
+                    icon: Database,
+                    badge: null,
+                  },
+                ],
+              },
+            ].map((section) => {
+              const filteredItems = section.items.filter((item) =>
+                item.label.toLowerCase().includes(settingsSearch.trim().toLowerCase()),
+              );
+              if (filteredItems.length === 0) return null;
+              return (
+                <div key={section.group} className="space-y-1">
+                  <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    {section.group}
+                  </p>
+                  <div className="space-y-0.5">
+                    {filteredItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActiveTab(item.id)}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isActive
+                              ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-white border border-primary/20 shadow-2xs"
+                              : "text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : "text-slate-400"}`} />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {item.badge}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <div className="min-w-0 space-y-6">
 
       {feedback && (
         <div
@@ -1094,7 +1114,12 @@ export const SettingsPage: React.FC = () => {
 
       {/* Tab 1: Platform Identity & Defaults */}
       {activeTab === "identity" && (
-        <form onSubmit={handleIdentitySubmit} className="space-y-6">
+        <form
+          id="settings-identity-form"
+          onSubmit={handleIdentitySubmit}
+          onChangeCapture={() => setIsDirty(true)}
+          className="space-y-6"
+        >
           <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm">
             <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Enterprise Identity & Contacts
@@ -1499,6 +1524,45 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Social Profiles & Brand Links */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 space-y-4 shadow-sm">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Social Profiles &amp; Brand Links
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Verified social URLs are automatically displayed in the public website footer. Leave blank to hide a network.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                { key: "linkedin" as const, label: "LinkedIn URL", placeholder: "https://linkedin.com/company/nexora" },
+                { key: "twitter" as const, label: "X (Twitter) URL", placeholder: "https://x.com/nexora" },
+                { key: "instagram" as const, label: "Instagram URL", placeholder: "https://instagram.com/nexora" },
+                { key: "facebook" as const, label: "Facebook URL", placeholder: "https://facebook.com/nexora" },
+                { key: "youtube" as const, label: "YouTube URL", placeholder: "https://youtube.com/@nexora" },
+              ].map((net) => (
+                <div key={net.key}>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {net.label}
+                  </label>
+                  <input
+                    type="url"
+                    value={socialLinks[net.key]}
+                    onChange={(e) =>
+                      setSocialLinks((prev) => ({
+                        ...prev,
+                        [net.key]: e.target.value,
+                      }))
+                    }
+                    placeholder={net.placeholder}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="flex justify-end">
             <button
               type="submit"
@@ -1833,7 +1897,12 @@ export const SettingsPage: React.FC = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSaveSmtp} className="space-y-5">
+            <form
+              id="settings-smtp-form"
+              onSubmit={handleSaveSmtp}
+              onChangeCapture={() => setIsDirty(true)}
+              className="space-y-5"
+            >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -2034,7 +2103,12 @@ export const SettingsPage: React.FC = () => {
 
       {/* Tab 5: Marketing Pixels & Analytics (GTM, GA4, Meta Pixel) */}
       {activeTab === "tracking" && (
-        <form onSubmit={handleTrackingSubmit} className="space-y-6">
+        <form
+          id="settings-tracking-form"
+          onSubmit={handleTrackingSubmit}
+          onChangeCapture={() => setIsDirty(true)}
+          className="space-y-6"
+        >
           <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
               <div>
@@ -2151,6 +2225,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* Stage Create/Edit Modal */}
       {stageModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
@@ -2255,10 +2330,12 @@ export const SettingsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Region Create/Edit Modal */}
       {regionModalOpen && (
+        <Portal>
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
@@ -2453,6 +2530,7 @@ export const SettingsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Brand Logo Picker Modal */}
@@ -2474,6 +2552,421 @@ export const SettingsPage: React.FC = () => {
         }}
       />
 
+      {activeTab === "controls" && (
+        <div className="space-y-6">
+          {/* Maintenance Mode Control Card */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  <span>Website Maintenance Mode</span>
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  When enabled, public visitors on the website see a branded maintenance screen while Admin remains accessible.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {sectionVisibility.maintenanceMode ? "Maintenance ON" : "Site Live"}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(sectionVisibility.maintenanceMode)}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceMode: e.target.checked,
+                    }))
+                  }
+                  className="w-5 h-5 rounded accent-primary cursor-pointer"
+                />
+              </label>
+            </div>
+
+            {Boolean(sectionVisibility.maintenanceMode) && (
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>
+                  Public website visitors will see the maintenance page once you click Save Controls below.
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Maintenance Heading
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.maintenanceTitle || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceTitle: e.target.value,
+                    }))
+                  }
+                  placeholder="We're Performing Scheduled Maintenance"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Estimated Return (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.maintenanceEta || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceEta: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Back online at 6:00 PM IST"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Maintenance Message
+                </label>
+                <textarea
+                  rows={2}
+                  value={String(sectionVisibility.maintenanceMessage || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceMessage: e.target.value,
+                    }))
+                  }
+                  placeholder="We are upgrading our systems and will be back shortly."
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Scheduled Start (Optional)
+                </label>
+                <input
+                  type="datetime-local"
+                  value={String(sectionVisibility.maintenanceStartAtUtc || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceStartAtUtc: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Scheduled End / Auto-Restore (Optional)
+                </label>
+                <input
+                  type="datetime-local"
+                  value={String(sectionVisibility.maintenanceEndAtUtc || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      maintenanceEndAtUtc: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            </div>
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Public website returns HTTP 503 during active maintenance. Admins can preview via bypass link.
+              </span>
+              <a
+                href={`${import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000"}/?maintenance_bypass=1`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
+              >
+                <Eye className="w-3.5 h-3.5 text-primary" />
+                <span>Preview Site (Admin Bypass)</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Homepage Sections & Global Widgets */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Homepage Section Visibility
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Show or hide core sections on the public homepage.
+                </p>
+              </div>
+              <div className="space-y-3 text-xs">
+                {[
+                  { key: "showHero", label: "Hero Section" },
+                  { key: "showMetricsBar", label: "Stats & Metrics Bar" },
+                  { key: "showCapabilitiesGrid", label: "Capabilities & Services Grid" },
+                  { key: "showBlogInsights", label: "Blog & Insights Section" },
+                  { key: "showCtaBanner", label: "Bottom CTA Banner" },
+                  { key: "showFaq", label: "FAQ Accordion" },
+                ].map((item) => (
+                  <label
+                    key={item.key}
+                    className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 cursor-pointer"
+                  >
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={sectionVisibility[item.key] !== false}
+                      onChange={(e) =>
+                        setSectionVisibility((prev) => ({
+                          ...prev,
+                          [item.key]: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 rounded accent-primary cursor-pointer"
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Global Website Widgets
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Control floating conversion widgets across all public pages.
+                </p>
+              </div>
+              <div className="space-y-3 text-xs">
+                {[
+                  { key: "showWhatsAppWidget", label: "Floating WhatsApp Button (Desktop)" },
+                  { key: "showMobileStickyBar", label: "Mobile Sticky Action Bar (Call / WhatsApp / Book)" },
+                  { key: "showCookieBanner", label: "GDPR / DPDP Cookie Consent Banner" },
+                ].map((item) => (
+                  <label
+                    key={item.key}
+                    className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 cursor-pointer"
+                  >
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={sectionVisibility[item.key] !== false}
+                      onChange={(e) =>
+                        setSectionVisibility((prev) => ({
+                          ...prev,
+                          [item.key]: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 rounded accent-primary cursor-pointer"
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Footer, Business Hours &amp; Copyright
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Customize footer brand bio, working hours, and legal copyright line across all public pages.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Business Working Hours
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.businessHours || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      businessHours: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Mon – Sat, 9:30 AM – 6:30 PM IST"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Copyright Text (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.copyrightText || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      copyrightText: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. © 2026 Nexora Digital. All rights reserved."
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Footer Brand Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={String(sectionVisibility.footerDescription || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      footerDescription: e.target.value,
+                    }))
+                  }
+                  placeholder="Short brand overview displayed under the footer logo..."
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Global SEO Defaults, Cookie Banner &amp; 404 Copy
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Control default OpenGraph image, crawler disallow rules, cookie notice wording, and 404 page text.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Default OpenGraph Share Image URL
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.defaultOgImageUrl || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      defaultOgImageUrl: e.target.value,
+                    }))
+                  }
+                  placeholder="https://yourdomain.com/og-default.jpg"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Robots.txt Disallow Paths (Comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.robotsDisallowPaths || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      robotsDisallowPaths: e.target.value,
+                    }))
+                  }
+                  placeholder="/preview, /api/, /unsubscribe"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Cookie Banner Heading
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.cookieBannerTitle || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      cookieBannerTitle: e.target.value,
+                    }))
+                  }
+                  placeholder="We Value Your Privacy"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  404 Page Heading
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.notFoundTitle || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      notFoundTitle: e.target.value,
+                    }))
+                  }
+                  placeholder="Page Not Found"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Cookie Banner Message
+                </label>
+                <textarea
+                  rows={2}
+                  value={String(sectionVisibility.cookieBannerMessage || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      cookieBannerMessage: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  404 Page Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={String(sectionVisibility.notFoundMessage || "")}
+                  onChange={(e) =>
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      notFoundMessage: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={handleSaveSectionVisibility}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              <span>{isSaving ? "Saving Controls..." : "Save Site Controls"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {activeTab === "webhooks" && (
         <WebhooksTab settings={settings} onSettingsUpdated={setVersionToken} />
       )}
@@ -2483,6 +2976,63 @@ export const SettingsPage: React.FC = () => {
       )}
       {activeTab === "apikeys" && <ApiKeysTab />}
       {activeTab === "forms" && <FormBuilderTab />}
+        </div>
+      </div>
+
+      {/* Sticky Unsaved Changes Bar (Stripe/Vercel Pattern) */}
+      {isDirty &&
+        (activeTab === "identity" ||
+          activeTab === "smtp" ||
+          activeTab === "tracking" ||
+          activeTab === "controls") && (
+          <Portal>
+            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/60 dark:border-slate-300/60 flex items-center justify-between gap-4 animate-in fade-in slide-in-from-bottom-4 duration-150">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                <span className="text-xs font-semibold truncate">
+                  You have unsaved configuration changes
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    refetch();
+                    setIsDirty(false);
+                    toast.info("Changes discarded.");
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white dark:text-slate-600 dark:hover:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition cursor-pointer"
+                >
+                  Discard
+                </button>
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => {
+                    if (activeTab === "controls") {
+                      void handleSaveSectionVisibility();
+                      setIsDirty(false);
+                    } else {
+                      const formId =
+                        activeTab === "identity"
+                          ? "settings-identity-form"
+                          : activeTab === "smtp"
+                            ? "settings-smtp-form"
+                            : "settings-tracking-form";
+                      const formEl = document.getElementById(
+                        formId,
+                      ) as HTMLFormElement | null;
+                      formEl?.requestSubmit();
+                    }
+                  }}
+                  className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
+                >
+                  {isSaving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </div>
+          </Portal>
+        )}
     </div>
   );
 };

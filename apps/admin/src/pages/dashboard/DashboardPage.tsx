@@ -7,6 +7,7 @@ import {
   useGetClientsQuery,
   useGetLeadsQuery,
   useGetDashboardAnalyticsQuery,
+  useGetAdminCountryRegionsQuery,
 } from "../../store/api/adminApi";
 import {
   Users,
@@ -14,33 +15,23 @@ import {
   FileText,
   Inbox,
   Clock,
-  ArrowUpRight,
   TrendingUp,
-  Sparkles,
   Briefcase,
   Layers,
-  Activity,
-  Globe,
   BarChart3,
   Target,
   ArrowRight,
   CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "../../components/ui/Card";
+import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 import {
   CardSkeleton,
   ChartSkeleton,
   TableSkeleton,
 } from "../../components/ui/Skeleton";
+import { ErrorState } from "../../components/ui/ErrorState";
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAppSelector((state) => state.auth);
@@ -63,7 +54,8 @@ export const DashboardPage: React.FC = () => {
     return { startDate: start.toISOString(), endDate: end.toISOString() };
   }, [timeframe, customStartDate, customEndDate]);
 
-  const { data: analyticsData } = useGetDashboardAnalyticsQuery(analyticsRange);
+  const { data: analyticsData, isLoading: isAnalyticsLoading, isError: isAnalyticsError, refetch: refetchAnalytics } = useGetDashboardAnalyticsQuery(analyticsRange);
+  const { data: countryRegions } = useGetAdminCountryRegionsQuery();
 
   const { data: usersData, isLoading: isUsersLoading } = useGetUsersQuery({
     page: 1,
@@ -73,7 +65,7 @@ export const DashboardPage: React.FC = () => {
     page: 1,
     pageSize: 6,
   });
-  const { data: leadStats, isLoading: isStatsLoading } = useGetLeadStatsQuery();
+  const { data: leadStats, isLoading: isStatsLoading, isError: isStatsError, refetch: refetchStats } = useGetLeadStatsQuery();
   const { data: clientsData, isLoading: isClientsLoading } = useGetClientsQuery({
     page: 1,
     pageSize: 5,
@@ -102,7 +94,7 @@ export const DashboardPage: React.FC = () => {
     isUsersLoading || isClientsLoading || isStatsLoading || isAuditLoading;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Compact Executive Header with Integrated Timeframe Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-slate-200/60 dark:border-slate-800/60">
         <div>
@@ -161,6 +153,16 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 4 Consistent KPI Cards with Skeletons */}
+      {(isStatsError || isAnalyticsError) && (
+        <ErrorState
+          title="Unable to load live dashboard telemetry"
+          description="Some analytics endpoints failed to respond. Retry to refresh pipeline metrics."
+          onRetry={() => {
+            refetchStats();
+            refetchAnalytics();
+          }}
+        />
+      )}
       {isKpiLoading ? (
         <CardSkeleton count={4} />
       ) : (
@@ -448,7 +450,9 @@ export const DashboardPage: React.FC = () => {
             <div className="space-y-2 pt-2">
               {velocityData.length === 0 ? (
                 <div className="h-44 flex items-center justify-center border-b border-slate-100 dark:border-slate-800/80 text-xs text-slate-400">
-                  Loading live lead telemetry...
+                  {isAnalyticsLoading
+                    ? "Loading live lead telemetry..."
+                    : "No lead velocity recorded for this period."}
                 </div>
               ) : (
                 <div className="h-44 flex items-end gap-2 sm:gap-4 pt-6 pb-2 px-2 border-b border-slate-100 dark:border-slate-800/80">
@@ -535,32 +539,48 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="space-y-3 pt-1">
-            {[
-              {
-                label: "New Inquiries",
-                count: leadStats?.newLeads ?? 0,
-                color: "bg-blue-500",
-                pct: 100,
-              },
-              {
-                label: "Under Evaluation",
-                count: leadStats?.inProgressLeads ?? 0,
-                color: "bg-amber-500",
-                pct: 75,
-              },
-              {
-                label: "Qualified (SQL)",
-                count: leadStats?.qualifiedLeads ?? 0,
-                color: "bg-emerald-500",
-                pct: 48,
-              },
-              {
-                label: "Converted to Client",
-                count: totalClients,
-                color: "bg-primary",
-                pct: 22,
-              },
-            ].map((step, idx) => (
+            {(() => {
+              const newCount = leadStats?.newLeads ?? 0;
+              const inProgressCount = leadStats?.inProgressLeads ?? 0;
+              const qualifiedCount = leadStats?.qualifiedLeads ?? 0;
+              const maxCount = Math.max(
+                leadStats?.totalLeads ?? 0,
+                newCount,
+                inProgressCount,
+                qualifiedCount,
+                totalClients,
+                1,
+              );
+              const pctOf = (n: number) =>
+                n > 0 ? Math.max(6, Math.round((n / maxCount) * 100)) : 0;
+
+              return [
+                {
+                  label: "New Inquiries",
+                  count: newCount,
+                  color: "bg-blue-500",
+                  pct: pctOf(newCount),
+                },
+                {
+                  label: "Under Evaluation",
+                  count: inProgressCount,
+                  color: "bg-amber-500",
+                  pct: pctOf(inProgressCount),
+                },
+                {
+                  label: "Qualified (SQL)",
+                  count: qualifiedCount,
+                  color: "bg-emerald-500",
+                  pct: pctOf(qualifiedCount),
+                },
+                {
+                  label: "Converted to Client",
+                  count: totalClients,
+                  color: "bg-primary",
+                  pct: pctOf(totalClients),
+                },
+              ];
+            })().map((step, idx) => (
               <div key={idx} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -586,13 +606,15 @@ export const DashboardPage: React.FC = () => {
               Multi-Region Active Gateways
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {[
-                { flag: "🇮🇳", label: "India (INR)" },
-                { flag: "🇺🇸", label: "US (USD)" },
-                { flag: "🇦🇪", label: "UAE (AED)" },
-                { flag: "🇬🇧", label: "UK (GBP)" },
-                { flag: "🇸🇬", label: "Singapore" },
-              ].map((r) => (
+              {(countryRegions && countryRegions.length > 0
+                ? countryRegions
+                    .filter((r) => r.isEnabled)
+                    .map((r) => ({
+                      flag: r.flagEmoji,
+                      label: `${r.name} (${r.currencyCode})`,
+                    }))
+                : [{ flag: "🇮🇳", label: "India (INR)" }]
+              ).map((r) => (
                 <span
                   key={r.label}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 text-[10px] font-medium text-slate-700 dark:text-slate-300"

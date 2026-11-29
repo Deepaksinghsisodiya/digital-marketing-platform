@@ -32,7 +32,6 @@ import {
   Command,
   Image,
   FolderTree,
-  Palette,
   Megaphone,
   MessageSquareQuote,
   Wrench,
@@ -42,7 +41,6 @@ import {
   PanelLeftOpen,
   KeyRound,
   ArrowLeftRight,
-  Sparkles,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { CommandPalette } from "../components/CommandPalette";
@@ -302,12 +300,6 @@ export const AdminLayout: React.FC = () => {
           icon: Sliders,
           show: hasPerm("settings.view"),
         },
-        {
-          name: "Theme Studio",
-          path: "/settings/theme-studio",
-          icon: Palette,
-          show: hasPerm("themes.view") || hasPerm("themes.manage"),
-        },
       ],
     },
   ];
@@ -390,8 +382,6 @@ export const AdminLayout: React.FC = () => {
       return { section: "Security", title: "Roles & RBAC" };
     if (path.startsWith("/audit-logs"))
       return { section: "Security", title: "Audit Trail" };
-    if (path.startsWith("/settings/theme-studio"))
-      return { section: "Customization", title: "Theme Studio" };
     if (path.startsWith("/settings"))
       return { section: "Platform", title: "Settings" };
     return { section: "Platform", title: "Nexora" };
@@ -409,7 +399,7 @@ export const AdminLayout: React.FC = () => {
   return (
     <div className="h-screen overflow-hidden bg-slate-50/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row font-sans transition-colors duration-150">
       {/* Mobile Topbar */}
-      <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50">
+      <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-30">
         <div className="flex items-center gap-2.5">
           {logoUrl ? (
             <img
@@ -477,7 +467,7 @@ export const AdminLayout: React.FC = () => {
       {/* Mobile Drawer Backdrop Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 lg:hidden animate-in fade-in duration-200"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -485,7 +475,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Modern SaaS Sidebar (Sliding Drawer on Mobile, Sticky on Desktop) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out lg:static lg:transform-none lg:h-screen ${
+        className={`fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out lg:static lg:transform-none lg:h-screen ${
           mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"
         } ${
           sidebarCollapsed ? "lg:w-[72px]" : "lg:w-64"
@@ -707,7 +697,7 @@ export const AdminLayout: React.FC = () => {
       {/* Main Container with Topbar and Outlet */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Modern SaaS Topbar */}
-        <header className="h-14 flex items-center justify-between px-4 sm:px-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex-shrink-0 z-40 transition-colors">
+        <header className="h-14 flex items-center justify-between px-4 sm:px-6 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex-shrink-0 z-20 transition-colors">
           {/* Left: Desktop Collapse Button + Breadcrumbs + Live System Pill */}
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -747,12 +737,23 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           {/* Right: Search, Live Site, Notifications, Theme, User Avatar */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* Mobile Search Icon */}
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              className="p-2 rounded-xl md:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title="Search commands and resources"
+              aria-label="Search commands"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
             {/* Global Search Button */}
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="relative hidden md:flex items-center rounded-xl border border-slate-200/90 dark:border-slate-800/90 w-48 lg:w-60 bg-slate-50/80 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-900 transition-all text-left group px-3 py-1.5 shadow-xs cursor-pointer"
+              className="relative hidden md:flex items-center rounded-xl border border-slate-200/90 dark:border-slate-800/90 w-48 lg:w-60 xl:w-72 bg-slate-50/80 dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-900 transition-all text-left group px-3 py-1.5 shadow-xs cursor-pointer"
               title="Search commands and resources (Ctrl+K)"
             >
               <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary transition-colors mr-2 shrink-0" />
@@ -767,7 +768,7 @@ export const AdminLayout: React.FC = () => {
 
             {/* Live Website Preview Link */}
             <a
-              href="http://localhost:3000"
+              href={import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000"}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/80 hover:bg-slate-200/70 dark:bg-slate-800/70 dark:hover:bg-slate-800 transition-all border border-slate-200/80 dark:border-slate-700/60 shadow-xs"
@@ -865,14 +866,6 @@ export const AdminLayout: React.FC = () => {
                       <KeyRound className="w-3.5 h-3.5 text-slate-400" />
                       <span>Change Password</span>
                     </Link>
-                    <Link
-                      to="/settings/theme-studio"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="px-3.5 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800 flex items-center gap-2.5 font-medium transition"
-                    >
-                      <Palette className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Theme Studio</span>
-                    </Link>
                   </div>
 
                   {/* Sign Out Actions */}
@@ -907,8 +900,10 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Page Content Outlet */}
-        <main className="flex-1 overflow-y-auto w-full p-4 sm:p-6 lg:p-8">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto w-full p-3.5 sm:p-6 lg:p-8">
+          <div className="w-full max-w-[1600px] mx-auto">
+            <Outlet />
+          </div>
         </main>
       </div>
 

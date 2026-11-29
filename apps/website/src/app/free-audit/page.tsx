@@ -1,7 +1,8 @@
 import { resolveRegion } from "@/config/region";
-import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { getPublicSiteSettings, getPublicMenu, getPublicPage } from "@/lib/cms";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, ShieldCheck, Zap, Search, ArrowRight } from "lucide-react";
@@ -9,11 +10,25 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Request Free Enterprise Growth Diagnostic — Nexora",
-  description:
-    "Claim a comprehensive 20-point digital marketing, technical SEO, and conversion audit tailored for your enterprise domain.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const region = resolveRegion();
+  const cmsPage = await getPublicPage("free-audit", region.code);
+  if (cmsPage) {
+    return {
+      title: cmsPage.metaTitle || cmsPage.title || "Request Free Enterprise Growth Diagnostic — Nexora",
+      description:
+        cmsPage.metaDescription ||
+        "Claim a comprehensive 20-point digital marketing, technical SEO, and conversion audit tailored for your enterprise domain.",
+      alternates: { canonical: cmsPage.canonicalUrl || undefined },
+      robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
+    };
+  }
+  return {
+    title: "Request Free Enterprise Growth Diagnostic — Nexora",
+    description:
+      "Claim a comprehensive 20-point digital marketing, technical SEO, and conversion audit tailored for your enterprise domain.",
+  };
+}
 
 const AUDIT_POINTS = [
   "Core Web Vitals & technical infrastructure bottlenecks",
@@ -27,10 +42,13 @@ const AUDIT_POINTS = [
 export default async function FreeAuditPage() {
   const region = resolveRegion();
 
-  const [siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+    getPublicPage("free-audit", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
   ]);
+
+  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-foreground">
@@ -40,6 +58,11 @@ export default async function FreeAuditPage() {
         menu={headerMenu}
       />
 
+      {hasCmsBlocks ? (
+        <main className="flex-1">
+          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+        </main>
+      ) : (
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -86,6 +109,7 @@ export default async function FreeAuditPage() {
           </div>
         </div>
       </main>
+      )}
 
       <Footer settings={siteSettings} />
     </div>

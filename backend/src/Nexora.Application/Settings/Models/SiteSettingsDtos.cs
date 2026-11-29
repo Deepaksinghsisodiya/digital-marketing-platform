@@ -53,7 +53,9 @@ public record PublicSiteSettingsDto(
     string TrackingCodesJson,
     string? BookingUrl,
     string AnnouncementBarJson,
-    string RedirectRulesJson = "[]");
+    string RedirectRulesJson = "[]",
+    string LegalName = "",
+    string Address = "");
 
 public record UpdateSiteSettingsDto(
     string CompanyName,

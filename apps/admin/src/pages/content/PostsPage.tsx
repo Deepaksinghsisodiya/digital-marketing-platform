@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
   useGetAdminPostsQuery,
   useCreateBlogPostMutation,
@@ -338,7 +339,8 @@ export const PostsPage: React.FC = () => {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-100">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-100">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-100">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -564,6 +566,7 @@ export const PostsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* Media Picker Modal */}

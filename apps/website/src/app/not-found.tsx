@@ -1,16 +1,35 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, SearchCode, BookOpen, Mail } from "lucide-react";
+import { getPublicSiteSettings } from "@/lib/cms";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const settings = await getPublicSiteSettings();
+  const companyName = settings?.companyName || "Nexora";
+  let notFoundTitle = "Page Not Found";
+  let notFoundMessage =
+    "The requested marketing resource or page has either moved or is not yet published in our CMS.";
+
+  if (settings?.sectionVisibilityJson) {
+    try {
+      const parsed = JSON.parse(settings.sectionVisibilityJson);
+      if (parsed.notFoundTitle) notFoundTitle = parsed.notFoundTitle;
+      if (parsed.notFoundMessage) notFoundMessage = parsed.notFoundMessage;
+    } catch {
+      // safe fallback
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
       {/* Minimal Header */}
       <header className="border-b border-slate-200 bg-white/90 backdrop-blur-md px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-black text-xl text-slate-900 tracking-tight">
-            <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">N</span>
-            <span>NEXORA</span>
+            <span className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
+              {companyName.charAt(0).toUpperCase()}
+            </span>
+            <span>{companyName.toUpperCase()}</span>
           </Link>
           <Link
             href="/"
@@ -32,11 +51,10 @@ export default function NotFound() {
             Resource Unavailable
           </span>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Page Not Found
+            {notFoundTitle}
           </h1>
           <p className="text-slate-600 text-sm leading-relaxed max-w-md mx-auto">
-            The requested marketing resource or page has either moved or is not
-            yet published in our CMS.
+            {notFoundMessage}
           </p>
         </div>
 
@@ -95,7 +113,7 @@ export default function NotFound() {
 
       {/* Minimal Footer */}
       <footer className="border-t border-slate-200 py-6 px-6 text-center text-xs text-slate-500 bg-slate-50">
-        &copy; {new Date().getFullYear()} Nexora Technoligics Pvt. Ltd. All rights reserved.
+        &copy; {new Date().getFullYear()} {settings?.legalName || companyName}. All rights reserved.
       </footer>
     </div>
   );

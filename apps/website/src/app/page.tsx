@@ -53,6 +53,7 @@ async function getLatestPosts(): Promise<BlogPostSummary[]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const region = resolveRegion();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const cmsPage = await getPublicPage("home", region.code);
 
   if (cmsPage) {
@@ -65,7 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
         cmsPage.metaDescription ||
         "We Build Brands, Engineer Digital Experiences & Accelerate Business Growth.",
       alternates: {
-        canonical: cmsPage.canonicalUrl || undefined,
+        canonical: cmsPage.canonicalUrl || siteUrl,
       },
       robots: cmsPage.noIndex
         ? { index: false, follow: false }
@@ -77,6 +78,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Nexora — Digital Growth & Technology Agency",
     description:
       "Technology Meets Creativity. Growth Becomes Reality. Enterprise SEO, Next.js web development, and intelligent AI automation for high-growth global brands.",
+    alternates: {
+      canonical: siteUrl,
+    },
   };
 }
 
@@ -262,11 +266,12 @@ const DEFAULT_PAGE_BLOCKS: CmsBlock[] = [
 export default async function HomePage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, latestPosts, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, latestPosts, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("home", region.code),
     getPublicSiteSettings(),
     getLatestPosts(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
   let sectionVisibility: Record<string, boolean> = {
@@ -466,7 +471,7 @@ export default async function HomePage() {
         </div>
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

@@ -20,7 +20,6 @@ import { UsersPage } from "./pages/users/UsersPage";
 import { RolesPage } from "./pages/roles/RolesPage";
 import { AuditLogsPage } from "./pages/audit/AuditLogsPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
-import { ThemeStudioPage } from "./pages/theme-studio/ThemeStudioPage";
 import { PagesListPage } from "./pages/cms/PagesListPage";
 import { PageEditorPage } from "./pages/cms/PageEditorPage";
 import { HeroBannersPage } from "./pages/cms/HeroBannersPage";
@@ -116,16 +115,6 @@ export function App() {
                 element={<ProtectedRoute requiredPermission="settings.view" />}
               >
                 <Route path="/settings" element={<SettingsPage />} />
-              </Route>
-
-              {/* Theme Studio - Guarded by themes.view */}
-              <Route
-                element={<ProtectedRoute requiredPermission="themes.view" />}
-              >
-                <Route
-                  path="/settings/theme-studio"
-                  element={<ThemeStudioPage />}
-                />
               </Route>
 
               {/* CMS Pages, Media & Menus - Guarded by pages.view */}

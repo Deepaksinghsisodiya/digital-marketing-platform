@@ -5,6 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CheckCircle2, ArrowRight, MessageSquare } from "lucide-react";
 import { siteConfig, isRealValue } from "@/content/site.config";
+import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { resolveRegion } from "@/config/region";
 
 export const metadata: Metadata = {
   title: "Thank You — Your Inquiry Has Been Received | Nexora",
@@ -16,14 +18,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ThankYouPage() {
-  const whatsapp = isRealValue(siteConfig.contact.whatsapp)
-    ? siteConfig.contact.whatsapp.replace(/[^0-9]/g, "")
+export default async function ThankYouPage() {
+  const region = resolveRegion();
+  const [siteSettings, headerMenu, footerMenu] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
+  ]);
+  const rawPhone = siteSettings?.supportPhone || siteConfig.contact.whatsapp;
+  const whatsapp = isRealValue(rawPhone)
+    ? rawPhone.replace(/[^0-9]/g, "")
     : null;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
-      <Header />
+      <Header settings={siteSettings} menu={headerMenu} />
 
       <main className="flex-1 flex items-center justify-center py-16 sm:py-24 px-4">
         <div className="max-w-xl w-full text-center p-8 sm:p-12 rounded-3xl bg-slate-50 border border-slate-200 shadow-xl space-y-6">
@@ -91,7 +100,7 @@ export default function ThankYouPage() {
         </div>
       </main>
 
-      <Footer />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

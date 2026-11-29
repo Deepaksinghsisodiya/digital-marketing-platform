@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
-  Sparkles,
   Plus,
   Trash2,
   Edit3,
@@ -14,9 +14,7 @@ import {
   AlertCircle,
   X,
   Search,
-  CheckCircle2,
   HelpCircle,
-  FolderOpen,
 } from "lucide-react";
 import {
   useGetPagesQuery,
@@ -706,7 +704,8 @@ export const FaqsPage: React.FC = () => {
 
       {/* 6. Create / Edit Modal */}
       {isFormOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-14 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
           <div
             className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-5"
           >
@@ -817,6 +816,7 @@ export const FaqsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
       {/* Delete FAQ Confirmation Dialog */}
       <ConfirmDialog

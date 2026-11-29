@@ -13,21 +13,21 @@ export const nexoraTailwindPreset = {
       colors: {
         // Semantic Token Set
         primary: {
-          DEFAULT: withOpacity("--nexora-primary-rgb", "13 148 136"),
+          DEFAULT: withOpacity("--nexora-primary-rgb", "37 99 235"),
           foreground: "var(--nexora-primary-foreground, #ffffff)",
-          hover: "var(--nexora-primary-hover, #0F766E)",
-          active: "var(--nexora-primary-active, #115E59)",
+          hover: "var(--nexora-primary-hover, #1D4ED8)",
+          active: "var(--nexora-primary-active, #1E40AF)",
         },
         secondary: {
-          DEFAULT: withOpacity("--nexora-secondary-rgb", "11 31 42"),
-          foreground: "var(--nexora-secondary-foreground, #ffffff)",
+          DEFAULT: withOpacity("--nexora-secondary-rgb", "241 245 249"),
+          foreground: "var(--nexora-secondary-foreground, #0f172a)",
         },
         accent: {
-          DEFAULT: withOpacity("--nexora-accent-rgb", "251 113 133"),
-          foreground: "var(--nexora-accent-foreground, #0B1F2A)",
+          DEFAULT: withOpacity("--nexora-accent-rgb", "2 132 199"),
+          foreground: "var(--nexora-accent-foreground, #ffffff)",
         },
         background: withOpacity("--nexora-background-rgb", "255 255 255"),
-        foreground: withOpacity("--nexora-foreground-rgb", "11 31 42"),
+        foreground: withOpacity("--nexora-foreground-rgb", "15 23 42"),
         surface: {
           DEFAULT: withOpacity("--nexora-surface-rgb", "248 250 252"),
           elevated: "var(--nexora-surface-elevated, #ffffff)",
@@ -37,7 +37,7 @@ export const nexoraTailwindPreset = {
           foreground: "var(--nexora-card-foreground, #0f172a)",
         },
         border: "var(--nexora-border, #e2e8f0)",
-        ring: "var(--nexora-ring, #10b981)",
+        ring: "var(--nexora-ring, #2563EB)",
         input: "var(--nexora-input, #ffffff)",
 
         // Status Colors
@@ -52,14 +52,14 @@ export const nexoraTailwindPreset = {
         muted: "var(--nexora-muted, #64748b)",
         paper: "var(--nexora-paper, #ffffff)",
         purple: {
-          light: "var(--nexora-purple-light, #ecfdf5)",
-          DEFAULT: "var(--nexora-purple, #10b981)",
-          dark: "var(--nexora-purple-dark, #047857)",
+          light: "var(--nexora-purple-light, #eff6ff)",
+          DEFAULT: "var(--nexora-purple, #2563EB)",
+          dark: "var(--nexora-purple-dark, #1D4ED8)",
         },
         blue: {
-          light: "var(--nexora-blue-light, #ecfdf5)",
-          DEFAULT: "var(--nexora-blue, #059669)",
-          dark: "var(--nexora-blue-dark, #064e3b)",
+          light: "var(--nexora-blue-light, #eff6ff)",
+          DEFAULT: "var(--nexora-blue, #2563EB)",
+          dark: "var(--nexora-blue-dark, #1D4ED8)",
         },
         cyan: {
           light: "var(--nexora-cyan-light, #ecfeff)",
@@ -83,17 +83,17 @@ export const nexoraTailwindPreset = {
         // use indigo/emerald/teal/slate utility classes. Binding them to active theme
         // tokens guarantees that every existing UI component immediately adapts.
         indigo: {
-          50: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.05)",
-          100: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.1)",
-          200: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.2)",
-          300: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.3)",
-          400: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.6)",
-          500: withOpacity("--nexora-primary-rgb", "16 185 129"),
-          600: withOpacity("--nexora-primary-rgb", "16 185 129"),
-          700: "var(--nexora-primary-hover, #059669)",
-          800: "var(--nexora-primary-active, #047857)",
-          900: "var(--nexora-primary-active, #065f46)",
-          950: "var(--nexora-navy, #080c14)",
+          50: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.05)",
+          100: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.1)",
+          200: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.2)",
+          300: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.3)",
+          400: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.6)",
+          500: withOpacity("--nexora-primary-rgb", "37 99 235"),
+          600: withOpacity("--nexora-primary-rgb", "37 99 235"),
+          700: "var(--nexora-primary-hover, #1D4ED8)",
+          800: "var(--nexora-primary-active, #1E40AF)",
+          900: "var(--nexora-primary-active, #1E3A8A)",
+          950: "var(--nexora-navy, #0f172a)",
         },
         emerald: {
           50: "rgb(var(--nexora-primary-rgb, 16 185 129) / 0.05)",
@@ -156,7 +156,7 @@ export const nexoraTailwindPreset = {
         DEFAULT: "var(--nexora-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1))",
         md: "var(--nexora-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1))",
         lg: "var(--nexora-shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1))",
-        glow: "0 0 50px -10px var(--nexora-glow, rgba(16, 185, 129, 0.28))",
+        glow: "0 0 50px -10px var(--nexora-glow, rgba(37, 99, 235, 0.28))",
       },
     },
   },

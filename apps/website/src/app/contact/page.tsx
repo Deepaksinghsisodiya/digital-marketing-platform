@@ -1,5 +1,5 @@
 import { resolveRegion } from "../../config/region";
-import { getPublicSiteSettings } from "../../lib/cms";
+import { getPublicSiteSettings, getPublicMenu } from "../../lib/cms";
 import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
 import { ContactForm } from "../../components/forms/ContactForm";
@@ -27,7 +27,11 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const region = resolveRegion();
-  const siteSettings = await getPublicSiteSettings();
+  const [siteSettings, headerMenu, footerMenu] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
+  ]);
   const siteBase = process.env.NEXT_PUBLIC_SITE_URL || "https://nexora.digital";
 
   return (
@@ -44,7 +48,7 @@ export default async function ContactPage() {
         email={siteSettings?.supportEmail}
         phone={siteSettings?.supportPhone}
       />
-      <Header settings={siteSettings} currentRegionCode={region.code} />
+      <Header settings={siteSettings} menu={headerMenu} currentRegionCode={region.code} />
 
       <main className="flex-1 py-16 sm:py-24 px-6">
         <div className="max-w-7xl mx-auto">
@@ -145,7 +149,7 @@ export default async function ContactPage() {
         </div>
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

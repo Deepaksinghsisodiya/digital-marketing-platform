@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, Trash2, HelpCircle, X } from "lucide-react";
 
 export interface ConfirmDialogProps {
@@ -57,7 +58,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   const IconComponent = iconConfig.icon;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -113,6 +114,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

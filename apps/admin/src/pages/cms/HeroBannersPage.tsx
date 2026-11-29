@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
   Sparkles,
   Plus,
@@ -211,6 +212,7 @@ export const HeroBannersPage: React.FC = () => {
   const [formStat2Label, setFormStat2Label] = useState<string>("");
   const [formStat2Value, setFormStat2Value] = useState<string>("");
   const [formStat2Sub, setFormStat2Sub] = useState<string>("");
+  const [showBentoMetrics, setShowBentoMetrics] = useState<boolean>(false);
 
   // Initialize strictly from API with ZERO fake/dummy data
   useEffect(() => {
@@ -1077,8 +1079,9 @@ export const HeroBannersPage: React.FC = () => {
 
       {/* 3. CLEAN COMPACT FORM MODAL WITH YUP VALIDATION */}
       {isFormOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-14 z-40 flex items-center justify-center p-3 sm:p-4 bg-black/60">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[calc(100vh-5rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Fixed Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2.5">
@@ -1107,7 +1110,7 @@ export const HeroBannersPage: React.FC = () => {
             {/* Form wrapping scrollable body AND fixed footer */}
             <form
               onSubmit={handleSaveForm}
-              className="flex flex-col flex-1 overflow-hidden"
+              className="flex flex-col flex-1 min-h-0 overflow-hidden"
             >
               {/* Scrollable Form Body */}
               <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
@@ -1412,14 +1415,27 @@ export const HeroBannersPage: React.FC = () => {
                 {/* Dynamic Bento Metric Card & Quick Audit Controls */}
                 <div className="p-4 rounded-xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                        Right Bento Showcase Metrics (Optional)
-                      </h4>
-                      <p className="text-[11px] text-slate-500">
-                        Leave blank to auto-adapt to the slide topic, or customize every KPI for this slide.
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowBentoMetrics((prev) => !prev)}
+                      className="flex items-center gap-2 text-left cursor-pointer group"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 group-hover:text-primary transition-transform ${
+                          showBentoMetrics ? "rotate-180 text-primary" : ""
+                        }`}
+                      />
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                          Right Bento Showcase Metrics (Optional)
+                        </h4>
+                        <p className="text-[11px] text-slate-500">
+                          {showBentoMetrics
+                            ? "Customize KPIs for this slide, or leave blank to auto-adapt."
+                            : "Click to customize right-side KPI card (auto-adapts if blank)."}
+                        </p>
+                      </div>
+                    </button>
                     <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer shrink-0">
                       <input
                         type="checkbox"
@@ -1431,7 +1447,9 @@ export const HeroBannersPage: React.FC = () => {
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {showBentoMetrics && (
+                  <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
                     <input
                       type="text"
                       value={formMetricTitle}
@@ -1560,6 +1578,8 @@ export const HeroBannersPage: React.FC = () => {
                       className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
                     />
                   </div>
+                  </>
+                  )}
                 </div>
 
                 {/* Compact Overlay & Status Row with TOGGLE SWITCH */}
@@ -1647,6 +1667,7 @@ export const HeroBannersPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog

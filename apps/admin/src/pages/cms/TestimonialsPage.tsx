@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { Portal } from "../../components/ui/Portal";
 import {
   Sparkles,
   Plus,
@@ -879,10 +880,10 @@ export const TestimonialsPage: React.FC = () => {
 
       {/* 6. Create / Edit Review Modal */}
       {isFormOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-14 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <Portal>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
           <div
-            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5"
-            style={{ backgroundColor: "#ffffff" }}
+            className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-5"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
@@ -1113,6 +1114,7 @@ export const TestimonialsPage: React.FC = () => {
             </form>
           </div>
         </div>
+        </Portal>
       )}
       {/* Delete Testimonial Confirmation Dialog */}
       <ConfirmDialog
