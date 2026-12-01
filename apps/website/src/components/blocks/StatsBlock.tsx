@@ -30,7 +30,7 @@ const STAT_METADATA = [
   },
   {
     icon: ShieldCheck,
-    accentLine: "from-emerald-500 to-teal-500",
+    accentLine: "from-emerald-500 to-blue-500",
     dot: "bg-emerald-500",
     iconBg: "bg-emerald-50 text-emerald-600 border-emerald-100 group-hover:bg-emerald-600 group-hover:text-white",
     hoverBorder: "hover:border-emerald-400",

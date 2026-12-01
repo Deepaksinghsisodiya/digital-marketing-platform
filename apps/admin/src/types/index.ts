@@ -219,6 +219,8 @@ export interface PageSummary {
   isEnabled: boolean;
   versionNumber: number;
   publishedAtUtc?: string | null;
+  scheduledPublishAtUtc?: string | null;
+  scheduledUnpublishAtUtc?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
 }
@@ -241,6 +243,8 @@ export interface PageDetail {
   versionNumber: number;
   versionToken?: string | null;
   publishedAtUtc?: string | null;
+  scheduledPublishAtUtc?: string | null;
+  scheduledUnpublishAtUtc?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
 }
@@ -575,6 +579,8 @@ export interface BlogPostSummary {
   authorName: string;
   status: BlogPostStatus;
   publishedAtUtc?: string | null;
+  scheduledPublishAtUtc?: string | null;
+  scheduledUnpublishAtUtc?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
 }

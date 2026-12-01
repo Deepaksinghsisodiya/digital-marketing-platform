@@ -372,16 +372,18 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthentication();
+app.UseMiddleware<Nexora.Api.Middleware.ApiKeyAuthMiddleware>();
 app.UseAuthorization();
 
-// CSRF Protection for mutating endpoints
+// CSRF Protection for mutating endpoints (skip for stateless API key callers)
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value ?? string.Empty;
     var method = context.Request.Method;
+    var isApiKeyAuth = string.Equals(context.User.Identity?.AuthenticationType, "ApiKey", StringComparison.Ordinal);
 
     var isMutating = HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method) || HttpMethods.IsDelete(method);
-    var requiresCsrf = isMutating && (
+    var requiresCsrf = !isApiKeyAuth && isMutating && (
         path.StartsWith("/api/v1/admin/", StringComparison.OrdinalIgnoreCase) ||
         path.Equals("/api/v1/auth/password/change", StringComparison.OrdinalIgnoreCase) ||
         path.Equals("/api/v1/auth/logout-everywhere", StringComparison.OrdinalIgnoreCase)

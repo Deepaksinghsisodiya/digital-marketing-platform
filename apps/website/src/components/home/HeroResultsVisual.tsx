@@ -79,7 +79,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
         aria-hidden="true"
         animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.9, 0.6] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-8 -right-8 w-64 h-64 bg-teal-500/18 rounded-full blur-3xl pointer-events-none"
+        className="absolute -top-8 -right-8 w-64 h-64 bg-primary/50/18 rounded-full blur-3xl pointer-events-none"
       />
       <motion.div
         aria-hidden="true"
@@ -96,7 +96,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
       >
         {/* Top Visual Banner Image + Live Floating Status */}
         <div
-          className={`relative w-full overflow-hidden bg-gradient-to-br from-slate-900 via-teal-950/80 to-slate-900 border-b border-slate-800/80 ${
+          className={`relative w-full overflow-hidden bg-gradient-to-br from-slate-900 via-primary/80 to-slate-900 border-b border-slate-800/80 ${
             hasMetrics ? "h-40 sm:h-48" : "h-64 sm:h-72"
           }`}
         >
@@ -120,7 +120,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
             <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
               {metricTitle ? (
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-slate-200">
-                  <BarChart2 className="w-3.5 h-3.5 text-teal-400" />
+                  <BarChart2 className="w-3.5 h-3.5 text-blue-400" />
                   <span>{metricTitle}</span>
                 </div>
               ) : (
@@ -155,7 +155,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       {metricValue}
                     </motion.span>
                     {metricDelta && (
-                      <span className="inline-flex items-center text-[11px] font-bold text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-400/25">
+                      <span className="inline-flex items-center text-[11px] font-bold text-blue-300 bg-primary/50/15 px-2 py-0.5 rounded-full border border-primary/25">
                         <ArrowUpRight className="w-3 h-3 mr-0.5" />
                         {metricDelta}
                       </span>
@@ -163,7 +163,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                   </div>
                 )}
               </div>
-              <Sparkles className="w-5 h-5 text-teal-400/80 shrink-0 mb-1 animate-pulse" />
+              <Sparkles className="w-5 h-5 text-blue-400/80 shrink-0 mb-1 animate-pulse" />
             </div>
           )}
         </div>
@@ -239,7 +239,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, delay: 0.2 }}
-                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-teal-500/40 transition-colors"
+                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat1Label && (
                       <span className="text-[10.5px] text-slate-400 block font-medium">
@@ -269,7 +269,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, delay: 0.3 }}
-                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-teal-500/40 transition-colors"
+                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat2Label && (
                       <span className="text-[10.5px] text-slate-400 block font-medium">
@@ -280,7 +280,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       <span className="text-base sm:text-lg font-black text-white font-mono">
                         {stat2Value}
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-teal-400" />
+                      <ArrowUpRight className="w-4 h-4 text-blue-400" />
                     </div>
                     {stat2Sub && (
                       <span className="text-[10px] text-slate-400 block truncate">
@@ -297,7 +297,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
               <div className="flex items-center justify-between pt-2 text-[11px] text-slate-400 border-t border-slate-800/80">
                 {metricSubtitle ? (
                   <div className="flex items-center gap-1.5 text-slate-300">
-                    <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                     <span>{metricSubtitle}</span>
                   </div>
                 ) : (

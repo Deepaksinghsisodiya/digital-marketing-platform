@@ -149,8 +149,8 @@ export const TestimonialsBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                   key={idx}
                   className="pl-4 sm:pl-6 min-w-0 flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%]"
                 >
-                  <div className="h-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 hover:border-teal-500/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between shadow-xs select-none relative overflow-hidden group">
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-500/0 via-teal-500/70 to-teal-500/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="h-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between shadow-xs select-none relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/0 via-primary/70 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div>
                       {/* Rating Stars & Verified Tag */}
                       <div className="flex items-center justify-between mb-4">
@@ -162,13 +162,13 @@ export const TestimonialsBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             />
                           ))}
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-100">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/5 px-2.5 py-0.5 rounded-full border border-primary/25">
                           Verified Client
                         </span>
                       </div>
 
                       <div className="relative">
-                        <Quote className="w-5 h-5 text-teal-500/20 mb-2" />
+                        <Quote className="w-5 h-5 text-primary/20 mb-2" />
                         <p className="text-sm text-slate-700 leading-relaxed font-normal mb-6">
                           &ldquo;{item.quote}&rdquo;
                         </p>
@@ -177,7 +177,7 @@ export const TestimonialsBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
                     {/* Author Monogram & Identity */}
                     <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-primary/5 text-primary border border-primary/25 flex items-center justify-center font-bold text-xs shrink-0">
                         {initials}
                       </div>
                       <div className="min-w-0">

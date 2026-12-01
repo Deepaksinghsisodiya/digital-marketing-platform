@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import * as yup from "yup";
 import { toast } from "../../utils/toast";
+import { Dialog } from "../../components/ui/Dialog";
 import {
   useGetClientsQuery,
   useGetClientByIdQuery,
@@ -1017,38 +1018,34 @@ export const ClientsPage: React.FC = () => {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                       <span className="text-[10px] font-semibold text-slate-400 uppercase block">
-                        Monthly Spend
+                        Stakeholders
                       </span>
-                      <span className="text-sm font-black text-slate-900 dark:text-white font-mono">
-                        {clientDetail.region?.toLowerCase() === "in"
-                          ? "₹4.5L"
-                          : "$12,400"}
+                      <span className="text-sm font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+                        {clientDetail.contacts.length}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                       <span className="text-[10px] font-semibold text-emerald-600 uppercase block">
-                        Blended ROAS
+                        Activities
                       </span>
-                      <span className="text-sm font-black text-emerald-600 font-mono">
-                        4.2x
+                      <span className="text-sm font-bold text-emerald-600 font-mono tabular-nums">
+                        {clientDetail.activities.length}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                       <span className="text-[10px] font-semibold text-primary uppercase block">
-                        Pipeline Leads
+                        Market Region
                       </span>
-                      <span className="text-sm font-black text-primary font-mono">
-                        148
+                      <span className="text-sm font-bold text-primary font-mono uppercase">
+                        {clientDetail.region}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
                       <span className="text-[10px] font-semibold text-slate-400 uppercase block">
-                        Avg. Cost/Lead
+                        Client Portal
                       </span>
-                      <span className="text-sm font-black text-slate-900 dark:text-white font-mono">
-                        {clientDetail.region?.toLowerCase() === "in"
-                          ? "₹1,850"
-                          : "$42.10"}
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                        {(clientDetail as { portalEnabled?: boolean }).portalEnabled ? "Enabled" : "Disabled"}
                       </span>
                     </div>
                   </div>
@@ -1207,41 +1204,44 @@ export const ClientsPage: React.FC = () => {
         )}
 
       {/* Create Client Modal */}
-      {createModalOpen &&
-        createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between shrink-0">
-              <div>
-                <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-primary" />
-                  Register Institutional Account & Primary Stakeholder
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Configure enterprise brand profile, regional operating context, and designated key client contact.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCreateModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Dialog
+        isOpen={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        title="Register Institutional Account & Primary Stakeholder"
+        description="Configure enterprise brand profile, regional operating context, and designated key client contact."
+        icon={<Building2 className="w-4 h-4" />}
+        size="lg"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setCreateModalOpen(false)}
+              className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="create-client-form"
+              disabled={creatingClient}
+              className="px-5 py-2 text-xs font-bold text-white bg-primary rounded-xl hover:bg-primary-hover disabled:opacity-50 shadow-sm shadow-primary/25 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              {creatingClient ? "Registering Account..." : "Save Institutional Account"}
+            </button>
+          </>
+        }
+      >
+        {createError && (
+          <div className="mb-4 p-3 bg-red-500/10 text-red-600 text-xs rounded-xl border border-red-500/20 font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{createError}</span>
+          </div>
+        )}
 
-            {createError && (
-              <div className="mx-6 mt-4 p-3 bg-red-500/10 text-red-600 text-xs rounded-xl border border-red-500/20 font-semibold flex items-center gap-2 shrink-0">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{createError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleCreateClient} className="flex-1 flex flex-col overflow-hidden text-xs">
-              <div className="p-6 overflow-y-auto flex-1 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form id="create-client-form" onSubmit={handleCreateClient} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Column 1: Institutional & Corporate Details */}
-                <div className="space-y-3 p-3.5 bg-slate-50/70 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
+                <div className="space-y-3 p-3.5 bg-slate-50/70 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60 min-w-0">
                   <span className="text-[11px] font-black uppercase tracking-wider text-primary dark:text-primary flex items-center gap-1.5">
                     <Building2 className="w-3.5 h-3.5" />
                     Company & Enterprise Info
@@ -1382,11 +1382,11 @@ export const ClientsPage: React.FC = () => {
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Direct Phone (Multi-Country Support)
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 min-w-0">
                       <select
                         value={phoneCountryCode}
                         onChange={(e) => handlePhoneChange(e.target.value, phoneNationalNumber)}
-                        className="w-32 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
+                        className="w-24 sm:w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
                       >
                         {DEFAULT_GLOBAL_COUNTRIES.map((c) => (
                           <option key={c.code} value={c.dialCode}>
@@ -1399,7 +1399,7 @@ export const ClientsPage: React.FC = () => {
                         value={phoneNationalNumber}
                         onChange={(e) => handlePhoneChange(phoneCountryCode, e.target.value)}
                         placeholder="98765 43210"
-                        className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary"
+                        className="flex-1 min-w-0 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary"
                       />
                     </div>
                     {phoneValidationError && (
@@ -1410,51 +1410,36 @@ export const ClientsPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              </div>
-
-              <div className="p-4 px-6 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setCreateModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingClient}
-                  className="px-5 py-2 text-xs font-bold text-white bg-primary rounded-xl hover:bg-primary disabled:opacity-50 shadow-md shadow-primary/25 transition flex items-center gap-1.5"
-                >
-                  {creatingClient ? "Registering Account..." : "Save Institutional Account"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body,
-      )}
+        </form>
+      </Dialog>
 
       {/* Add Contact Modal */}
-      {contactModalOpen && selectedClientId &&
-        createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
-              <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-primary" />
-                Add Key Stakeholder
-              </h3>
-              <button
-                type="button"
-                onClick={() => setContactModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddContact} className="space-y-3.5 text-xs">
+      <Dialog
+        isOpen={Boolean(contactModalOpen && selectedClientId)}
+        onClose={() => setContactModalOpen(false)}
+        title="Add Key Stakeholder"
+        icon={<UserCheck className="w-4 h-4" />}
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setContactModalOpen(false)}
+              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="add-contact-form"
+              className="px-4 py-2 text-xs bg-primary hover:bg-primary-hover text-white rounded-xl font-bold shadow-sm transition cursor-pointer"
+            >
+              Save Stakeholder
+            </button>
+          </>
+        }
+      >
+        <form id="add-contact-form" onSubmit={handleAddContact} className="space-y-3.5 text-xs">
               {contactError && (
                 <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-medium flex items-center gap-2">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -1503,11 +1488,11 @@ export const ClientsPage: React.FC = () => {
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Phone (Multi-Country Support)
                 </label>
-                <div className="flex gap-2">
+                <div className="flex gap-2 min-w-0">
                   <select
                     value={contactPhoneCountryCode}
                     onChange={(e) => handleContactPhoneChange(e.target.value, contactPhoneNational)}
-                    className="w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
+                    className="w-24 sm:w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
                   >
                     {DEFAULT_GLOBAL_COUNTRIES.map((c) => (
                       <option key={c.code} value={c.dialCode}>
@@ -1520,54 +1505,45 @@ export const ClientsPage: React.FC = () => {
                     value={contactPhoneNational}
                     onChange={(e) => handleContactPhoneChange(contactPhoneCountryCode, e.target.value)}
                     placeholder="98765 43210"
-                    className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-2.5 focus:ring-2 focus:ring-primary"
+                    className="flex-1 min-w-0 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-2.5 focus:ring-2 focus:ring-primary"
                   />
                 </div>
                 {contactPhoneError && (
                   <p className="text-[11px] text-red-500 mt-1 font-medium">{contactPhoneError}</p>
                 )}
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setContactModalOpen(false)}
-                  className="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary shadow-sm transition"
-                >
-                  Save Stakeholder
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body,
-      )}
+        </form>
+      </Dialog>
 
       {/* Edit Client Modal */}
-      {editModalOpen && selectedClientId &&
-        createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3">
-              <h3 className="font-black text-slate-900 dark:text-white text-base flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-primary" />
-                Edit Account Profile
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <Dialog
+        isOpen={Boolean(editModalOpen && selectedClientId)}
+        onClose={() => setEditModalOpen(false)}
+        title="Edit Account Profile"
+        icon={<Edit3 className="w-4 h-4" />}
+        size="md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setEditModalOpen(false)}
+              className="px-4 py-2 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="edit-client-form"
+              disabled={updatingClient}
+              className="px-5 py-2 text-xs bg-primary hover:bg-primary-hover text-white rounded-xl font-bold disabled:opacity-50 shadow-sm shadow-primary/25 transition cursor-pointer"
+            >
+              {updatingClient ? "Updating..." : "Save Profile Changes"}
+            </button>
+          </>
+        }
+      >
 
-            <form onSubmit={handleUpdateClient} className="space-y-3.5 text-xs">
+            <form id="edit-client-form" onSubmit={handleUpdateClient} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -1672,28 +1648,8 @@ export const ClientsPage: React.FC = () => {
                   />
                 </div>
               </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updatingClient}
-                  className="px-5 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary disabled:opacity-50 shadow-md shadow-primary/25 transition"
-                >
-                  {updatingClient ? "Updating..." : "Save Profile Changes"}
-                </button>
-              </div>
             </form>
-          </div>
-        </div>,
-        document.body,
-      )}
+      </Dialog>
 
     </div>
   );

@@ -1,22 +1,26 @@
 import React from "react";
 import Link from "next/link";
+import type { PublicSiteSettings } from "@/lib/cms";
 import { siteConfig, isRealValue } from "@/content/site.config";
 import { Phone, MessageSquare, ShieldCheck, Clock } from "lucide-react";
 
 interface AdLandingHeaderProps {
   campaignBadge?: string;
   phoneLabel?: string;
+  settings?: PublicSiteSettings | null;
 }
 
 export function AdLandingHeader({
   campaignBadge = "Official Partner Agency",
   phoneLabel,
+  settings,
 }: AdLandingHeaderProps) {
-  const phone = isRealValue(siteConfig.contact.phone)
-    ? siteConfig.contact.phone
-    : null;
-  const whatsapp = isRealValue(siteConfig.contact.whatsapp)
-    ? siteConfig.contact.whatsapp.replace(/[^0-9]/g, "")
+  const companyName = settings?.companyName || siteConfig.company.brandName || "NEXORA";
+  const rawPhone = settings?.supportPhone || siteConfig.contact.phone;
+  const phone = isRealValue(rawPhone) ? rawPhone : null;
+  const rawWhatsapp = settings?.supportPhone || siteConfig.contact.whatsapp;
+  const whatsapp = isRealValue(rawWhatsapp)
+    ? rawWhatsapp.replace(/[^0-9]/g, "")
     : null;
 
   return (
@@ -45,12 +49,14 @@ export function AdLandingHeader({
           className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
           aria-label="Nexora Performance Marketing"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-primary via-accent to-primary flex items-center justify-center shadow-md shadow-teal-500/20 group-hover:scale-105 transition-transform">
-            <span className="text-white font-black text-lg sm:text-xl tracking-tighter">N</span>
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-primary via-accent to-primary flex items-center justify-center shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+            <span className="text-white font-black text-lg sm:text-xl tracking-tighter">
+              {companyName.charAt(0).toUpperCase()}
+            </span>
           </div>
           <div className="flex flex-col">
             <span className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">
-              NEXORA
+              {companyName.toUpperCase()}
             </span>
             <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase mt-0.5">
               Performance Marketing

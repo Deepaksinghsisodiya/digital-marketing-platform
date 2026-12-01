@@ -4,7 +4,6 @@ import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Portal } from "../../components/ui/Portal";
 import {
-  Sparkles,
   Plus,
   Trash2,
   Edit3,
@@ -15,13 +14,10 @@ import {
   AlertCircle,
   X,
   Search,
-  CheckCircle2,
   TrendingUp,
   Code2,
   Workflow,
-  ArrowRight,
   ExternalLink,
-  Layers,
   Wrench,
 } from "lucide-react";
 import {
@@ -527,8 +523,6 @@ export const ServicesCatalogPage: React.FC = () => {
       selectedPillar === "all" || item.pillar === selectedPillar;
     return matchesSearch && matchesPillar;
   });
-
-  const activeCount = services.filter((s) => s.enabled).length;
 
   return (
     <div className="space-y-6 pb-20">

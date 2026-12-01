@@ -5,7 +5,7 @@ import {
 } from "../../store/api/adminApi";
 import type { RedirectRule } from "../../types";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { Portal } from "../../components/ui/Portal";
+import { Dialog } from "../../components/ui/Dialog";
 import { toast } from "../../utils/toast";
 import {
   ArrowLeftRight,
@@ -21,10 +21,11 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/button";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ErrorState } from "../../components/ui/ErrorState";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 
 export const RedirectsPage: React.FC = () => {
-  const { data: settings, isLoading } = useGetSettingsQuery();
+  const { data: settings, isLoading, isError, refetch } = useGetSettingsQuery();
   const [updateSettings, { isLoading: isSaving }] =
     useUpdateSettingsMutation();
 
@@ -293,6 +294,14 @@ export const RedirectsPage: React.FC = () => {
           <div className="p-4">
             <TableSkeleton rows={4} columns={6} hasControls={false} />
           </div>
+        ) : isError ? (
+          <div className="p-6">
+            <ErrorState
+              title="Failed to Load Redirect Rules"
+              description="Could not retrieve URL redirect rules from platform settings."
+              onRetry={() => refetch()}
+            />
+          </div>
         ) : filteredRules.length === 0 ? (
           <div className="p-4">
             <EmptyState
@@ -387,35 +396,29 @@ export const RedirectsPage: React.FC = () => {
       </Card>
 
       {/* Create / Edit Modal Dialog */}
-      {isModalOpen && (
-        <Portal>
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-100">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-100">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                  <ArrowLeftRight className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {editingRule ? "Edit Redirect Rule" : "Create Redirect Rule"}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Define incoming path matching and HTTP status code
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 text-xs">
+      <Dialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingRule ? "Edit Redirect Rule" : "Create Redirect Rule"}
+        description="Define incoming path matching and HTTP status code"
+        icon={<ArrowLeftRight className="w-4 h-4" />}
+        size="md"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="redirect-rule-form" isLoading={isSaving}>
+              {editingRule ? "Save Rule Changes" : "Create Redirect"}
+            </Button>
+          </>
+        }
+      >
+        <form id="redirect-rule-form" onSubmit={handleSubmit} className="space-y-4 text-xs">
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Source Path (From) *
@@ -495,25 +498,8 @@ export const RedirectsPage: React.FC = () => {
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs focus:ring-1 focus:ring-primary outline-none"
                   />
                 </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsModalOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" isLoading={isSaving}>
-                  {editingRule ? "Save Rule Changes" : "Create Redirect"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-        </Portal>
-      )}
+        </form>
+      </Dialog>
 
       {/* Delete Rule Confirmation Dialog */}
       <ConfirmDialog

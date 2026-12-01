@@ -12,7 +12,6 @@ import {
   ChevronDown,
   Upload,
   Image as ImageIcon,
-  CheckCircle2,
   Save,
   SlidersHorizontal,
   RefreshCw,
@@ -331,7 +330,6 @@ export const HeroBannersPage: React.FC = () => {
           "Changes saved and published live to website via API!",
       );
     } catch (err: unknown) {
-      console.error("API Persistence failed:", err);
       const errObj = err as { data?: { error?: string } };
       toast.error(
         errObj?.data?.error ||
@@ -466,7 +464,6 @@ export const HeroBannersPage: React.FC = () => {
         toast.error("Server did not return a valid asset record.");
       }
     } catch (err: unknown) {
-      console.error("Upload error:", err);
       const errObj = err as { data?: { error?: string } };
       toast.error(
         errObj?.data?.error ||

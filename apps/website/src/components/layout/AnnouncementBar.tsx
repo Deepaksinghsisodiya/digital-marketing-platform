@@ -141,8 +141,8 @@ const AnnouncementCarousel: React.FC<{
             className="flex-[0_0_100%] min-w-0 flex items-center justify-center gap-2 sm:gap-2.5 text-center px-2"
           >
             {item.badge && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 font-extrabold border border-teal-200 text-[10px] uppercase tracking-wider shrink-0">
-                <Sparkles className="w-3 h-3 text-teal-600" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/5 text-primary font-extrabold border border-primary/25 text-[10px] uppercase tracking-wider shrink-0">
+                <Sparkles className="w-3 h-3 text-primary" />
                 <span>{item.badge}</span>
               </span>
             )}
@@ -154,7 +154,7 @@ const AnnouncementCarousel: React.FC<{
             {item.linkUrl && (
               <Link
                 href={item.linkUrl}
-                className="inline-flex items-center gap-1 font-bold text-teal-700 hover:text-teal-900 transition underline underline-offset-4 shrink-0 text-[11px] sm:text-xs group"
+                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary transition underline underline-offset-4 shrink-0 text-[11px] sm:text-xs group"
               >
                 <span>{item.linkText || "Explore"}</span>
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />

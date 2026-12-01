@@ -63,6 +63,23 @@ public class OutboxBackgroundDispatcher : BackgroundService
                         _logger.LogWarning("Scheduled publish failed for page {PageId}: {Error}", pageId, pubErr);
                     }
                 }
+
+                // Scheduled CMS Page Unpublishing
+                var dueUnpublishPages = await db.Pages
+                    .Where(p => p.ScheduledUnpublishAtUtc != null && p.ScheduledUnpublishAtUtc <= DateTime.UtcNow)
+                    .ToListAsync(stoppingToken);
+
+                foreach (var pageEntity in dueUnpublishPages)
+                {
+                    pageEntity.Status = PageStatus.Draft;
+                    pageEntity.ScheduledUnpublishAtUtc = null;
+                    _logger.LogInformation("Scheduled unpublish executed for page {PageId}.", pageEntity.Id);
+                }
+
+                if (dueUnpublishPages.Count > 0)
+                {
+                    await db.SaveChangesAsync(stoppingToken);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

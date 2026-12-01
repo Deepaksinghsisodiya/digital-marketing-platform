@@ -205,15 +205,17 @@ public static class CmsEndpoints
             if (page == null) return Results.NotFound(new { error = "Page not found." });
 
             page.ScheduledPublishAtUtc = dto.ScheduledPublishAtUtc;
+            page.ScheduledUnpublishAtUtc = dto.ScheduledUnpublishAtUtc;
             await db.SaveChangesAsync(ct);
 
             return Results.Ok(new
             {
                 page.Id,
                 page.ScheduledPublishAtUtc,
-                message = dto.ScheduledPublishAtUtc.HasValue
-                    ? $"Page scheduled to publish at {dto.ScheduledPublishAtUtc.Value:O}."
-                    : "Scheduled publish cleared."
+                page.ScheduledUnpublishAtUtc,
+                message = dto.ScheduledPublishAtUtc.HasValue || dto.ScheduledUnpublishAtUtc.HasValue
+                    ? "Page publish/unpublish schedule updated."
+                    : "Page schedule cleared."
             });
         })
         .RequireAuthorization(Permissions.PagesPublish)
@@ -351,5 +353,5 @@ public static class CmsEndpoints
     }
 }
 
-public record SchedulePagePublishDto(DateTime? ScheduledPublishAtUtc);
+public record SchedulePagePublishDto(DateTime? ScheduledPublishAtUtc, DateTime? ScheduledUnpublishAtUtc = null);
 

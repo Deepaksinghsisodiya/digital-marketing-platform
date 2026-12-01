@@ -51,10 +51,7 @@ import {
   FileCode2,
   SlidersHorizontal,
 } from "lucide-react";
-import {
-  DEFAULT_GLOBAL_COUNTRIES,
-  type GlobalCountryMeta,
-} from "../../constants/countries";
+import { DEFAULT_GLOBAL_COUNTRIES } from "../../constants/countries";
 
 export const phoneValidationSchema = yup.object().shape({
   phoneCountryCode: yup
@@ -132,6 +129,10 @@ export const SettingsPage: React.FC = () => {
   const [logoMediaId, setLogoMediaId] = useState<string | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
+  const [faviconMediaId, setFaviconMediaId] = useState<string | null>(null);
+  const [faviconPreviewUrl, setFaviconPreviewUrl] = useState<string | null>(null);
+  const [isFaviconModalOpen, setIsFaviconModalOpen] = useState(false);
+  const [isOgImageModalOpen, setIsOgImageModalOpen] = useState(false);
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error" | "conflict";
@@ -268,6 +269,16 @@ export const SettingsPage: React.FC = () => {
         );
       } else {
         setLogoPreviewUrl(null);
+      }
+      setFaviconMediaId(settings.faviconMediaId || null);
+      if (settings.faviconUrl) {
+        setFaviconPreviewUrl(settings.faviconUrl);
+      } else if (settings.faviconMediaId) {
+        setFaviconPreviewUrl(
+          `/api/v1/public/media/${settings.faviconMediaId}/download`,
+        );
+      } else {
+        setFaviconPreviewUrl(null);
       }
 
       setSmtpHost(settings.smtpHost || "localhost");
@@ -418,6 +429,7 @@ export const SettingsPage: React.FC = () => {
     supportedRegions: regionsOverride ?? activeRegionCodes,
     timeZoneId,
     logoMediaId,
+    faviconMediaId,
     versionToken,
     smtpHost: smtpHost ? smtpHost.trim() : null,
     smtpPort: smtpPort ? Number(smtpPort) : null,
@@ -1293,6 +1305,53 @@ export const SettingsPage: React.FC = () => {
                     <p className="text-[11px] text-slate-400">
                       Recommended: Transparent PNG, SVG, or WebP. Displayed in
                       Admin navbar and Public website.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Website Favicon */}
+              <div className="sm:col-span-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  Browser Favicon (16x16 / 32x32 / SVG / ICO)
+                </label>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center overflow-hidden p-1.5 shadow-inner">
+                    {faviconPreviewUrl ? (
+                      <img
+                        src={resolveMediaUrl(faviconPreviewUrl)}
+                        alt="Favicon"
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <Globe className="w-5 h-5 text-slate-400" />
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsFaviconModalOpen(true)}
+                        className="px-3.5 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl shadow-sm transition cursor-pointer"
+                      >
+                        {faviconPreviewUrl ? "Change Favicon" : "Choose / Upload Favicon"}
+                      </button>
+                      {faviconPreviewUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFaviconMediaId(null);
+                            setFaviconPreviewUrl(null);
+                            setIsDirty(true);
+                          }}
+                          className="px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition cursor-pointer"
+                        >
+                          Remove Favicon
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Displayed in browser tabs and bookmarks on the live website.
                     </p>
                   </div>
                 </div>
@@ -2539,6 +2598,7 @@ export const SettingsPage: React.FC = () => {
         onClose={() => setIsLogoModalOpen(false)}
         onSelect={(url, _alt, asset) => {
           setLogoPreviewUrl(url);
+          setIsDirty(true);
           if (asset?.id) {
             setLogoMediaId(asset.id);
           } else {
@@ -2549,6 +2609,39 @@ export const SettingsPage: React.FC = () => {
               setLogoMediaId(match[1]);
             }
           }
+        }}
+      />
+
+      {/* Favicon Picker Modal */}
+      <MediaPickerModal
+        isOpen={isFaviconModalOpen}
+        onClose={() => setIsFaviconModalOpen(false)}
+        onSelect={(url, _alt, asset) => {
+          setFaviconPreviewUrl(url);
+          setIsDirty(true);
+          if (asset?.id) {
+            setFaviconMediaId(asset.id);
+          } else {
+            const match = url.match(
+              /\/api\/v1\/public\/media\/([0-9a-fA-F-]{36})/,
+            );
+            if (match && match[1]) {
+              setFaviconMediaId(match[1]);
+            }
+          }
+        }}
+      />
+
+      {/* Default OG Image Picker Modal */}
+      <MediaPickerModal
+        isOpen={isOgImageModalOpen}
+        onClose={() => setIsOgImageModalOpen(false)}
+        onSelect={(url) => {
+          setSectionVisibility((prev) => ({
+            ...prev,
+            defaultOgImageUrl: url,
+          }));
+          setIsDirty(true);
         }}
       />
 
@@ -2854,18 +2947,28 @@ export const SettingsPage: React.FC = () => {
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   Default OpenGraph Share Image URL
                 </label>
-                <input
-                  type="text"
-                  value={String(sectionVisibility.defaultOgImageUrl || "")}
-                  onChange={(e) =>
-                    setSectionVisibility((prev) => ({
-                      ...prev,
-                      defaultOgImageUrl: e.target.value,
-                    }))
-                  }
-                  placeholder="https://yourdomain.com/og-default.jpg"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={String(sectionVisibility.defaultOgImageUrl || "")}
+                    onChange={(e) => {
+                      setSectionVisibility((prev) => ({
+                        ...prev,
+                        defaultOgImageUrl: e.target.value,
+                      }));
+                      setIsDirty(true);
+                    }}
+                    placeholder="https://yourdomain.com/og-default.jpg"
+                    className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsOgImageModalOpen(true)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold shrink-0 cursor-pointer"
+                  >
+                    Pick Media
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">

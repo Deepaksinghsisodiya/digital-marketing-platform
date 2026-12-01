@@ -4,7 +4,6 @@ import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Portal } from "../../components/ui/Portal";
 import {
-  Sparkles,
   Plus,
   Trash2,
   Edit3,
@@ -18,7 +17,6 @@ import {
   Star,
   Quote,
   ShieldCheck,
-  CheckCircle2,
   Upload,
   MessageSquareQuote,
   User,
@@ -495,7 +493,7 @@ export const TestimonialsPage: React.FC = () => {
       }
 
       // Step 1: Save Draft
-      const draftRes = await saveDraft({
+      await saveDraft({
         id: homePageId,
         body: {
           blocks,

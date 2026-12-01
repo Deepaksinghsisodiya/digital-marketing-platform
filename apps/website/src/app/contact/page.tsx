@@ -1,5 +1,6 @@
 import { resolveRegion } from "../../config/region";
-import { getPublicSiteSettings, getPublicMenu } from "../../lib/cms";
+import { getPublicSiteSettings, getPublicMenu, getPublicPage } from "../../lib/cms";
+import { BlockRenderer } from "../../components/blocks/BlockRenderer";
 import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
 import { ContactForm } from "../../components/forms/ContactForm";
@@ -27,12 +28,14 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const region = resolveRegion();
-  const [siteSettings, headerMenu, footerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
+    getPublicPage("contact", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
     getPublicMenu("footer", region.code),
   ]);
   const siteBase = process.env.NEXT_PUBLIC_SITE_URL || "https://nexora.digital";
+  const hasCmsBlocks = Boolean(cmsPage?.blocks && cmsPage.blocks.length > 0);
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900">
@@ -51,6 +54,9 @@ export default async function ContactPage() {
       <Header settings={siteSettings} menu={headerMenu} currentRegionCode={region.code} />
 
       <main className="flex-1 py-16 sm:py-24 px-6">
+        {hasCmsBlocks ? (
+          <BlockRenderer blocks={cmsPage!.blocks} userRegion={region.code} />
+        ) : (
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Enterprise Value Proposition & Trust */}
@@ -147,6 +153,7 @@ export default async function ContactPage() {
             </Reveal>
           </div>
         </div>
+        )}
       </main>
 
       <Footer settings={siteSettings} menu={footerMenu} />

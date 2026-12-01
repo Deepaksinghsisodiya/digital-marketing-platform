@@ -37,9 +37,10 @@ import {
   type NavbarPreviewState,
 } from "./NavbarStudioPanel";
 import { toast } from "../../utils/toast";
+import { ErrorState } from "../../components/ui/ErrorState";
 
 export const MenusPage: React.FC = () => {
-  const { data: menus = [], isLoading, refetch } = useGetAdminMenusQuery();
+  const { data: menus = [], isLoading, isError, refetch } = useGetAdminMenusQuery();
   const { data: pagesData } = useGetPagesQuery({ pageSize: 100 });
   const { data: settings, refetch: refetchSettings } = useGetSettingsQuery();
   const [updateSettings] = useUpdateSettingsMutation();
@@ -82,7 +83,6 @@ export const MenusPage: React.FC = () => {
 
   // Sub-link / Item Modal state
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [itemLabel, setItemLabel] = useState("");
   const [itemUrl, setItemUrl] = useState("");
   const [itemParentId, setItemParentId] = useState("");
@@ -399,7 +399,6 @@ export const MenusPage: React.FC = () => {
   };
 
   const handleOpenAddSubItem = (parentId: string) => {
-    setEditingItemId(null);
     setItemLabel("");
     setItemUrl("");
     setItemParentId(parentId);
@@ -592,7 +591,13 @@ export const MenusPage: React.FC = () => {
       )}
 
       {/* Main Studio Grid */}
-      {!selectedMenuId ? (
+      {isError ? (
+        <ErrorState
+          title="Failed to Load Navigation Menus"
+          description="Could not retrieve navigation menus from the backend."
+          onRetry={() => refetch()}
+        />
+      ) : !selectedMenuId ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl py-20 text-center text-slate-400 text-sm">
           Select or create a menu to view and configure its links.
         </div>

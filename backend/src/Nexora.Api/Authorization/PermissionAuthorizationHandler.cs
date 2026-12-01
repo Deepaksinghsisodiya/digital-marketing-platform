@@ -27,6 +27,15 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
+        if (string.Equals(context.User.Identity?.AuthenticationType, "ApiKey", StringComparison.Ordinal))
+        {
+            if (context.User.HasClaim("permission", requirement.Permission))
+            {
+                context.Succeed(requirement);
+            }
+            return;
+        }
+
         var userIdStr = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(userIdStr, out var userId))
         {

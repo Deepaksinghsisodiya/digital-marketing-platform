@@ -64,7 +64,7 @@ const WASTE_VECTORS = [
     title: "Low Quality Score Penalties",
     description:
       "Google secretly charges up to 400% more per click if your ad copy and landing page don't tightly mirror the user's exact search intent.",
-    stat: "Cut CPCs by 20–40%",
+    stat: "Cut CPCs by 20â€“40%",
   },
   {
     title: "Vanity Clicks Over Lead Quality",
@@ -131,11 +131,11 @@ const FAQS = [
   },
   {
     q: "Who owns the Google Ads account and campaign data?",
-    a: "You do — 100%. We work directly inside your existing Google Ads account or build one under your company's billing profile. You retain full ownership, admin access, and historical data forever.",
+    a: "You do â€” 100%. We work directly inside your existing Google Ads account or build one under your company's billing profile. You retain full ownership, admin access, and historical data forever.",
   },
   {
     q: "What is the minimum monthly ad budget you manage?",
-    a: "We work best with companies investing at least ₹40,000 to ₹1,00,000+ per month (or $1,000+ for US/international clients). This ensures enough click volume to statistically optimize bidding and test landing pages.",
+    a: "We work best with companies investing at least â‚¹40,000 to â‚¹1,00,000+ per month (or $1,000+ for US/international clients). This ensures enough click volume to statistically optimize bidding and test landing pages.",
   },
   {
     q: "How quickly will we see measurable results?",
@@ -157,7 +157,7 @@ export default async function GoogleAdsLandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-primary selection:text-white" id="top">
       {/* Distraction-Free Header */}
-      <AdLandingHeader campaignBadge="Google Ads Performance Agency" />
+      <AdLandingHeader campaignBadge="Google Ads Performance Agency" settings={siteSettings} />
 
       {hasCmsBlocks ? (
         <main className="flex-1">
@@ -184,14 +184,14 @@ export default async function GoogleAdsLandingPage() {
                 <div className="space-y-4">
                   <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.12]">
                     Stop Burning Ad Spend on Low-Intent Clicks.{" "}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-500">
                       Get Predictable Leads & Sales
                     </span>{" "}
                     from Google Ads.
                   </h1>
 
                   <p className="text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-2xl">
-                    We eliminate broad-match keyword waste, build custom high-converting landing pages, and optimize your Search & Shopping campaigns for <strong>actual revenue</strong> — not vanity impressions.
+                    We eliminate broad-match keyword waste, build custom high-converting landing pages, and optimize your Search & Shopping campaigns for <strong>actual revenue</strong> â€” not vanity impressions.
                   </p>
                 </div>
 
@@ -461,7 +461,7 @@ export default async function GoogleAdsLandingPage() {
       )}
 
       {/* Compliant Ad Landing Footer */}
-      <AdLandingFooter platform="google" />
+      <AdLandingFooter platform="google" settings={siteSettings} />
     </div>
   );
 }

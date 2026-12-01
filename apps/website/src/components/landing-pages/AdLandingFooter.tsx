@@ -1,17 +1,22 @@
 import React from "react";
 import Link from "next/link";
+import type { PublicSiteSettings } from "@/lib/cms";
 import { siteConfig, isRealValue } from "@/content/site.config";
 import { ShieldCheck, Lock } from "lucide-react";
 
 interface AdLandingFooterProps {
   platform?: "google" | "meta" | "ppc";
+  settings?: PublicSiteSettings | null;
 }
 
-export function AdLandingFooter({ platform = "google" }: AdLandingFooterProps) {
+export function AdLandingFooter({ platform = "google", settings }: AdLandingFooterProps) {
   const currentYear = new Date().getFullYear();
-  const legalName = isRealValue(siteConfig.company.legalName)
-    ? siteConfig.company.legalName
-    : "Nexora Digital Marketing";
+  const legalName =
+    settings?.legalName ||
+    settings?.companyName ||
+    (isRealValue(siteConfig.company.legalName)
+      ? siteConfig.company.legalName
+      : "Nexora Digital Marketing");
 
   return (
     <footer className="w-full border-t border-slate-200 bg-slate-50 text-slate-600 text-xs py-10 px-4 sm:px-6 lg:px-8">

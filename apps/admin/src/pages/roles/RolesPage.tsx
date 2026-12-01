@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { toast } from "../../utils/toast";
 import { Portal } from "../../components/ui/Portal";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { ErrorState } from "../../components/ui/ErrorState";
 import {
   useGetRolesQuery,
   useGetPermissionsQuery,
@@ -131,11 +132,13 @@ export const RolesPage: React.FC = () => {
   const {
     data: roles,
     isLoading: rolesLoading,
+    isError: rolesError,
     refetch: refetchRoles,
   } = useGetRolesQuery();
   const {
     data: permissions,
     isLoading: permsLoading,
+    isError: permsError,
     refetch: refetchPerms,
   } = useGetPermissionsQuery();
 
@@ -273,6 +276,16 @@ export const RolesPage: React.FC = () => {
 
   return (
     <div className="space-y-6 w-full max-w-7xl 2xl:max-w-full">
+      {(rolesError || permsError) && (
+        <ErrorState
+          title="Failed to Load Roles & Permissions"
+          description="Could not fetch RBAC configuration from the backend."
+          onRetry={() => {
+            refetchRoles();
+            refetchPerms();
+          }}
+        />
+      )}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

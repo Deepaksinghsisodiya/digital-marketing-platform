@@ -48,7 +48,7 @@ const PHASE_THEMES = [
     hoverText: "group-hover:text-purple-600",
   },
   {
-    color: "from-emerald-600 to-teal-500",
+    color: "from-emerald-600 to-blue-500",
     border: "border-emerald-200/90 hover:border-emerald-400",
     bg: "bg-emerald-50/80",
     text: "text-emerald-700",
@@ -80,7 +80,7 @@ export const ProcessSteps: React.FC<{ block: CmsBlock }> = ({ block }) => {
     {
       number: "01",
       title: "Deep-Funnel Audit & Leakage Teardown",
-      timeline: "Days 1 — 7",
+      timeline: "Days 1 â€” 7",
       description:
         "We audit your historical ad accounts, landing page drop-offs, tracking blindspots, and competitor positioning to stop immediate budget waste.",
       deliverables: [
@@ -92,7 +92,7 @@ export const ProcessSteps: React.FC<{ block: CmsBlock }> = ({ block }) => {
     {
       number: "02",
       title: "High-Converting Creatives & Landing Pages",
-      timeline: "Days 8 — 14",
+      timeline: "Days 8 â€” 14",
       description:
         "Our creative and development teams craft scroll-stopping video/image ad variants, write psychological sales copy, and deploy sub-second landing pages.",
       deliverables: [
@@ -104,7 +104,7 @@ export const ProcessSteps: React.FC<{ block: CmsBlock }> = ({ block }) => {
     {
       number: "03",
       title: "Omnichannel Media Launch & Scaling",
-      timeline: "Days 15 — 45",
+      timeline: "Days 15 â€” 45",
       description:
         "We deploy targeted paid media across Google, Meta, and LinkedIn with continuous algorithmic budget rebalancing toward winning high-ROAS ads.",
       deliverables: [

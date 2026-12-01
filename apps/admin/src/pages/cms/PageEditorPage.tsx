@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "../../utils/toast";
+import { VisualBlockFields } from "./VisualBlockFields";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import {
   useGetPageByIdQuery,
@@ -34,7 +35,6 @@ import {
   SlidersHorizontal,
   Upload,
   Image as ImageIcon,
-  ArrowLeftRight,
   Share2,
 } from "lucide-react";
 
@@ -395,6 +395,7 @@ export const PageEditorPage: React.FC = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduledAtInput, setScheduledAtInput] = useState("");
+  const [scheduledUnpublishInput, setScheduledUnpublishInput] = useState("");
 
   const [title, setTitle] = useState("");
   const [blocks, setBlocks] = useState<CmsBlock[]>([]);
@@ -753,7 +754,7 @@ export const PageEditorPage: React.FC = () => {
 
       {scheduleOpen && hasPermission("pages.publish") && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-bold text-slate-700 dark:text-slate-200">Schedule Auto-Publish (UTC):</span>
+          <span className="font-bold text-slate-700 dark:text-slate-200">Auto-Publish (UTC):</span>
           <input
             type="datetime-local"
             aria-label="Scheduled publish date and time"
@@ -761,21 +762,30 @@ export const PageEditorPage: React.FC = () => {
             onChange={(e) => setScheduledAtInput(e.target.value)}
             className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
           />
+          <span className="font-bold text-slate-700 dark:text-slate-200">Auto-Unpublish (Optional):</span>
+          <input
+            type="datetime-local"
+            aria-label="Scheduled unpublish date and time"
+            value={scheduledUnpublishInput}
+            onChange={(e) => setScheduledUnpublishInput(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
+          />
           <button
             type="button"
-            disabled={isScheduling || !scheduledAtInput}
+            disabled={isScheduling || (!scheduledAtInput && !scheduledUnpublishInput)}
             onClick={async () => {
-              if (!id || !scheduledAtInput) return;
+              if (!id || (!scheduledAtInput && !scheduledUnpublishInput)) return;
               try {
                 const res = await schedulePublish({
                   id,
-                  scheduledPublishAtUtc: new Date(scheduledAtInput).toISOString(),
+                  scheduledPublishAtUtc: scheduledAtInput ? new Date(scheduledAtInput).toISOString() : null,
+                  scheduledUnpublishAtUtc: scheduledUnpublishInput ? new Date(scheduledUnpublishInput).toISOString() : null,
                 }).unwrap();
                 toast.success(res.message);
                 setScheduleOpen(false);
                 refetch();
               } catch {
-                toast.error("Failed to schedule page publish.");
+                toast.error("Failed to update page schedule.");
               }
             }}
             className="px-3.5 py-1.5 rounded-xl bg-primary text-white font-bold disabled:opacity-50"
@@ -2845,6 +2855,11 @@ export const PageEditorPage: React.FC = () => {
                                 </div>
                               </div>
                             )}
+
+                            <VisualBlockFields
+                              block={b}
+                              updateContent={updateSelectedBlockContent}
+                            />
 
                             {/* Raw Content JSON Editor (Available for all blocks as advanced view) */}
                             <div>

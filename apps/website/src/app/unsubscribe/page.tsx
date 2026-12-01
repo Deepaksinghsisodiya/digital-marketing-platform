@@ -68,7 +68,7 @@ function UnsubscribeFormContent() {
     <main className="min-h-[75vh] flex items-center justify-center bg-gradient-to-b from-white via-slate-50 to-white px-4 py-16">
       <div className="w-full max-w-md rounded-3xl bg-white border border-slate-200/90 shadow-xl p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
+          <div className="w-10 h-10 rounded-xl bg-primary/5 border border-primary/25 flex items-center justify-center text-primary">
             <MailX className="w-5 h-5" />
           </div>
           <div>
@@ -109,7 +109,7 @@ function UnsubscribeFormContent() {
                 className={`w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white focus:outline-hidden ${
                   fieldError
                     ? "border-rose-400 focus:border-rose-500"
-                    : "border-slate-200 focus:border-teal-500"
+                    : "border-slate-200 focus:border-primary"
                 }`}
               />
               {fieldError && (
@@ -122,7 +122,7 @@ function UnsubscribeFormContent() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 hover:bg-teal-700 text-white py-2.5 px-5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 hover:bg-primary/10 text-white py-2.5 px-5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Confirm Opt-Out</span>
@@ -133,7 +133,7 @@ function UnsubscribeFormContent() {
         <div className="pt-3 border-t border-slate-100">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>

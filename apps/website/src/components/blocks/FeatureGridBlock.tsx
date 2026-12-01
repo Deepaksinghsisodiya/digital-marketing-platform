@@ -36,7 +36,7 @@ const FEATURE_METADATA = [
     icon: BarChart3,
     tag: "Revenue Attribution",
     badge: "100% Deterministic Tracking",
-    color: "from-emerald-600 to-teal-500",
+    color: "from-emerald-600 to-blue-500",
   },
   {
     icon: TrendingUp,
@@ -135,23 +135,23 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             <div key={idx} className="lg:col-span-5 lg:sticky lg:top-28">
               <Link
                 href={targetLink}
-                className="block rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm hover:shadow-xl hover:border-teal-500/40 transition-all duration-300 group relative overflow-hidden"
+                className="block rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 group relative overflow-hidden"
               >
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-400" />
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-emerald-500 to-blue-500" />
                 <div className="flex items-center justify-between gap-3 mb-6">
                   <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr ${meta.color} flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform`}>
                     <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
                   </div>
-                  <span className="inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70">
+                  <span className="inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-primary/5 text-primary border border-primary/25">
                     {meta.badge}
                   </span>
                 </div>
 
-                <div className="text-xs font-bold uppercase tracking-wider text-teal-600 mb-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
                   {meta.tag}
                 </div>
 
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 mb-3 tracking-tight group-hover:text-teal-700 transition-colors">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 mb-3 tracking-tight group-hover:text-primary transition-colors">
                   {featured.title}
                 </h3>
 
@@ -159,7 +159,7 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                   {featured.description}
                 </p>
 
-                <div className="pt-5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-teal-700">
+                <div className="pt-5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-primary">
                   <span>Explore flagship capability</span>
                   <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </div>
@@ -181,23 +181,23 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               <StaggerItem key={idx} index={idx} className="h-full">
                 <Link
                   href={targetLink}
-                  className="w-full h-full rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 hover:border-teal-500/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
+                  className="w-full h-full rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 hover:border-primary/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${meta.color} flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform shrink-0`}>
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-teal-50 group-hover:text-teal-700 transition-colors">
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
                         {meta.badge}
                       </span>
                     </div>
 
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-teal-600 transition-colors mb-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-primary transition-colors mb-1">
                       {meta.tag}
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-2 tracking-tight group-hover:text-teal-700 transition-colors">
+                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-2 tracking-tight group-hover:text-primary transition-colors">
                       {feature.title}
                     </h3>
 
@@ -206,7 +206,7 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700 group-hover:text-teal-700">
+                  <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700 group-hover:text-primary">
                     <span>Explore capability</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                   </div>
@@ -221,7 +221,7 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
       <div className="mt-10 sm:mt-14 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden w-full">
         <div className="px-5 py-5 sm:px-8 sm:py-6 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <span className="text-[10px] sm:text-xs uppercase font-extrabold tracking-widest text-teal-700">
+            <span className="text-[10px] sm:text-xs uppercase font-extrabold tracking-widest text-primary">
               Automated Execution Pipeline
             </span>
             <h3 className="text-base sm:text-xl font-extrabold mt-0.5 text-slate-900 leading-snug">
@@ -238,9 +238,9 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
           {/* Stage 1: Capture */}
           <div className="p-5 sm:p-7 flex flex-col justify-between group hover:bg-slate-50/50 transition-colors">
             <div>
-              <div className="flex items-center justify-between text-teal-700 font-mono text-xs font-bold mb-2">
+              <div className="flex items-center justify-between text-primary font-mono text-xs font-bold mb-2">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary/50 shrink-0" />
                   01. CAPTURE
                 </span>
                 <span className="text-[10px] text-slate-400 font-sans font-semibold">Stage 1</span>
@@ -255,7 +255,7 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             </div>
             <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
               <span>Real-Time Intent Tracking</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-teal-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>
           </div>
 

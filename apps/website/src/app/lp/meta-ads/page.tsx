@@ -158,7 +158,7 @@ export default async function MetaAdsLandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-primary selection:text-white" id="top">
       {/* Distraction-Free Header */}
-      <AdLandingHeader campaignBadge="Meta Ads Growth Partner" />
+      <AdLandingHeader campaignBadge="Meta Ads Growth Partner" settings={siteSettings} />
 
       {hasCmsBlocks ? (
         <main className="flex-1">
@@ -465,7 +465,7 @@ export default async function MetaAdsLandingPage() {
       )}
 
       {/* Compliant Ad Landing Footer */}
-      <AdLandingFooter platform="meta" />
+      <AdLandingFooter platform="meta" settings={siteSettings} />
     </div>
   );
 }

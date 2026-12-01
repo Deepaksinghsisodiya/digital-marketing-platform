@@ -6,3 +6,5 @@ export * from "./EmptyState";
 export * from "./ErrorState";
 export * from "./PageHeader";
 export * from "./SearchInput";
+export * from "./Dialog";
+export * from "./Portal";

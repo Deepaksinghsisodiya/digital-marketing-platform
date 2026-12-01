@@ -5,6 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ReadingProgressBar } from "@/components/motion/ReadingProgressBar";
 import { Reveal } from "@/components/motion/Reveal";
+import { getPublicSiteSettings, getPublicMenu } from "@/lib/cms";
+import { resolveRegion } from "@/config/region";
 
 interface BlogPostDetail {
   id: string;
@@ -94,7 +96,13 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const region = resolveRegion();
+  const [post, siteSettings, headerMenu, footerMenu] = await Promise.all([
+    getPostBySlug(slug),
+    getPublicSiteSettings(),
+    getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
+  ]);
 
   if (!post) {
     notFound();
@@ -124,7 +132,7 @@ export default async function BlogPostPage({
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       <ReadingProgressBar />
-      <Header />
+      <Header settings={siteSettings} menu={headerMenu} currentRegionCode={region.code} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -216,7 +224,7 @@ export default async function BlogPostPage({
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

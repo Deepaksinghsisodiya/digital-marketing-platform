@@ -1006,6 +1006,17 @@ export const adminApi = apiSlice.injectEndpoints({
         body,
       }),
     }),
+    verifyDomainDns: builder.mutation<
+      { verified: boolean; domain: string; sslStatus: string; addresses: string[]; message: string },
+      { domain: string }
+    >({
+      query: (body) => ({
+        url: "/api/v1/admin/settings/domain/verify",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Settings"],
+    }),
 
     // Leads Bulk & Follow-up
     bulkLeadAction: builder.mutation<
@@ -1064,15 +1075,15 @@ export const adminApi = apiSlice.injectEndpoints({
       query: (id) => `/api/v1/admin/media/${id}/usage`,
     }),
 
-    // Scheduled Page Publishing
+    // Scheduled Page Publishing & Unpublishing
     schedulePagePublish: builder.mutation<
-      { id: string; scheduledPublishAtUtc?: string | null; message: string },
-      { id: string; scheduledPublishAtUtc: string | null }
+      { id: string; scheduledPublishAtUtc?: string | null; scheduledUnpublishAtUtc?: string | null; message: string },
+      { id: string; scheduledPublishAtUtc: string | null; scheduledUnpublishAtUtc?: string | null }
     >({
-      query: ({ id, scheduledPublishAtUtc }) => ({
+      query: ({ id, scheduledPublishAtUtc, scheduledUnpublishAtUtc }) => ({
         url: `/api/v1/admin/pages/${id}/schedule`,
         method: "POST",
-        body: { scheduledPublishAtUtc },
+        body: { scheduledPublishAtUtc, scheduledUnpublishAtUtc: scheduledUnpublishAtUtc ?? null },
       }),
       invalidatesTags: ["CmsPage"],
     }),
@@ -1270,6 +1281,7 @@ export const {
   useGetBackupsQuery,
   useCreateBackupMutation,
   useRestoreBackupMutation,
+  useVerifyDomainDnsMutation,
   useBulkLeadActionMutation,
   useScheduleLeadFollowUpMutation,
   useGetAdminFormsQuery,

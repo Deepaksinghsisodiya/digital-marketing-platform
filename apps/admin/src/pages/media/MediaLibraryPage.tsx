@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { toast } from "../../utils/toast";
 import { Portal } from "../../components/ui/Portal";
+import { ErrorState } from "../../components/ui/ErrorState";
 import {
   useGetMediaAssetsQuery,
   useUploadMediaMutation,
@@ -353,7 +354,7 @@ export const MediaLibraryPage: React.FC = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data, isLoading, refetch } = useGetMediaAssetsQuery({
+  const { data, isLoading, isError, refetch } = useGetMediaAssetsQuery({
     page,
     pageSize: 18,
     search: search.trim() || undefined,
@@ -595,6 +596,12 @@ export const MediaLibraryPage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
             <CardSkeleton count={12} />
           </div>
+        ) : isError ? (
+          <ErrorState
+            title="Failed to Load Media Library"
+            description="Could not retrieve media assets from the server."
+            onRetry={() => refetch()}
+          />
         ) : !data || data.items.length === 0 ? (
           <EmptyState
             title="No media assets found"

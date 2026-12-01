@@ -313,6 +313,59 @@ public static class SettingsEndpoints
         })
         .WithName("VerifyAndRestoreBackup");
 
+        // 1e. Live DNS Resolution Check for Custom Domain
+        app.MapPost("/api/v1/admin/settings/domain/verify", async (
+            VerifyDomainRequestDto dto,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var domain = (dto.Domain ?? string.Empty).Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(domain))
+            {
+                return Results.BadRequest(new { error = "Domain hostname is required." });
+            }
+
+            try
+            {
+                var entry = await System.Net.Dns.GetHostEntryAsync(domain, ct);
+                var addresses = entry.AddressList.Select(a => a.ToString()).ToArray();
+                var resolved = addresses.Length > 0;
+
+                var settingsRow = await db.SiteSettings.FirstOrDefaultAsync(ct);
+                if (settingsRow != null)
+                {
+                    settingsRow.CustomDomain = domain;
+                    settingsRow.SslStatus = resolved ? "Verified (DNS Active)" : "Pending DNS";
+                    await db.SaveChangesAsync(ct);
+                }
+
+                return Results.Ok(new
+                {
+                    verified = resolved,
+                    domain,
+                    sslStatus = resolved ? "Verified (DNS Active)" : "Pending DNS",
+                    addresses,
+                    message = resolved
+                        ? $"DNS resolved {domain} to {string.Join(", ", addresses)}."
+                        : $"No DNS A/AAAA records found for {domain}."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Results.Ok(new
+                {
+                    verified = false,
+                    domain,
+                    sslStatus = "Pending DNS",
+                    addresses = Array.Empty<string>(),
+                    message = $"DNS lookup failed for {domain}: {ex.Message}"
+                });
+            }
+        })
+        .RequireAuthorization(Permissions.SettingsManage)
+        .WithTags("Settings")
+        .WithName("VerifyCustomDomainDns");
+
         // 2. Public Safe Site Settings (Anonymous)
         app.MapGet("/api/v1/public/site-settings", async (
             ISiteSettingsService settingsService,
@@ -333,4 +386,5 @@ public static class SettingsEndpoints
 public record TestWebhookRequestDto(string? WebhookUrl);
 public record CreateApiKeyRequestDto(string Name, string? Scopes);
 public record RestoreBackupRequestDto(string FileName);
+public record VerifyDomainRequestDto(string Domain);
 

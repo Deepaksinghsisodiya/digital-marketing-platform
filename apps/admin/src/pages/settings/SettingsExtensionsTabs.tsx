@@ -10,8 +10,10 @@ import {
   useGetAdminFormsQuery,
   useSaveAdminFormMutation,
   useUpdateSettingsMutation,
+  useVerifyDomainDnsMutation,
 } from "../../store/api/adminApi";
 import { toast } from "../../utils/toast";
+import { ErrorState } from "../../components/ui/ErrorState";
 import {
   Webhook,
   Database,
@@ -154,7 +156,7 @@ export const WebhooksTab: React.FC<SettingsExtProps> = ({ settings, onSettingsUp
 };
 
 export const BackupsTab: React.FC = () => {
-  const { data: backups, isLoading, refetch } = useGetBackupsQuery();
+  const { data: backups, isLoading, isError, refetch } = useGetBackupsQuery();
   const [createBackup, { isLoading: isCreating }] = useCreateBackupMutation();
   const [restoreBackup, { isLoading: isRestoring }] = useRestoreBackupMutation();
 
@@ -197,6 +199,12 @@ export const BackupsTab: React.FC = () => {
 
       {isLoading ? (
         <p className="text-xs text-slate-500">Loading backup archives...</p>
+      ) : isError ? (
+        <ErrorState
+          title="Failed to Load Backups"
+          description="Could not retrieve backup archives from the server."
+          onRetry={() => refetch()}
+        />
       ) : !backups || backups.length === 0 ? (
         <p className="text-xs text-slate-500">No `.bak` archives found in `backend/backups`.</p>
       ) : (
@@ -223,7 +231,9 @@ export const BackupsTab: React.FC = () => {
 export const DomainSslTab: React.FC<SettingsExtProps> = ({ settings, onSettingsUpdated }) => {
   const [customDomain, setCustomDomain] = useState(settings?.customDomain || "");
   const [sslStatus, setSslStatus] = useState(settings?.sslStatus || "Pending");
+  const [dnsMessage, setDnsMessage] = useState<string | null>(null);
   const [updateSettings, { isLoading: isSaving }] = useUpdateSettingsMutation();
+  const [verifyDomainDns, { isLoading: isVerifyingDns }] = useVerifyDomainDnsMutation();
 
   useEffect(() => {
     if (settings) {
@@ -300,15 +310,44 @@ export const DomainSslTab: React.FC<SettingsExtProps> = ({ settings, onSettingsU
         </div>
       </div>
 
-      <Button onClick={handleSave} disabled={isSaving}>
-        {isSaving ? "Saving..." : "Save Domain & SSL"}
-      </Button>
+      {dnsMessage && (
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
+          {dnsMessage}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save Domain & SSL"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isVerifyingDns || !customDomain.trim()}
+          onClick={async () => {
+            try {
+              const res = await verifyDomainDns({ domain: customDomain.trim() }).unwrap();
+              setSslStatus(res.sslStatus);
+              setDnsMessage(res.message);
+              if (res.verified) {
+                toast.success(res.message);
+              } else {
+                toast.warning(res.message);
+              }
+            } catch {
+              toast.error("DNS verification request failed.");
+            }
+          }}
+        >
+          {isVerifyingDns ? "Checking DNS..." : "Verify Live DNS"}
+        </Button>
+      </div>
     </Card>
   );
 };
 
 export const ApiKeysTab: React.FC = () => {
-  const { data: keys, isLoading, refetch } = useGetApiKeysQuery();
+  const { data: keys, isLoading, isError: isKeysError, refetch } = useGetApiKeysQuery();
   const [createKey, { isLoading: isCreating }] = useCreateApiKeyMutation();
   const [revokeKey] = useRevokeApiKeyMutation();
   const [name, setName] = useState("");
@@ -385,6 +424,12 @@ export const ApiKeysTab: React.FC = () => {
 
       {isLoading ? (
         <p className="text-xs text-slate-500">Loading API keys...</p>
+      ) : isKeysError ? (
+        <ErrorState
+          title="Failed to Load API Keys"
+          description="Could not retrieve API keys from the server."
+          onRetry={() => refetch()}
+        />
       ) : (
         <div className="divide-y divide-slate-200 dark:divide-slate-800">
           {(keys || []).map((k) => (

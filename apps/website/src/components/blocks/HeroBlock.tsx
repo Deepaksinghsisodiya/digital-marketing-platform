@@ -150,7 +150,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
         aria-hidden="true"
         animate={{ x: [0, 24, 0], y: [0, -16, 0] }}
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-28 left-1/4 w-[520px] h-[340px] bg-teal-500/12 blur-[130px] rounded-full pointer-events-none"
+        className="absolute -top-28 left-1/4 w-[520px] h-[340px] bg-primary/50/12 blur-[130px] rounded-full pointer-events-none"
       />
       <motion.div
         aria-hidden="true"
@@ -196,10 +196,10 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                       {(tagText || slide.imageBadge) && (
                         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-2.5">
                           {tagText && (
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-widest bg-teal-50 text-teal-700 border border-teal-200/90 shadow-2xs">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-widest bg-primary/5 text-primary border border-primary/25 shadow-2xs">
                               <span className="flex h-2 w-2 relative">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-500 opacity-75" />
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-600" />
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/50 opacity-75" />
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
                               </span>
                               <span>{tagText}</span>
                             </div>
@@ -217,7 +217,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.45, delay: 0.06 }}
-                        className="text-[30px] sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[60px] font-black tracking-[-0.025em] leading-[1.08] sm:leading-[1.06] bg-gradient-to-br from-slate-950 via-slate-900 to-teal-900 bg-clip-text text-transparent max-w-2xl"
+                        className="text-[30px] sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[60px] font-black tracking-[-0.025em] leading-[1.08] sm:leading-[1.06] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-500 bg-clip-text text-transparent max-w-2xl"
                       >
                         {slide.headline}
                       </motion.h1>
@@ -246,7 +246,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             <MagneticButton>
                               <Link
                                 href={slide.primaryCtaLink || "/contact"}
-                                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-teal-600/25 hover:shadow-xl hover:shadow-teal-600/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center cursor-pointer"
+                                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-primary to-emerald-600 hover:from-primary hover:to-emerald-700 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center cursor-pointer"
                               >
                                 <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out pointer-events-none" />
                                 <span>{slide.primaryCtaText}</span>
@@ -258,7 +258,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           {slide.secondaryCtaText && (
                             <Link
                               href={slide.secondaryCtaLink || "/services"}
-                              className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-teal-200 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:text-teal-700 shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center"
+                              className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-primary/40 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:text-primary shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center"
                             >
                               <span>{slide.secondaryCtaText}</span>
                             </Link>
@@ -274,7 +274,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           transition={{ duration: 0.45, delay: 0.22 }}
                           className="w-full max-w-md pt-1"
                         >
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 p-2 sm:p-1.5 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-500/15 transition-all">
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 p-2 sm:p-1.5 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs focus-within:border-primary/25 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
                             <div className="flex items-center gap-2 flex-1 px-2 sm:pl-3">
                               <Globe className="w-4 h-4 text-slate-400 shrink-0" />
                               <input
@@ -292,7 +292,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                                   ? `/free-audit?url=${encodeURIComponent(auditDomain.trim())}`
                                   : "/free-audit"
                               }
-                              className="inline-flex items-center justify-center gap-1 rounded-xl sm:rounded-full bg-slate-900 hover:bg-teal-700 text-white px-4 py-2.5 sm:py-2 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors"
+                              className="inline-flex items-center justify-center gap-1 rounded-xl sm:rounded-full bg-slate-900 hover:bg-primary/10 text-white px-4 py-2.5 sm:py-2 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors"
                             >
                               <span>Free Audit</span>
                               <ArrowRight className="w-3 h-3" />
@@ -336,7 +336,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                                   key={bIdx}
                                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-200/80 shadow-2xs"
                                 >
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
                                   {badge}
                                 </span>
                               ))}
@@ -391,14 +391,14 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     onClick={() => scrollTo(i)}
                     className={`relative overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                       isActive
-                        ? "bg-white text-teal-700 border-teal-300 shadow-xs font-bold"
+                        ? "bg-white text-primary border-primary/25 shadow-xs font-bold"
                         : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-white hover:text-slate-900"
                     }`}
                   >
                     <span
                       className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
                         isActive
-                          ? "bg-teal-600 text-white"
+                          ? "bg-primary text-white"
                           : "bg-slate-200/80 text-slate-600"
                       }`}
                     >
@@ -412,7 +412,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                         animate={{ scaleX: 1 }}
                         transition={{ duration: interval / 1000, ease: "linear" }}
                         style={{ originX: 0 }}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-teal-500 to-emerald-500"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary to-emerald-500"
                       />
                     )}
                   </button>
@@ -424,7 +424,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               <button
                 type="button"
                 onClick={scrollPrev}
-                className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-teal-300 flex items-center justify-center text-slate-600 hover:text-teal-700 transition-colors shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-primary/40 flex items-center justify-center text-slate-600 hover:text-primary transition-colors shadow-2xs cursor-pointer"
                 aria-label="Previous slide"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -432,7 +432,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               <button
                 type="button"
                 onClick={scrollNext}
-                className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-teal-300 flex items-center justify-center text-slate-600 hover:text-teal-700 transition-colors shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 hover:border-primary/40 flex items-center justify-center text-slate-600 hover:text-primary transition-colors shadow-2xs cursor-pointer"
                 aria-label="Next slide"
               >
                 <ChevronRight className="w-4 h-4" />

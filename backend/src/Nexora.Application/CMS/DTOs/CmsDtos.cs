@@ -37,7 +37,8 @@ public record PageDetailDto(
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
     string? OgImageUrl = null,
-    DateTime? ScheduledPublishAtUtc = null);
+    DateTime? ScheduledPublishAtUtc = null,
+    DateTime? ScheduledUnpublishAtUtc = null);
 
 public record CreatePageRequest(
     string Slug,

@@ -18,7 +18,6 @@ import {
   Search,
   Megaphone,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import {
   useGetSettingsQuery,
@@ -222,7 +221,6 @@ export const AnnouncementBarPage: React.FC = () => {
           "Announcement Bar changes saved and published live to website via API!",
       );
     } catch (err: unknown) {
-      console.error("Failed to update announcement settings:", err);
       const errObj = err as { data?: { error?: string } };
       toast.error(
         errObj?.data?.error ||

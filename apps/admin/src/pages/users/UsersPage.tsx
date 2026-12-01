@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { Portal } from "../../components/ui/Portal";
+import { Dialog } from "../../components/ui/Dialog";
 import { ErrorState } from "../../components/ui/ErrorState";
 import {
   useGetUsersQuery,
@@ -433,35 +433,34 @@ export const UsersPage: React.FC = () => {
       </Card>
 
       {/* Invite Modal */}
-      {isInviteOpen && (
-        <Portal>
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-100">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-100">
-            <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                  <UserPlus className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Invite Staff Member
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Grant administrative portal credentials
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsInviteOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleInvite} className="flex flex-col flex-1 overflow-hidden min-h-0">
-              <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+      <Dialog
+        isOpen={isInviteOpen}
+        onClose={() => setIsInviteOpen(false)}
+        title="Invite Staff Member"
+        description="Grant administrative portal credentials"
+        icon={<UserPlus className="w-4 h-4" />}
+        size="sm"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsInviteOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="invite-user-form"
+              isLoading={isInviting}
+              icon={Send}
+            >
+              Create &amp; Email Credentials
+            </Button>
+          </>
+        }
+      >
+        <form id="invite-user-form" onSubmit={handleInvite} className="space-y-4 text-xs">
                 {inviteError && (
                   <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -579,29 +578,8 @@ export const UsersPage: React.FC = () => {
                     <span>Credentials will be emailed automatically</span>
                   </div>
                 </div>
-              </div>
-
-              <div className="p-4 px-5 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 shrink-0 bg-slate-50/50 dark:bg-slate-900/50">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsInviteOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  isLoading={isInviting}
-                  icon={Send}
-                >
-                  Create &amp; Email Credentials
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-        </Portal>
-      )}
+        </form>
+      </Dialog>
 
       {/* Delete User Confirmation Dialog */}
       <ConfirmDialog
