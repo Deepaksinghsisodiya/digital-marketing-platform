@@ -15,7 +15,9 @@
     "test": "pnpm -r test && dotnet test backend/Nexora.sln",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm --filter @nexora/contracts --filter @nexora/admin --filter @nexora/website exec tsc --noEmit",
-    "test:e2e": "pnpm --filter @nexora/website test:e2e",
+    "test:e2e": "playwright test",
+    "test:e2e:list": "playwright test --list",
+    "test:e2e:headed": "playwright test --headed",
     "audit": "pnpm audit",
     "check:all": "pnpm run typecheck && pnpm run lint && pnpm check:colors && pnpm test",
     "check:colors": "node scripts/check-colors.mjs",
@@ -23,6 +25,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md}\""
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "prettier": "^3.5.3"
   }
 }

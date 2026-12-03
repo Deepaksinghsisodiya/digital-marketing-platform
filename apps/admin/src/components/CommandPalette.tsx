@@ -243,7 +243,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: "Navigation",
         icon: FileText,
         action: () => {
-          navigate("/audit");
+          navigate("/audit-logs");
           onClose();
         },
       },
@@ -273,7 +273,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: "Quick Actions",
         icon: ExternalLink,
         action: () => {
-          window.open("http://localhost:3000", "_blank");
+          window.open(
+            import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000",
+            "_blank",
+            "noopener,noreferrer",
+          );
           onClose();
         },
       },
@@ -293,7 +297,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
       badge:
-        p.status === 2 ? "Published" : p.status === 3 ? "Archived" : "Draft",
+        p.status === 1 ? "Published" : p.status === 2 ? "Archived" : "Draft",
     }));
   }, [pagesData, navigate, onClose]);
 

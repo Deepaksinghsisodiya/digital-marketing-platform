@@ -35,7 +35,7 @@ export const ProgressLine: React.FC<ProgressLineProps> = ({
       } ${className}`}
     >
       <div
-        className="absolute inset-0 bg-gradient-to-b from-primary via-emerald-400 to-cyan-400"
+        className="absolute inset-0 bg-gradient-to-b from-primary via-accent to-primary"
         style={{
           transform: isVertical ? `scaleY(${scale})` : `scaleX(${scale})`,
           transformOrigin: isVertical ? "top center" : "left center",

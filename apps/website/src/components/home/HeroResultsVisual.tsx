@@ -1,15 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowDownRight,
   ShieldCheck,
   BarChart2,
-  Sparkles,
 } from "lucide-react";
+import { useReducedMotion } from "../motion/useReducedMotion";
 
 export interface HeroMetricConfig {
   metricTitle?: string;
@@ -52,6 +51,10 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
   stat2Sub,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const isReduced = useReducedMotion();
+  const uid = useId().replace(/:/g, "");
+  const areaGradId = `hero-area-grad-${uid}`;
+  const lineGradId = `hero-line-grad-${uid}`;
 
   const hasValidImage =
     Boolean(imageUrl) && !imageUrl?.startsWith("blob:") && !imgError;
@@ -69,30 +72,45 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
   return (
     <motion.div
       key={`bento-${slideIndex}-${metricValue || "visual"}`}
-      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      initial={isReduced ? false : { opacity: 0, y: 18, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      transition={isReduced ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="relative w-full max-w-lg sm:max-w-xl mx-auto"
     >
-      {/* Animated Ambient Teal & Coral Glow */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ scale: [1, 1.08, 1], opacity: [0.6, 0.9, 0.6] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-8 -right-8 w-64 h-64 bg-primary/50/18 rounded-full blur-3xl pointer-events-none"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.85, 0.5] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        className="absolute -bottom-8 -left-8 w-64 h-64 bg-rose-400/18 rounded-full blur-3xl pointer-events-none"
-      />
+      {/* Animated Ambient Theme Glow */}
+      {isReduced ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute -top-8 -right-8 w-64 h-64 bg-primary/15 rounded-full blur-3xl pointer-events-none opacity-60"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-8 -left-8 w-64 h-64 bg-accent/15 rounded-full blur-3xl pointer-events-none opacity-50"
+          />
+        </>
+      ) : (
+        <>
+          <motion.div
+            aria-hidden="true"
+            animate={{ scale: [1, 1.08, 1], opacity: [0.5, 0.85, 0.5] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-8 -right-8 w-64 h-64 bg-primary/15 rounded-full blur-3xl pointer-events-none"
+          />
+          <motion.div
+            aria-hidden="true"
+            animate={{ scale: [1, 1.1, 1], opacity: [0.4, 0.75, 0.4] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            className="absolute -bottom-8 -left-8 w-64 h-64 bg-accent/15 rounded-full blur-3xl pointer-events-none"
+          />
+        </>
+      )}
 
       {/* High-Contrast Dark Bento Showcase Card (100% Admin/DB Driven) */}
       <motion.div
-        whileHover={{ y: -3 }}
-        transition={{ duration: 0.25 }}
-        className="relative rounded-3xl bg-slate-950 border border-slate-800/90 ring-1 ring-white/10 shadow-[0_32px_80px_-15px_rgba(15,23,42,0.38)] text-white overflow-hidden"
+        whileHover={isReduced ? undefined : { y: -3 }}
+        transition={isReduced ? { duration: 0 } : { duration: 0.25 }}
+        className="relative rounded-2xl bg-slate-950 border border-slate-800/90 ring-1 ring-white/10 shadow-[0_32px_80px_-15px_rgba(15,23,42,0.38)] text-white overflow-hidden"
       >
         {/* Top Visual Banner Image + Live Floating Status */}
         <div
@@ -102,16 +120,16 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
         >
           {hasValidImage ? (
             <motion.img
-              initial={{ scale: 1.06 }}
+              initial={isReduced ? false : { scale: 1.06 }}
               animate={{ scale: 1 }}
-              transition={{ duration: 0.9, ease: "easeOut" }}
+              transition={isReduced ? { duration: 0 } : { duration: 0.9, ease: "easeOut" }}
               src={imageUrl}
               alt={imageAlt || metricTitle || "Hero showcase"}
               onError={() => setImgError(true)}
               className="w-full h-full object-cover object-center opacity-80"
             />
           ) : (
-            <div className="w-full h-full bg-[radial-gradient(circle_at_30%_30%,rgba(20,184,166,0.28),transparent_60%),radial-gradient(circle_at_80%_70%,rgba(16,185,129,0.2),transparent_55%)]" />
+            <div className="w-full h-full bg-[radial-gradient(circle_at_30%_30%,rgb(var(--nexora-primary-rgb)/0.28),transparent_60%),radial-gradient(circle_at_80%_70%,rgb(var(--nexora-accent-rgb)/0.2),transparent_55%)]" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent" />
 
@@ -127,8 +145,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                 <span />
               )}
               {metricBadge && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30 text-[10px] font-bold text-blue-300">
                   <span>{metricBadge}</span>
                 </div>
               )}
@@ -147,15 +164,15 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                 {metricValue && (
                   <div className="flex items-baseline gap-2.5 mt-0.5">
                     <motion.span
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={isReduced ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.1 }}
-                      className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight"
+                      transition={isReduced ? { duration: 0 } : { duration: 0.4, delay: 0.1 }}
+                      className="text-3xl sm:text-4xl font-bold text-white font-mono tracking-tight"
                     >
                       {metricValue}
                     </motion.span>
                     {metricDelta && (
-                      <span className="inline-flex items-center text-[11px] font-bold text-blue-300 bg-primary/50/15 px-2 py-0.5 rounded-full border border-primary/25">
+                      <span className="inline-flex items-center text-[11px] font-bold text-blue-300 bg-primary/15 px-2 py-0.5 rounded-full border border-primary/25">
                         <ArrowUpRight className="w-3 h-3 mr-0.5" />
                         {metricDelta}
                       </span>
@@ -163,7 +180,6 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                   </div>
                 )}
               </div>
-              <Sparkles className="w-5 h-5 text-blue-400/80 shrink-0 mb-1 animate-pulse" />
             </div>
           )}
         </div>
@@ -179,14 +195,14 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                 preserveAspectRatio="none"
               >
                 <defs>
-                  <linearGradient id="heroAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#14b8a6" stopOpacity="0.0" />
+                  <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--nexora-primary)" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="var(--nexora-primary)" stopOpacity="0.0" />
                   </linearGradient>
-                  <linearGradient id="heroLineGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#14b8a6" />
-                    <stop offset="65%" stopColor="#34d399" />
-                    <stop offset="100%" stopColor="#fb7185" />
+                  <linearGradient id={lineGradId} x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="var(--nexora-primary)" />
+                    <stop offset="65%" stopColor="var(--nexora-accent)" />
+                    <stop offset="100%" stopColor="var(--nexora-accent)" />
                   </linearGradient>
                 </defs>
                 {/* Subtle Dashboard Gridlines */}
@@ -196,37 +212,37 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                 <motion.path
                   d="M 0 50 Q 100 40, 180 28 T 320 15 T 400 5"
                   fill="none"
-                  stroke="url(#heroLineGrad)"
+                  stroke={`url(#${lineGradId})`}
                   strokeWidth="3"
                   strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
+                  initial={isReduced ? false : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.1, ease: "easeOut" }}
+                  transition={isReduced ? { duration: 0 } : { duration: 1.1, ease: "easeOut" }}
                 />
                 <motion.path
                   d="M 0 50 Q 100 40, 180 28 T 320 15 T 400 5 L 400 60 L 0 60 Z"
-                  fill="url(#heroAreaGrad)"
-                  initial={{ opacity: 0 }}
+                  fill={`url(#${areaGradId})`}
+                  initial={isReduced ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 0.35 }}
+                  transition={isReduced ? { duration: 0 } : { duration: 0.8, delay: 0.35 }}
                 />
                 <motion.circle
                   cx="180"
                   cy="28"
                   r="3.5"
-                  fill="#14b8a6"
-                  initial={{ scale: 0 }}
+                  fill="var(--nexora-primary)"
+                  initial={isReduced ? false : { scale: 0 }}
                   animate={{ scale: 1 }}
-                  transition={{ delay: 0.6 }}
+                  transition={isReduced ? { duration: 0 } : { delay: 0.6 }}
                 />
                 <motion.circle
                   cx="400"
                   cy="5"
-                  r="4.5"
-                  fill="#fb7185"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: [1, 1.35, 1] }}
-                  transition={{ delay: 0.9, duration: 2, repeat: Infinity }}
+                  r="4"
+                  fill="var(--nexora-accent)"
+                  initial={isReduced ? false : { scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={isReduced ? { duration: 0 } : { delay: 0.9 }}
                 />
               </svg>
             </div>
@@ -236,10 +252,10 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
               <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 sm:gap-3">
                 {stat1Value && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={isReduced ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: 0.2 }}
-                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
+                    transition={isReduced ? { duration: 0 } : { duration: 0.35, delay: 0.2 }}
+                    className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat1Label && (
                       <span className="text-[10.5px] text-slate-400 block font-medium">
@@ -247,13 +263,13 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       </span>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-base sm:text-lg font-black text-white font-mono">
+                      <span className="text-base sm:text-lg font-bold text-white font-mono">
                         {stat1Value}
                       </span>
                       {stat1Down ? (
-                        <ArrowDownRight className="w-4 h-4 text-rose-400" />
+                        <ArrowDownRight className="w-4 h-4 text-slate-400" />
                       ) : (
-                        <ArrowUpRight className="w-4 h-4 text-emerald-400" />
+                        <ArrowUpRight className="w-4 h-4 text-blue-400" />
                       )}
                     </div>
                     {stat1Sub && (
@@ -266,10 +282,10 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
 
                 {stat2Value && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={isReduced ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: 0.3 }}
-                    className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
+                    transition={isReduced ? { duration: 0 } : { duration: 0.35, delay: 0.3 }}
+                    className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat2Label && (
                       <span className="text-[10.5px] text-slate-400 block font-medium">
@@ -277,7 +293,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       </span>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-base sm:text-lg font-black text-white font-mono">
+                      <span className="text-base sm:text-lg font-bold text-white font-mono">
                         {stat2Value}
                       </span>
                       <ArrowUpRight className="w-4 h-4 text-blue-400" />

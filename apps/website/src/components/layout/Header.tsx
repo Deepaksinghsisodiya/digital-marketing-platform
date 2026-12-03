@@ -32,6 +32,15 @@ export const Header: React.FC<HeaderProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const navRef = React.useRef<HTMLElement | null>(null);
+  const topItemRefs = React.useRef<Array<HTMLElement | null>>([]);
+  const dropdownTriggerRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const dropdownLinkRefs = React.useRef<Record<string, Array<HTMLAnchorElement | null>>>({});
+  const pendingFocusDropdownRef = React.useRef<string | null>(null);
+  const mobileTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileCloseBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const wasMobileOpenRef = React.useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -68,13 +77,63 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          return;
+        }
+        if (activeDropdown) {
+          const trigger = dropdownTriggerRefs.current[activeDropdown];
+          setActiveDropdown(null);
+          trigger?.focus();
+        }
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setActiveDropdown(null);
-        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [activeDropdown, mobileMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+      document.body.style.overflow = "";
+    };
   }, []);
+
+  useEffect(() => {
+    if (activeDropdown && pendingFocusDropdownRef.current === activeDropdown) {
+      pendingFocusDropdownRef.current = null;
+      requestAnimationFrame(() => {
+        const firstLink = dropdownLinkRefs.current[activeDropdown]?.find(Boolean);
+        firstLink?.focus();
+      });
+    }
+  }, [activeDropdown]);
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      wasMobileOpenRef.current = true;
+      document.body.style.overflow = "hidden";
+      const raf = requestAnimationFrame(() => {
+        mobileCloseBtnRef.current?.focus();
+      });
+      return () => cancelAnimationFrame(raf);
+    } else if (wasMobileOpenRef.current) {
+      wasMobileOpenRef.current = false;
+      document.body.style.overflow = "";
+      mobileTriggerRef.current?.focus();
+    }
+  }, [mobileMenuOpen]);
 
   const companyName = settings?.companyName || "Nexora";
   const bookingUrl = settings?.bookingUrl || "/book-a-call";
@@ -109,9 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
     (navConfig.hiddenMenuUrls || []).map((u) => u.trim().toLowerCase()),
   );
   const apiBase =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5201";
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
 
   const rawLogo =
     settings?.logoUrl ||
@@ -154,11 +211,10 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Main Sticky Header Navigation */}
       <div
-        className={`w-full transition-all duration-300 border-b ${
-          isScrolled
-            ? "bg-white border-slate-200 shadow-sm"
-            : "bg-white/95 backdrop-blur-md border-slate-200/80 shadow-2xs"
-        }`}
+        className={`w-full transition-all duration-300 border-b ${isScrolled
+          ? "bg-white border-slate-200 shadow-sm"
+          : "bg-white/95 backdrop-blur-md border-slate-200/80 shadow-2xs"
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 h-14 sm:h-16">
           {/* Brand Logo & Wordmark (from Admin -> Site Settings) */}
@@ -180,11 +236,11 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
             <div className="flex flex-col min-w-0">
-              <span className="font-black text-slate-900 text-sm sm:text-base tracking-tight leading-none group-hover:text-primary transition-colors truncate max-w-[160px] sm:max-w-[260px] md:max-w-none">
+              <span className="font-bold text-slate-900 text-sm sm:text-base tracking-tight leading-none group-hover:text-primary transition-colors truncate max-w-[160px] sm:max-w-[260px] md:max-w-none font-heading">
                 {companyName}
               </span>
               {tagline && (
-                <span className="hidden md:block text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 whitespace-nowrap">
+                <span className="hidden md:block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5 whitespace-nowrap">
                   {tagline}
                 </span>
               )}
@@ -193,7 +249,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Desktop Navigation Links (100% Admin CMS Driven) */}
           <nav
-            className={`hidden lg:flex flex-1 items-center gap-1 text-xs xl:text-sm font-semibold text-slate-700 whitespace-nowrap h-full px-4 ${
+            ref={navRef}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setActiveDropdown(null);
+              }
+            }}
+            className={`hidden lg:flex flex-1 items-center gap-1 text-xs xl:text-sm font-medium text-slate-700 whitespace-nowrap h-full px-4 ${
               alignment === "left"
                 ? "justify-start"
                 : alignment === "right"
@@ -202,14 +264,47 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             aria-label="Main Navigation"
           >
-            {resolvedMenuItems.map((item) => {
+            {resolvedMenuItems.map((item, idx) => {
               const isDropdown = hasDropdown(item);
               const dropdownKey = getItemDropdownKey(item);
+              const safeId = dropdownKey.replace(/[^a-zA-Z0-9_-]/g, "-");
+              const triggerId = `nav-trigger-${safeId}`;
+              const panelId = `nav-panel-${safeId}`;
               const isItemActive = Boolean(
                 pathname &&
-                  (pathname === item.url ||
-                    (item.url !== "/" && pathname.startsWith(item.url))),
+                (pathname === item.url ||
+                  (item.url !== "/" && pathname.startsWith(item.url))),
               );
+
+              const handleTopItemKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+                if (resolvedMenuItems.length === 0) return;
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  setActiveDropdown(null);
+                  topItemRefs.current[(idx + 1) % resolvedMenuItems.length]?.focus();
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  setActiveDropdown(null);
+                  topItemRefs.current[
+                    (idx - 1 + resolvedMenuItems.length) % resolvedMenuItems.length
+                  ]?.focus();
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  setActiveDropdown(null);
+                  topItemRefs.current[0]?.focus();
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  setActiveDropdown(null);
+                  topItemRefs.current[resolvedMenuItems.length - 1]?.focus();
+                } else if (e.key === "ArrowDown" && isDropdown) {
+                  e.preventDefault();
+                  pendingFocusDropdownRef.current = dropdownKey;
+                  setActiveDropdown(dropdownKey);
+                } else if (e.key === "ArrowUp" && isDropdown && activeDropdown === dropdownKey) {
+                  e.preventDefault();
+                  setActiveDropdown(null);
+                }
+              };
 
               if (isDropdown) {
                 const sortedChildren = [...(item.children || [])].sort(
@@ -217,6 +312,8 @@ export const Header: React.FC<HeaderProps> = ({
                 );
                 const isWide = sortedChildren.length >= 4;
                 const isMega = sortedChildren.length >= 9;
+                dropdownLinkRefs.current[dropdownKey] = [];
+                let linkSlot = 0;
 
                 return (
                   <div
@@ -226,14 +323,20 @@ export const Header: React.FC<HeaderProps> = ({
                     onMouseLeave={handleDropdownLeave}
                   >
                     <button
+                      ref={(el) => {
+                        topItemRefs.current[idx] = el;
+                        dropdownTriggerRefs.current[dropdownKey] = el;
+                      }}
+                      id={triggerId}
                       type="button"
-                      className={`h-full px-3 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary relative ${
-                        activeDropdown === dropdownKey || isItemActive
-                          ? "text-primary font-bold"
-                          : "hover:text-primary hover:bg-slate-50/70"
-                      }`}
+                      onKeyDown={handleTopItemKeyDown}
+                      className={`h-full px-3 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary relative ${activeDropdown === dropdownKey || isItemActive
+                        ? "text-primary font-bold"
+                        : "hover:text-primary hover:bg-slate-50/70"
+                        }`}
                       aria-expanded={activeDropdown === dropdownKey}
                       aria-haspopup="true"
+                      aria-controls={panelId}
                       onClick={() =>
                         setActiveDropdown(
                           activeDropdown === dropdownKey ? null : dropdownKey,
@@ -242,11 +345,10 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span>{item.label}</span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          activeDropdown === dropdownKey
-                            ? "rotate-180 text-primary"
-                            : "text-slate-400"
-                        }`}
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${activeDropdown === dropdownKey
+                          ? "rotate-180 text-primary"
+                          : "text-slate-400"
+                          }`}
                       />
                       {(activeDropdown === dropdownKey || isItemActive) && (
                         <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-primary z-10" />
@@ -255,27 +357,68 @@ export const Header: React.FC<HeaderProps> = ({
 
                     {activeDropdown === dropdownKey && (
                       <div
-                        className={`absolute top-full left-0 bg-white rounded-b-2xl rounded-t-none border border-slate-200 shadow-2xl p-5 animate-in fade-in-50 zoom-in-95 duration-150 z-50 select-none ${
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={triggerId}
+                        onKeyDown={(e) => {
+                          const links = (dropdownLinkRefs.current[dropdownKey] || []).filter(
+                            Boolean,
+                          ) as HTMLAnchorElement[];
+                          const currentIdx = links.indexOf(
+                            document.activeElement as HTMLAnchorElement,
+                          );
+                          if (e.key === "Escape") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setActiveDropdown(null);
+                            topItemRefs.current[idx]?.focus();
+                          } else if (e.key === "ArrowDown" && links.length > 0) {
+                            e.preventDefault();
+                            links[(currentIdx + 1) % links.length]?.focus();
+                          } else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            if (currentIdx <= 0) {
+                              setActiveDropdown(null);
+                              topItemRefs.current[idx]?.focus();
+                            } else {
+                              links[currentIdx - 1]?.focus();
+                            }
+                          } else if (e.key === "Home" && links.length > 0) {
+                            e.preventDefault();
+                            links[0]?.focus();
+                          } else if (e.key === "End" && links.length > 0) {
+                            e.preventDefault();
+                            links[links.length - 1]?.focus();
+                          }
+                        }}
+                        className={`absolute top-full bg-white rounded-b-xl rounded-t-none border border-slate-200 shadow-xl p-5 animate-in fade-in-50 zoom-in-95 duration-150 z-50 select-none max-h-[75vh] overflow-y-auto ${
                           isMega
-                            ? "lg:w-[700px] xl:w-[820px] max-w-[calc(100vw-2rem)]"
+                            ? "left-1/2 -translate-x-1/2 lg:w-[680px] xl:w-[780px] max-w-[calc(100vw-2rem)]"
                             : isWide
-                              ? "w-[580px] max-w-[calc(100vw-2rem)]"
-                              : "min-w-[260px]"
+                              ? "left-1/2 -translate-x-1/2 w-[540px] max-w-[calc(100vw-2rem)]"
+                              : "left-0 min-w-[260px]"
                         }`}
                       >
                         <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 px-1">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             {item.label} ({sortedChildren.length})
                           </span>
-                          {item.url && (
-                            <Link
-                              href={item.url}
-                              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-hover transition-colors"
-                            >
-                              <span>Explore all {item.label}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </Link>
-                          )}
+                          {item.url && (() => {
+                            const slot = linkSlot++;
+                            return (
+                              <Link
+                                ref={(el) => {
+                                  dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                }}
+                                href={item.url}
+                                onClick={() => setActiveDropdown(null)}
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-hover transition-colors rounded-md px-1.5 py-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                              >
+                                <span>Explore all {item.label}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
+                            );
+                          })()}
                         </div>
                         <div
                           className={
@@ -286,17 +429,24 @@ export const Header: React.FC<HeaderProps> = ({
                                 : "space-y-1"
                           }
                         >
-                          {sortedChildren.map((child) => (
-                            <Link
-                              key={child.id || child.url}
-                              href={child.url}
-                              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group"
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-primary transition-colors shrink-0" />
-                              <span className="leading-snug">{child.label}</span>
-                              <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
-                            </Link>
-                          ))}
+                          {sortedChildren.map((child) => {
+                            const slot = linkSlot++;
+                            return (
+                              <Link
+                                ref={(el) => {
+                                  dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                }}
+                                key={child.id || child.url}
+                                href={child.url}
+                                onClick={() => setActiveDropdown(null)}
+                                className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-primary transition-colors shrink-0" />
+                                <span className="leading-snug">{child.label}</span>
+                                <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
+                              </Link>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -310,10 +460,13 @@ export const Header: React.FC<HeaderProps> = ({
                   className="relative shrink-0 h-full flex items-center"
                 >
                   <Link
+                    ref={(el) => {
+                      topItemRefs.current[idx] = el;
+                    }}
                     href={item.url}
-                    className={`h-full px-3 flex items-center transition-colors whitespace-nowrap shrink-0 relative hover:text-primary ${
-                      isItemActive ? "text-primary font-bold" : "hover:bg-slate-50/70"
-                    }`}
+                    onKeyDown={handleTopItemKeyDown}
+                    className={`h-full px-3 flex items-center transition-colors whitespace-nowrap shrink-0 relative hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${isItemActive ? "text-primary font-bold" : "hover:bg-slate-50/70"
+                      }`}
                   >
                     <span>{item.label}</span>
                     {isItemActive && (
@@ -332,7 +485,7 @@ export const Header: React.FC<HeaderProps> = ({
                 href="/search"
                 aria-label="Search site"
                 title="Search"
-                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition border border-slate-200/80"
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition border border-slate-200/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Search className="w-4 h-4" />
               </Link>
@@ -341,7 +494,7 @@ export const Header: React.FC<HeaderProps> = ({
             {showCta && (
               <Link
                 href={bookingUrl}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-primary/35 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-primary/35 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <span>{ctaText}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -350,11 +503,13 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Mobile/Tablet Hamburger Drawer Trigger */}
             <button
+              ref={mobileTriggerRef}
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="lg:hidden p-1.5 rounded-lg text-slate-700 hover:text-primary hover:bg-slate-100 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               aria-label="Open Mobile Menu"
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -365,10 +520,37 @@ export const Header: React.FC<HeaderProps> = ({
       {/* ACCESSIBLE MOBILE & TABLET NAVIGATION DRAWER (100% Admin Driven) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden animate-in fade-in duration-200"
+          id="mobile-navigation-drawer"
+          ref={mobileDrawerRef}
+          className="fixed inset-0 z-[60] lg:hidden animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              return;
+            }
+            if (e.key === "Tab" && mobileDrawerRef.current) {
+              const focusables = Array.from(
+                mobileDrawerRef.current.querySelectorAll<HTMLElement>(
+                  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                ),
+              );
+              if (focusables.length === 0) return;
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (!first || !last) return;
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }}
         >
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
@@ -382,19 +564,31 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-black text-sm shadow-sm">
                     {companyName.charAt(0).toUpperCase()}
                   </div>
-                  <span className="font-black text-slate-900 text-sm tracking-tight">
+                  <span className="font-black text-slate-900 text-sm tracking-tight font-heading">
                     {companyName}
                   </span>
                 </div>
                 <button
+                  ref={mobileCloseBtnRef}
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              {showSearch && (
+                <Link
+                  href="/search"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-primary/5 border border-slate-200 text-sm font-semibold text-slate-700 hover:text-primary transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Search className="w-4 h-4 text-primary shrink-0" />
+                  <span>Search site</span>
+                </Link>
+              )}
 
               <div className="space-y-1 text-sm font-bold text-slate-800">
                 {resolvedMenuItems.map((item) => {
@@ -414,26 +608,36 @@ export const Header: React.FC<HeaderProps> = ({
                               mobileAccordion === dropdownKey ? null : dropdownKey,
                             )
                           }
-                          className="w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-slate-50 transition cursor-pointer"
+                          aria-expanded={mobileAccordion === dropdownKey}
+                          className="w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-slate-50 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           <span>{item.label}</span>
                           <ChevronDown
-                            className={`w-4 h-4 transition-transform ${
-                              mobileAccordion === dropdownKey
-                                ? "rotate-180 text-primary"
-                                : "text-slate-400"
-                            }`}
+                            className={`w-4 h-4 transition-transform ${mobileAccordion === dropdownKey
+                              ? "rotate-180 text-primary"
+                              : "text-slate-400"
+                              }`}
                           />
                         </button>
 
                         {mobileAccordion === dropdownKey && (
                           <div className="pl-3 pr-2 py-2 border-l-2 border-primary/40 ml-3 text-xs space-y-1">
+                            {item.url && (
+                              <Link
+                                href={item.url}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="flex items-center justify-between py-1.5 px-1 rounded-md font-bold text-primary hover:text-primary-hover transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                              >
+                                <span>Explore all {item.label}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
+                            )}
                             {sortedChildren.map((child) => (
                               <Link
                                 key={child.id || child.url}
                                 href={child.url}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="block py-1.5 text-slate-600 hover:text-primary transition-colors"
+                                className="block py-1.5 px-1 rounded-md text-slate-600 hover:text-primary transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                               >
                                 {child.label}
                               </Link>
@@ -449,7 +653,7 @@ export const Header: React.FC<HeaderProps> = ({
                       key={dropdownKey}
                       href={item.url}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-primary transition"
+                      className="block py-2.5 px-3 rounded-xl hover:bg-slate-50 hover:text-primary transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {item.label}
                     </Link>
@@ -463,7 +667,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Link
                   href={bookingUrl}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover py-3 text-xs font-bold text-primary-foreground shadow-sm transition"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover py-3 text-xs font-bold text-primary-foreground shadow-sm transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   <Clock className="w-3.5 h-3.5" />
                   <span>{ctaText}</span>

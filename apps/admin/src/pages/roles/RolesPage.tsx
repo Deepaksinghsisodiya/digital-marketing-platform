@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useFormik } from "formik";
+import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { Portal } from "../../components/ui/Portal";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -114,19 +116,21 @@ const PERMISSION_METADATA: Record<
       "Convert leads to client accounts, modify contracts, and assign contacts",
     category: "Agency CRM",
   },
-  "tasks.view": {
-    label: "View Tasks & Actions",
-    description:
-      "Track follow-ups, account action items, and milestone deadlines",
-    category: "Task Operations",
-  },
-  "tasks.manage": {
-    label: "Manage Tasks & Deadlines",
-    description:
-      "Create action items, assign users, prioritize urgencies, and resolve tasks",
-    category: "Task Operations",
-  },
 };
+
+const createRoleSchema = yup.object().shape({
+  roleName: yup
+    .string()
+    .trim()
+    .min(2, "Role name must be at least 2 characters.")
+    .required("Role name is required."),
+  description: yup.string().trim().optional(),
+  permissions: yup.array().of(yup.string().required()).required(),
+});
+
+const editRoleSchema = yup.object().shape({
+  permissions: yup.array().of(yup.string().required()).required(),
+});
 
 export const RolesPage: React.FC = () => {
   const {
@@ -149,19 +153,87 @@ export const RolesPage: React.FC = () => {
 
   // Modals & Drawers
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [newRoleName, setNewRoleName] = useState("");
-  const [newRoleDescription, setNewRoleDescription] = useState("");
-  const [newRolePermissions, setNewRolePermissions] = useState<string[]>([]);
-
   const [editRoleModalOpen, setEditRoleModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<RoleDto | null>(null);
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  const permList = useMemo(
+    () => (permissions || []).filter((permKey) => !permKey.startsWith("tasks.")),
+    [permissions],
+  );
+
+  const createFormik = useFormik({
+    initialValues: {
+      roleName: "",
+      description: "",
+      permissions: [] as string[],
+    },
+    validationSchema: createRoleSchema,
+    onSubmit: async (values, { resetForm }) => {
+      setFeedback(null);
+      try {
+        const trimmedName = values.roleName.trim();
+        await createRole({
+          roleName: trimmedName,
+          description: values.description.trim() || undefined,
+          permissions: values.permissions,
+        }).unwrap();
+
+        setCreateModalOpen(false);
+        resetForm();
+        refetchRoles();
+        setFeedback({
+          type: "success",
+          message: `Custom role '${trimmedName}' created with ${values.permissions.length} permissions!`,
+        });
+        setTimeout(() => setFeedback(null), 4000);
+      } catch (err: unknown) {
+        const errorObj = err as { data?: { error?: string } };
+        toast.error(errorObj?.data?.error || "Failed to create role.");
+      }
+    },
+  });
+
+  const editInitialValues = useMemo(
+    () => ({
+      permissions: editingRole
+        ? editingRole.name === "Owner"
+          ? permList
+          : editingRole.permissions.filter((k) => !k.startsWith("tasks."))
+        : ([] as string[]),
+    }),
+    [editingRole, permList],
+  );
+
+  const editFormik = useFormik({
+    enableReinitialize: true,
+    initialValues: editInitialValues,
+    validationSchema: editRoleSchema,
+    onSubmit: async (values) => {
+      if (!editingRole) return;
+      setFeedback(null);
+      try {
+        await updateRolePermissions({
+          roleName: editingRole.name,
+          permissions: values.permissions,
+        }).unwrap();
+
+        setEditRoleModalOpen(false);
+        refetchRoles();
+        toast.success(
+          `Permissions updated for role '${editingRole.name}'! Changes applied immediately.`,
+        );
+      } catch (err: unknown) {
+        const errorObj = err as { data?: { error?: string } };
+        toast.error(errorObj?.data?.error || "Failed to update role permissions.");
+      }
+    },
+  });
 
   if (rolesLoading || permsLoading) {
     return (
@@ -176,7 +248,6 @@ export const RolesPage: React.FC = () => {
   }
 
   const roleList = roles || [];
-  const permList = permissions || [];
 
   // Group permissions by Category
   const groupedPerms = permList.reduce(
@@ -199,63 +270,13 @@ export const RolesPage: React.FC = () => {
   );
 
   const openCreateModal = () => {
-    setNewRoleName("");
-    setNewRoleDescription("");
-    setNewRolePermissions([]);
+    createFormik.resetForm();
     setCreateModalOpen(true);
   };
 
   const openEditModal = (role: RoleDto) => {
     setEditingRole(role);
-    setSelectedPermissions(
-      role.name === "Owner" ? [...permList] : [...role.permissions],
-    );
     setEditRoleModalOpen(true);
-  };
-
-  const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFeedback(null);
-    try {
-      await createRole({
-        roleName: newRoleName.trim(),
-        description: newRoleDescription.trim() || undefined,
-        permissions: newRolePermissions,
-      }).unwrap();
-
-      setCreateModalOpen(false);
-      refetchRoles();
-      setFeedback({
-        type: "success",
-        message: `Custom role '${newRoleName}' created with ${newRolePermissions.length} permissions!`,
-      });
-      setTimeout(() => setFeedback(null), 4000);
-    } catch (err: unknown) {
-      const errorObj = err as { data?: { error?: string } };
-      toast.error(errorObj?.data?.error || "Failed to create role.");
-    }
-  };
-
-  const handleSavePermissions = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingRole) return;
-    setFeedback(null);
-
-    try {
-      await updateRolePermissions({
-        roleName: editingRole.name,
-        permissions: selectedPermissions,
-      }).unwrap();
-
-      setEditRoleModalOpen(false);
-      refetchRoles();
-      toast.success(
-        `Permissions updated for role '${editingRole.name}'! Changes applied immediately.`
-      );
-    } catch (err: unknown) {
-      const errorObj = err as { data?: { error?: string } };
-      toast.error(errorObj?.data?.error || "Failed to update role permissions.");
-    }
   };
 
   const handleDelete = async (roleName: string) => {
@@ -349,7 +370,9 @@ export const RolesPage: React.FC = () => {
         {roleList.map((r) => {
           const isSys = isSystemRole(r.name);
           const permCount =
-            r.name === "Owner" ? permList.length : r.permissions.length;
+            r.name === "Owner"
+              ? permList.length
+              : r.permissions.filter((k) => !k.startsWith("tasks.")).length;
           return (
             <div
               key={r.name}
@@ -529,33 +552,57 @@ export const RolesPage: React.FC = () => {
             </div>
 
             <form
-              onSubmit={handleCreateSubmit}
+              onSubmit={createFormik.handleSubmit}
+              noValidate
               className="flex flex-col flex-1 overflow-hidden min-h-0"
             >
               <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label
+                      htmlFor="roleName"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
                       Role Name *
                     </label>
                     <input
+                      id="roleName"
+                      name="roleName"
                       type="text"
-                      required
-                      value={newRoleName}
-                      onChange={(e) => setNewRoleName(e.target.value)}
+                      value={createFormik.values.roleName}
+                      onChange={createFormik.handleChange}
+                      onBlur={createFormik.handleBlur}
+                      aria-invalid={Boolean(
+                        createFormik.touched.roleName && createFormik.errors.roleName,
+                      )}
                       placeholder="e.g. Marketing Manager, Content Auditor"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+                      className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 ${
+                        createFormik.touched.roleName && createFormik.errors.roleName
+                          ? "border-red-400 focus:ring-red-400"
+                          : "border-slate-200 dark:border-slate-800 focus:ring-primary"
+                      }`}
                     />
+                    {createFormik.touched.roleName && createFormik.errors.roleName && (
+                      <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                        {createFormik.errors.roleName}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label
+                      htmlFor="roleDescription"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                    >
                       Role Description
                     </label>
                     <input
+                      id="roleDescription"
+                      name="description"
                       type="text"
-                      value={newRoleDescription}
-                      onChange={(e) => setNewRoleDescription(e.target.value)}
+                      value={createFormik.values.description}
+                      onChange={createFormik.handleChange}
+                      onBlur={createFormik.handleBlur}
                       placeholder="e.g. Can draft content and inspect leads"
                       className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
                     />
@@ -565,20 +612,21 @@ export const RolesPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Granted Permissions ({newRolePermissions.length} selected)
+                      Granted Permissions ({createFormik.values.permissions.length} selected)
                     </label>
                     <button
                       type="button"
                       onClick={() =>
-                        setNewRolePermissions(
-                          newRolePermissions.length === permList.length
+                        createFormik.setFieldValue(
+                          "permissions",
+                          createFormik.values.permissions.length === permList.length
                             ? []
                             : [...permList],
                         )
                       }
                       className="text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
-                      {newRolePermissions.length === permList.length
+                      {createFormik.values.permissions.length === permList.length
                         ? "Deselect All"
                         : "Select All Capabilities"}
                     </button>
@@ -592,7 +640,7 @@ export const RolesPage: React.FC = () => {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {items.map((perm) => {
-                            const checked = newRolePermissions.includes(perm.key);
+                            const checked = createFormik.values.permissions.includes(perm.key);
                             return (
                               <label
                                 key={perm.key}
@@ -606,16 +654,16 @@ export const RolesPage: React.FC = () => {
                                   type="checkbox"
                                   checked={checked}
                                   onChange={(e) => {
+                                    const current = createFormik.values.permissions;
                                     if (e.target.checked) {
-                                      setNewRolePermissions([
-                                        ...newRolePermissions,
+                                      createFormik.setFieldValue("permissions", [
+                                        ...current,
                                         perm.key,
                                       ]);
                                     } else {
-                                      setNewRolePermissions(
-                                        newRolePermissions.filter(
-                                          (k) => k !== perm.key,
-                                        ),
+                                      createFormik.setFieldValue(
+                                        "permissions",
+                                        current.filter((k) => k !== perm.key),
                                       );
                                     }
                                   }}
@@ -685,27 +733,29 @@ export const RolesPage: React.FC = () => {
             </div>
 
             <form
-              onSubmit={handleSavePermissions}
+              onSubmit={editFormik.handleSubmit}
+              noValidate
               className="flex flex-col flex-1 overflow-hidden min-h-0"
             >
               <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Select Capabilities ({selectedPermissions.length} /{" "}
+                    Select Capabilities ({editFormik.values.permissions.length} /{" "}
                     {permList.length})
                   </span>
                   <button
                     type="button"
                     onClick={() =>
-                      setSelectedPermissions(
-                        selectedPermissions.length === permList.length
+                      editFormik.setFieldValue(
+                        "permissions",
+                        editFormik.values.permissions.length === permList.length
                           ? []
                           : [...permList],
                       )
                     }
                     className="text-xs font-bold text-primary hover:underline cursor-pointer"
                   >
-                    {selectedPermissions.length === permList.length
+                    {editFormik.values.permissions.length === permList.length
                       ? "Deselect All"
                       : "Select All Capabilities"}
                   </button>
@@ -719,7 +769,7 @@ export const RolesPage: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {items.map((perm) => {
-                          const checked = selectedPermissions.includes(perm.key);
+                          const checked = editFormik.values.permissions.includes(perm.key);
                           return (
                             <label
                               key={perm.key}
@@ -733,16 +783,16 @@ export const RolesPage: React.FC = () => {
                                 type="checkbox"
                                 checked={checked}
                                 onChange={(e) => {
+                                  const current = editFormik.values.permissions;
                                   if (e.target.checked) {
-                                    setSelectedPermissions([
-                                      ...selectedPermissions,
+                                    editFormik.setFieldValue("permissions", [
+                                      ...current,
                                       perm.key,
                                     ]);
                                   } else {
-                                    setSelectedPermissions(
-                                      selectedPermissions.filter(
-                                        (k) => k !== perm.key,
-                                      ),
+                                    editFormik.setFieldValue(
+                                      "permissions",
+                                      current.filter((k) => k !== perm.key),
                                     );
                                   }
                                 }}

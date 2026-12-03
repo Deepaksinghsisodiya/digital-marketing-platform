@@ -19,10 +19,6 @@ const config: Config = {
       "2xl": "1536px",
     },
     extend: {
-      maxWidth: {
-        "7xl": "85%",
-        "6xl": "85%",
-      },
       fontWeight: {
         black: "800",
       },

@@ -38,14 +38,14 @@ const DEFAULT_ROWS: ComparisonRow[] = [
   },
   {
     category: "Governance",
-    feature: "Cross-Border Regulatory Compliance",
+    feature: "Multi-Region Consent & Tracking Setup",
     nexora: true,
     agency: false,
     freelancer: false,
   },
   {
-    category: "Performance SLA",
-    feature: "Dedicated Slack & Sub-2hr Response",
+    category: "Communication",
+    feature: "Dedicated Collaboration Channel",
     nexora: true,
     agency: false,
     freelancer: false,

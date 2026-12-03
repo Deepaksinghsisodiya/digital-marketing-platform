@@ -12,7 +12,7 @@ export interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement>
 
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
-  spotlightColor = "rgba(var(--nexora-primary-rgb, 99 91 255), 0.14)",
+  spotlightColor = "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.14)",
   size = 350,
   className = "",
   ...props

@@ -71,9 +71,9 @@ const INDUSTRIES = [
     title: "Healthcare & Life Sciences",
     slug: "healthcare",
     icon: Stethoscope,
-    desc: "Strictly compliant, patient-centric acquisition funnels adhering to DPDP data handling guidelines and clinical trust protocols.",
-    stats: "DPDP & HIPAA Compliance",
-    focus: ["Compliant lead intake funnels", "Doctor credibility & reviews", "Secure appointment booking"],
+    desc: "Patient-centric acquisition funnels and appointment workflows designed with privacy and clinical trust in mind.",
+    stats: "Patient-First Intake Workflows",
+    focus: ["Privacy-conscious intake funnels", "Doctor credibility & reviews", "Secure appointment booking"],
   },
   {
     title: "Real Estate & Property",
@@ -120,13 +120,21 @@ const INDUSTRIES = [
 export default async function IndustriesCatalogPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("industries", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
-  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
+  const rawBlocks = cmsPage?.blocks || [];
+  const isSampleOnlySeed =
+    rawBlocks.length === 1 &&
+    rawBlocks[0]?.type?.toLowerCase() === "hero" &&
+    JSON.stringify(rawBlocks[0]?.content || "")
+      .toLowerCase()
+      .includes("sample content");
+  const hasCmsBlocks = rawBlocks.length > 0 && !isSampleOnlySeed;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
@@ -138,7 +146,7 @@ export default async function IndustriesCatalogPage() {
 
       {hasCmsBlocks ? (
         <main className="flex-1">
-          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+          <BlockRenderer blocks={rawBlocks} userRegion={region.code} />
         </main>
       ) : (
       <main className="flex-1 py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 sm:space-y-16">
@@ -158,7 +166,7 @@ export default async function IndustriesCatalogPage() {
             return (
               <Card
                 key={idx}
-                className="bg-card border border-border shadow-xs hover:border-primary/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group rounded-3xl"
+                className="bg-card border border-border shadow-xs hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group rounded-2xl"
               >
                 <CardHeader>
                   <div className="flex items-center justify-between mb-4">
@@ -206,20 +214,20 @@ export default async function IndustriesCatalogPage() {
         </div>
 
         {/* Consultation Callout */}
-        <div className="rounded-3xl bg-slate-50 text-slate-900 p-8 sm:p-12 text-center space-y-6 border border-slate-200 shadow-sm">
+        <div className="rounded-2xl bg-slate-50 text-slate-900 p-8 sm:p-12 text-center space-y-5 border border-slate-200 shadow-xs">
           <span className="text-xs font-bold uppercase tracking-widest text-primary bg-primary/10 px-3.5 py-1 rounded-full border border-primary/20">
             Sector-Specific Strategy
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 font-heading">
             Don&apos;t See Your Specific Industry Listed?
           </h2>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Our strategic methodology applies across diverse enterprise and high-growth commercial models. Contact our architects for a specialized discovery session.
+            Our strategic methodology applies across diverse business models. Contact our team for a tailored discovery session.
           </p>
           <div className="pt-2">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold text-primary-foreground shadow-lg transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-7 py-3.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition"
             >
               <span>Schedule Sector Consultation &rarr;</span>
             </Link>
@@ -228,7 +236,7 @@ export default async function IndustriesCatalogPage() {
       </main>
       )}
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

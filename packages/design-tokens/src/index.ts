@@ -43,13 +43,22 @@ export const THEME_PRESETS: LegacyThemePreset[] = SYSTEM_THEME_PRESETS.map((p: T
 }));
 
 export const defaultCssVariables = {
-  "--nexora-navy": "#f8fafc",
-  "--nexora-ink": "#0f172a",
-  "--nexora-muted": "#64748b",
+  "--nexora-navy": "#0F172A",
+  "--nexora-ink": "#101828",
+  "--nexora-muted": "#667085",
   "--nexora-paper": "#ffffff",
   "--nexora-white": "#ffffff",
   "--nexora-primary": "#2563EB",
+  "--nexora-primary-rgb": "37 99 235",
   "--nexora-accent": "#0284C7",
+  "--nexora-accent-rgb": "2 132 199",
+  "--nexora-background": "#ffffff",
+  "--nexora-background-rgb": "255 255 255",
+  "--nexora-foreground": "#0f172a",
+  "--nexora-foreground-rgb": "15 23 42",
+  "--nexora-surface": "#f8fafc",
+  "--nexora-surface-rgb": "248 250 252",
+  "--nexora-footer-bg": "#0F172A",
   "--nexora-purple": "#2563EB",
   "--nexora-purple-light": "#eff6ff",
   "--nexora-purple-dark": "#1D4ED8",
@@ -78,9 +87,9 @@ export const defaultCssVariables = {
 
 export const tokens = {
   colors: {
-    navy: "var(--nexora-navy, #f8fafc)",
-    ink: "var(--nexora-ink, #0f172a)",
-    muted: "var(--nexora-muted, #64748b)",
+    navy: "var(--nexora-navy, #0F172A)",
+    ink: "var(--nexora-ink, #101828)",
+    muted: "var(--nexora-muted, #667085)",
     paper: "var(--nexora-paper, #ffffff)",
     white: "var(--nexora-white, #ffffff)",
     primary: "var(--nexora-primary, #2563EB)",
@@ -96,21 +105,21 @@ export const tokens = {
       dark: "var(--nexora-blue-dark, #1D4ED8)",
     },
     cyan: {
-      light: "var(--nexora-cyan-light, #f0fdfa)",
-      DEFAULT: "var(--nexora-cyan, #14b8a6)",
+      light: "var(--nexora-cyan-light, #f0f9ff)",
+      DEFAULT: "var(--nexora-cyan, #0284C7)",
     },
     pink: {
       light: "var(--nexora-pink-light, #fff1f2)",
-      DEFAULT: "var(--nexora-pink, #FB7185)",
+      DEFAULT: "var(--nexora-pink, #F43F5E)",
     },
     orange: {
       light: "var(--nexora-orange-light, #fffbeb)",
       DEFAULT: "var(--nexora-orange, #f59e0b)",
     },
     green: {
-      light: "var(--nexora-green-light, #f0fdfa)",
-      DEFAULT: "var(--nexora-green, #0D9488)",
-      dark: "var(--nexora-green-dark, #115e59)",
+      light: "var(--nexora-green-light, #ecfdf5)",
+      DEFAULT: "var(--nexora-green, #10b981)",
+      dark: "var(--nexora-green-dark, #047857)",
     },
     border: "var(--nexora-border, #e2e8f0)",
   },

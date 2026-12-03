@@ -59,91 +59,79 @@ export default async function ContactPage() {
         ) : (
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Column: Enterprise Value Proposition & Trust */}
-            <Reveal variant="fade-up" distance="lg" duration="slower" as="div" className="lg:col-span-5 space-y-8 w-full">
+            {/* Left Column: Genuine Contact Info & Advisory Overview */}
+            <Reveal variant="fade-up" distance="lg" duration="slower" as="div" className="lg:col-span-5 space-y-6 w-full">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20 mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span>Confidential Advisory</span>
+                  <span>Consultation &amp; Inquiries</span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.1]">
-                  Accelerate Your Pipeline Velocity.
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.1] font-heading">
+                  Let&apos;s Discuss Your Digital Growth Goals.
                 </h1>
                 <p className="mt-4 text-slate-600 text-base leading-relaxed">
-                  Connect directly with our senior growth architects for a
-                  diagnostic on your full-funnel attribution, search dominance,
-                  and multi-region conversion mechanics.
+                  Share your objectives and current challenges. Our team will review your inquiry and follow up to schedule a focused discovery conversation.
                 </p>
               </div>
 
-              {/* Guarantees Strip */}
-              <div className="space-y-4 pt-2">
-                <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 flex-shrink-0">
-                    <Clock className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900">
-                      4-Hour SLA Response
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Dedicated enterprise account directors evaluate every
-                      submission promptly.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-                  <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600 flex-shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900">
-                      Zero-Compromise Compliance
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Fully compliant with Digital Personal Data Protection
-                      (DPDP) Act 2023 & GDPR standards.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
-                  <div className="p-2 rounded-xl bg-purple-50 text-purple-600 flex-shrink-0">
-                    <Globe2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900">
-                      Cross-Border Execution
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Dual-entity operations spanning India (Bengaluru) and
-                      North America (San Francisco).
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Testimonial Quote */}
-              <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 text-slate-900 shadow-sm space-y-4">
-                <p className="text-xs sm:text-sm text-slate-600 italic leading-relaxed">
-                  &ldquo;Nexora restructured our commercial demand generation
-                  architecture across both US and India markets within 3 weeks.
-                  Pipeline predictability increased 340%.&rdquo;
-                </p>
-                <div className="flex items-center gap-3 pt-2 border-t border-slate-200">
-                  <div className="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center font-black text-xs">
-                    AC
-                  </div>
-                  <div>
-                    <div className="font-bold text-xs text-slate-900">
-                      Ananya Rao
+              {/* Verified Business Contact Details (Admin CMS Driven) */}
+              {(siteSettings?.supportEmail || siteSettings?.supportPhone || siteSettings?.address) && (
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3.5">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Direct Contact Channels
+                  </h2>
+                  {siteSettings?.supportEmail && (
+                    <a
+                      href={`mailto:${siteSettings.supportEmail}`}
+                      className="flex items-center gap-3 text-sm font-medium text-slate-700 hover:text-primary transition-colors"
+                    >
+                      <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <span>{siteSettings.supportEmail}</span>
+                    </a>
+                  )}
+                  {siteSettings?.supportPhone && (
+                    <a
+                      href={`tel:${siteSettings.supportPhone.replace(/[^+\d]/g, "")}`}
+                      className="flex items-center gap-3 text-sm font-medium text-slate-700 hover:text-primary transition-colors"
+                    >
+                      <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                        <Phone className="w-4 h-4" />
+                      </div>
+                      <span>{siteSettings.supportPhone}</span>
+                    </a>
+                  )}
+                  {siteSettings?.address && (
+                    <div className="flex items-start gap-3 text-sm text-slate-600">
+                      <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                      <span>{siteSettings.address}</span>
                     </div>
-                    <div className="text-[11px] text-slate-500">
-                      Head of Global Demand &bull; Apex Cloud Solutions
-                    </div>
-                  </div>
+                  )}
                 </div>
+              )}
+
+              {/* What to Expect */}
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  What Happens Next
+                </h2>
+                <ul className="space-y-2.5 text-sm text-slate-600">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>We review your website, goals, and target market prior to our call.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>You receive practical recommendations on SEO, paid media, or web engineering.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>We outline a clear scope, timeline, and engagement model tailored to your needs.</span>
+                  </li>
+                </ul>
               </div>
             </Reveal>
 

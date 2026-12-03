@@ -43,10 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PricingPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("pricing", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
   const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
@@ -118,11 +119,11 @@ export default async function PricingPage() {
           />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <Badge variant="accent">Predictable Investment</Badge>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 max-w-4xl mx-auto leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight font-heading">
               Transparent Commercial Partnerships
             </h1>
             <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-              No hidden agency markups. Fixed monthly retainers paired with measurable pipeline goals, SLA guarantees, and deterministic ROI.
+              No hidden markups. Fixed monthly retainers paired with clear deliverables, transparent reporting, and measurable goals.
             </p>
           </div>
         </section>
@@ -139,7 +140,7 @@ export default async function PricingPage() {
         )}
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

@@ -1,7 +1,14 @@
-import { getPreviewPage, getPublicSiteSettings } from "../../lib/cms";
+import React from "react";
+import {
+  getPreviewPage,
+  getPublicMenu,
+  getPublicSiteSettings,
+} from "../../lib/cms";
+import { resolveRegion } from "../../config/region";
 import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
 import { BlockRenderer } from "../../components/blocks/BlockRenderer";
+import { Eye } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -34,14 +41,17 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
     );
   }
 
-  const [previewPage, siteSettings] = await Promise.all([
+  const region = resolveRegion();
+  const [previewPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPreviewPage(token),
     getPublicSiteSettings(),
+    getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
   if (!previewPage) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-center">
+      <main id="main-content" className="min-h-screen flex items-center justify-center p-6 text-center">
         <div className="max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-8">
           <h2 className="text-lg font-bold text-amber-900">
             Preview Expired or Invalid
@@ -52,31 +62,35 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
             in the Admin CMS.
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
       {/* Draft Preview Bar */}
-      <div className="sticky top-0 z-50 bg-amber-500 text-slate-950 px-4 py-2 text-center text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-sm">
-        <span className="inline-block w-2 h-2 rounded-full bg-slate-950 animate-pulse" />
+      <div className="relative z-50 bg-amber-500 text-slate-950 px-4 py-2 text-center text-xs font-bold tracking-wide flex items-center justify-center gap-2 shadow-sm">
+        <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>DRAFT PREVIEW MODE</span>
         <span className="opacity-70 font-normal">
           — Viewing unpublished version for /{previewPage.slug} (NoIndex)
         </span>
       </div>
 
-      <Header settings={siteSettings} currentRegionCode={previewPage.locale} />
+      <Header
+        settings={siteSettings}
+        currentRegionCode={region.code}
+        menu={headerMenu}
+      />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <BlockRenderer
           blocks={previewPage.blocks}
           userRegion={previewPage.locale}
         />
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

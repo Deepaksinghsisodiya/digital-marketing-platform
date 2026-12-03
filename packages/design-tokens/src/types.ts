@@ -6,7 +6,7 @@ export type ColorMode = "light" | "dark";
 
 export interface ColorTokens {
   // Brand
-  primary: string; // e.g. "#10b981" or "16 185 129"
+  primary: string; // e.g. "#2563EB" or "37 99 235"
   primaryForeground: string;
   primaryHover: string;
   primaryActive: string;

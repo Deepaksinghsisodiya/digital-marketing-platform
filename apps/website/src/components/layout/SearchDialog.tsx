@@ -82,23 +82,24 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
       <DialogContent className="sm:max-w-xl p-0 overflow-hidden bg-background border-slate-200 shadow-2xl">
         <DialogHeader className="p-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <Search className="w-5 h-5 text-indigo-600 shrink-0" />
+            <Search className="w-5 h-5 text-primary shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search services, playbooks, guides, and pages"
               placeholder="Search services, playbooks, guides, and pages..."
               className="w-full bg-transparent text-slate-900 placeholder:text-slate-400 text-base focus:outline-none"
               autoFocus
             />
             {loading && (
-              <Loader2 className="w-4 h-4 text-indigo-600 animate-spin shrink-0" />
+              <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
             )}
           </div>
           <DialogTitle className="sr-only">Search Platform</DialogTitle>
         </DialogHeader>
 
-        <div className="max-h-[380px] overflow-y-auto p-4 space-y-2">
+        <div aria-live="polite" className="max-h-[380px] overflow-y-auto p-4 space-y-2">
           {query.trim().length < 2 ? (
             <div className="py-8 text-center text-slate-500 text-xs">
               Type at least 2 characters to search across published pages and
@@ -112,13 +113,13 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
           ) : (
             results.map((res, idx) => (
               <Link
-                key={idx}
+                key={res.url || idx}
                 href={res.url}
                 onClick={() => onOpenChange(false)}
-                className="group flex items-start justify-between p-3 rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200"
+                className="group flex items-start justify-between p-3 rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 shrink-0 mt-0.5">
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0 mt-0.5">
                     {res.type === "Blog" ? (
                       <BookOpen className="w-4 h-4" />
                     ) : (
@@ -127,7 +128,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900 text-sm group-hover:text-indigo-600 transition">
+                      <span className="font-semibold text-slate-900 text-sm group-hover:text-primary transition">
                         {res.title}
                       </span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono">
@@ -141,7 +142,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({
                     )}
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition shrink-0 ml-2 mt-1" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary transition shrink-0 ml-2 mt-1" />
               </Link>
             ))
           )}

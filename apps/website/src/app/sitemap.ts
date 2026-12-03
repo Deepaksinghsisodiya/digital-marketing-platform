@@ -26,6 +26,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
+      url: `${siteUrl}/about`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/services`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/case-studies`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/pricing`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/industries`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${siteUrl}/blog`,
       lastModified: new Date(),
       changeFrequency: "daily",
@@ -81,25 +111,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // API offline during static pre-rendering
   }
 
-  let dynamicServiceEntries: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${apiUrl}/api/v1/public/services`, {
-      next: { revalidate: 3600, tags: ["services"] },
-    });
-    if (res.ok) {
-      const services: { slug: string; updatedAtUtc?: string }[] = await res.json();
-      dynamicServiceEntries = services
-        .filter((s) => s.slug)
-        .map((s) => ({
-          url: `${siteUrl}/services/${s.slug}`,
-          lastModified: s.updatedAtUtc ? new Date(s.updatedAtUtc) : new Date(),
-          changeFrequency: "weekly",
-          priority: 0.8,
-        }));
-    }
-  } catch {
-    // API offline during static pre-rendering
-  }
-
-  return [...staticEntries, ...dynamicPageEntries, ...dynamicPostEntries, ...dynamicServiceEntries];
+  // Deduplicate by URL across static & CMS-published entries
+  const seen = new Set<string>();
+  return [...staticEntries, ...dynamicPageEntries, ...dynamicPostEntries].filter(
+    (entry) => {
+      if (seen.has(entry.url)) return false;
+      seen.add(entry.url);
+      return true;
+    },
+  );
 }

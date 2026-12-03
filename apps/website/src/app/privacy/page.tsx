@@ -11,11 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const region = resolveRegion();
   const cmsPage = await getPublicPage("privacy", region.code);
   if (cmsPage) {
+    const cleanMetaDesc = cmsPage.metaDescription
+      ?.replace(/^Sample policy\s*[—-]\s*legal review required\.?\s*/i, "")
+      .trim();
     return {
       title: cmsPage.metaTitle || cmsPage.title || "Privacy Policy — Nexora",
       description:
-        cmsPage.metaDescription ||
-        "Nexora's commitment to data privacy, DPDP Act 2023 compliance, GDPR, and enterprise data governance.",
+        cleanMetaDesc ||
+        "Nexora's privacy policy governing data collection, processing, and user rights.",
       alternates: { canonical: cmsPage.canonicalUrl || undefined },
       robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     };
@@ -30,13 +33,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPolicyPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("privacy", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
-  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
+  const rawBlocks = cmsPage?.blocks || [];
+  const isSampleOnlySeed =
+    rawBlocks.length === 1 &&
+    rawBlocks[0]?.type?.toLowerCase() === "hero" &&
+    JSON.stringify(rawBlocks[0]?.content || "")
+      .toLowerCase()
+      .includes("sample policy");
+  const hasCmsBlocks = rawBlocks.length > 0 && !isSampleOnlySeed;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
@@ -48,7 +59,7 @@ export default async function PrivacyPolicyPage() {
 
       {hasCmsBlocks ? (
         <main className="flex-1">
-          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+          <BlockRenderer blocks={rawBlocks} userRegion={region.code} />
         </main>
       ) : (
       <main className="flex-1 py-16 sm:py-20">
@@ -61,7 +72,7 @@ export default async function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="text-xs text-slate-500">
-              Last Updated: November 2026 &bull; Compliant with Digital Personal Data Protection Act 2023 (India) &amp; GDPR / CCPA
+              Last Updated: December 2026 &bull; {siteSettings?.legalName || siteSettings?.companyName || "Nexora"}
             </p>
           </div>
 
@@ -113,7 +124,7 @@ export default async function PrivacyPolicyPage() {
       </main>
       )}
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

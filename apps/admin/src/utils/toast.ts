@@ -56,7 +56,7 @@ export const toast = {
     data: {
       loading: string;
       success: string | ((result: T) => string);
-      error: string | ((err: any) => string);
+      error: string | ((err: unknown) => string);
     },
   ) => {
     return sonnerToast.promise(promise, data);

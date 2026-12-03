@@ -174,15 +174,17 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                 ) : (
                   leadsData.items.map((lead) => {
                     const statusLabel =
-                      lead.status === 1
+                      lead.status === 0
                         ? "New"
-                        : lead.status === 2
-                          ? "Contacted"
-                          : lead.status === 3
-                            ? "Qualified"
-                            : lead.status === 4
-                              ? "Lost"
-                              : "Spam";
+                        : lead.status === 1
+                          ? "In Progress"
+                          : lead.status === 2
+                            ? "Contacted"
+                            : lead.status === 3
+                              ? "Qualified"
+                              : lead.status === 4
+                                ? "Closed"
+                                : "Spam";
                     return (
                       <div
                         key={lead.id}

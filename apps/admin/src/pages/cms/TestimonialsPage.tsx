@@ -188,86 +188,10 @@ export const TestimonialsPage: React.FC = () => {
           })),
         );
       } else {
-        // Fallback curated defaults
-        setTestimonials([
-          {
-            id: "testi-seed-1",
-            author: "Ananya Roy",
-            role: "VP Marketing",
-            company: "FinScale AI",
-            quote:
-              "Nexora overhauled our organic search architecture and deployed high-intent landing pages. We closed $1.8M in influenced pipeline within the first two quarters.",
-            rating: 5,
-            metricBadge: "+340% Pipeline",
-            verified: true,
-            enabled: true,
-          },
-          {
-            id: "testi-seed-2",
-            author: "Michael Krause",
-            role: "Co-Founder",
-            company: "UrbanLux Apparel (US)",
-            quote:
-              "Their algorithmic Google and Meta campaigns reduced our customer acquisition cost by 38% while scaling monthly order volume. True performance marketing.",
-            rating: 5,
-            metricBadge: "4.2x ROAS",
-            verified: true,
-            enabled: true,
-          },
-          {
-            id: "testi-seed-3",
-            author: "Dr. Sanjay Mehta",
-            role: "Operations Director",
-            company: "Apex Health Group",
-            quote:
-              "The engineering team migrated our monolithic corporate portal to Next.js 15. The speed improvements alone increased form conversion rates by 42%.",
-            rating: 5,
-            metricBadge: "< 0.8s CWV",
-            verified: true,
-            enabled: true,
-          },
-        ]);
+        setTestimonials([]);
       }
     } else {
-      // Default initial reviews if block not yet in DB
-      setTestimonials([
-        {
-          id: "testi-seed-1",
-          author: "Ananya Roy",
-          role: "VP Marketing",
-          company: "FinScale AI",
-          quote:
-            "Nexora overhauled our organic search architecture and deployed high-intent landing pages. We closed $1.8M in influenced pipeline within the first two quarters.",
-          rating: 5,
-          metricBadge: "+340% Pipeline",
-          verified: true,
-          enabled: true,
-        },
-        {
-          id: "testi-seed-2",
-          author: "Michael Krause",
-          role: "Co-Founder",
-          company: "UrbanLux Apparel (US)",
-          quote:
-            "Their algorithmic Google and Meta campaigns reduced our customer acquisition cost by 38% while scaling monthly order volume. True performance marketing.",
-          rating: 5,
-          metricBadge: "4.2x ROAS",
-          verified: true,
-          enabled: true,
-        },
-        {
-          id: "testi-seed-3",
-          author: "Dr. Sanjay Mehta",
-          role: "Operations Director",
-          company: "Apex Health Group",
-          quote:
-            "The engineering team migrated our monolithic corporate portal to Next.js 15. The speed improvements alone increased form conversion rates by 42%.",
-          rating: 5,
-          metricBadge: "< 0.8s CWV",
-          verified: true,
-          enabled: true,
-        },
-      ]);
+      setTestimonials([]);
     }
   }, [pageDetail]);
 
@@ -528,6 +452,13 @@ export const TestimonialsPage: React.FC = () => {
 
   const activeCount = testimonials.filter((t) => t.enabled).length;
   const disabledCount = testimonials.length - activeCount;
+  const averageRating =
+    testimonials.length > 0
+      ? (
+          testimonials.reduce((sum, t) => sum + (Number(t.rating) || 0), 0) /
+          testimonials.length
+        ).toFixed(1)
+      : "—";
 
   return (
     <div className="space-y-6 pb-20">
@@ -665,7 +596,7 @@ export const TestimonialsPage: React.FC = () => {
             Average Rating
           </span>
           <div className="text-2xl font-black text-amber-500 mt-1 flex items-center gap-1">
-            <span>5.0</span>
+            <span>{averageRating}</span>
             <Star className="w-5 h-5 fill-amber-400" />
           </div>
         </div>
@@ -959,7 +890,7 @@ export const TestimonialsPage: React.FC = () => {
                       type="text"
                       value={formCompany}
                       onChange={(e) => setFormCompany(e.target.value)}
-                      placeholder="e.g. Apex Cloud Enterprise"
+                      placeholder="e.g. Acme Technologies"
                       className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                     />
                   </div>

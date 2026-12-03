@@ -35,15 +35,7 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     renderedTitle = (
       <>
         {parts[0]}
-        <span className="relative inline-block px-1">
-          <span className="relative z-10 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent font-extrabold">
-            {highlight}
-          </span>
-          <span
-            aria-hidden="true"
-            className="absolute bottom-1.5 left-0 right-0 h-2 bg-primary/15 -rotate-1 rounded-sm -z-0"
-          />
-        </span>
+        <span className="text-primary">{highlight}</span>
         {parts.slice(1).join(highlight)}
       </>
     );
@@ -54,14 +46,13 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       className={`flex flex-col max-w-3xl mb-12 sm:mb-16 ${alignClass} ${className}`}
     >
       {eyebrow && (
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-3.5 border border-primary/20 bg-primary/5 text-primary">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+        <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-3.5 border border-primary/20 bg-primary/5 text-primary">
           <span>{eyebrow}</span>
         </div>
       )}
 
       <h2
-        className={`font-heading font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl leading-[1.15] ${
+        className={`font-heading font-bold tracking-tight text-3xl sm:text-4xl lg:text-5xl leading-[1.15] ${
           isDarkTone ? "text-white" : "text-foreground"
         }`}
       >

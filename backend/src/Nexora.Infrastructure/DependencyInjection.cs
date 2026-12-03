@@ -128,10 +128,15 @@ public static class DependencyInjection
         services.AddScoped<ILeadService, LeadService>();
         services.AddScoped<IEmailTemplateService, EmailTemplateService>();
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
+        services.AddScoped<IScheduledPublishingProcessor, ScheduledPublishingProcessor>();
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IBlogService, BlogService>();
         services.AddSingleton<ILeadScoringService, LeadScoringService>();
-        services.AddHttpClient<IWebhookDispatcher, WebhookDispatcher>();
+        services.AddHttpClient<IWebhookDispatcher, WebhookDispatcher>()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false
+            });
         services.Configure<WhatsAppOptions>(configuration.GetSection(WhatsAppOptions.SectionName));
         services.AddHttpClient<IWhatsAppService, WhatsAppCloudService>();
 

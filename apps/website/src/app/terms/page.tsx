@@ -11,11 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const region = resolveRegion();
   const cmsPage = await getPublicPage("terms", region.code);
   if (cmsPage) {
+    const cleanMetaDesc = cmsPage.metaDescription
+      ?.replace(/^Sample terms\s*[—-]\s*legal review required\.?\s*/i, "")
+      .trim();
     return {
       title: cmsPage.metaTitle || cmsPage.title || "Terms of Service — Nexora",
       description:
-        cmsPage.metaDescription ||
-        "Terms and conditions governing the use of Nexora's enterprise digital marketing platform and professional services.",
+        cleanMetaDesc ||
+        "Terms and conditions governing the use of Nexora's website and professional services.",
       alternates: { canonical: cmsPage.canonicalUrl || undefined },
       robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     };
@@ -30,13 +33,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TermsPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("terms", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
-  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
+  const rawBlocks = cmsPage?.blocks || [];
+  const isSampleOnlySeed =
+    rawBlocks.length === 1 &&
+    rawBlocks[0]?.type?.toLowerCase() === "hero" &&
+    JSON.stringify(rawBlocks[0]?.content || "")
+      .toLowerCase()
+      .includes("sample terms");
+  const hasCmsBlocks = rawBlocks.length > 0 && !isSampleOnlySeed;
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
@@ -48,7 +59,7 @@ export default async function TermsPage() {
 
       {hasCmsBlocks ? (
         <main className="flex-1">
-          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+          <BlockRenderer blocks={rawBlocks} userRegion={region.code} />
         </main>
       ) : (
       <main className="flex-1 py-16 sm:py-20">
@@ -61,7 +72,7 @@ export default async function TermsPage() {
               Terms of Service
             </h1>
             <p className="text-xs text-slate-500">
-              Last Updated: November 2026 &bull; Master Services Agreement Guidelines
+              Last Updated: December 2026 &bull; {siteSettings?.legalName || siteSettings?.companyName || "Nexora"}
             </p>
           </div>
 
@@ -98,7 +109,7 @@ export default async function TermsPage() {
       </main>
       )}
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

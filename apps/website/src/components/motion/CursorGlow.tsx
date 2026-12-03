@@ -14,7 +14,7 @@ interface CursorGlowProps {
 export const CursorGlow: React.FC<CursorGlowProps> = ({
   children,
   className = "",
-  glowColor = "rgba(var(--nexora-primary-rgb, 16 185 129) / 0.15)",
+  glowColor = "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.15)",
   glowSize = 280,
 }) => {
   const [position, setPosition] = useState({ x: 0, y: 0 });

@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useFormik } from "formik";
+import * as yup from "yup";
 import { useResetPasswordMutation } from "../../store/api/adminApi";
 import {
   ShieldCheck,
@@ -13,11 +15,35 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 
+const resetPasswordSchema = yup.object().shape({
+  email: yup
+    .string()
+    .trim()
+    .email("Please enter a valid account email address.")
+    .required("Account email is required."),
+  newPassword: yup
+    .string()
+    .required("New password is required.")
+    .min(12, "Password must be at least 12 characters.")
+    .matches(/[A-Z]/, "Password must include at least one uppercase letter.")
+    .matches(/[a-z]/, "Password must include at least one lowercase letter.")
+    .matches(/[0-9]/, "Password must include at least one digit.")
+    .matches(
+      /[^A-Za-z0-9]/,
+      "Password must include at least one special symbol.",
+    ),
+  confirmPassword: yup
+    .string()
+    .required("Please confirm your new password.")
+    .oneOf(
+      [yup.ref("newPassword")],
+      "New password and confirmation do not match.",
+    ),
+});
+
 export const ResetPasswordPage: React.FC = () => {
-  const [email, setEmail] = useState("");
+  const [hashEmail, setHashEmail] = useState("");
   const [token, setToken] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -29,18 +55,6 @@ export const ResetPasswordPage: React.FC = () => {
   const location = useLocation();
   const [resetPassword, { isLoading }] = useResetPasswordMutation();
 
-  // Criteria validation checks
-  const hasMinLength = newPassword.length >= 12;
-  const hasUpper = /[A-Z]/.test(newPassword);
-  const hasLower = /[a-z]/.test(newPassword);
-  const hasDigit = /[0-9]/.test(newPassword);
-  const hasSpecial = /[^A-Za-z0-9]/.test(newPassword);
-  const isCriteriaMet =
-    hasMinLength && hasUpper && hasLower && hasDigit && hasSpecial;
-
-  const passwordsMatch =
-    newPassword.length > 0 && newPassword === confirmPassword;
-
   useEffect(() => {
     // SECURITY: Read sensitive reset/setup token from URL Fragment (#token=...&email=...)
     const hash = window.location.hash.substring(1);
@@ -50,57 +64,70 @@ export const ResetPasswordPage: React.FC = () => {
       const urlEmail = params.get("email");
 
       if (urlToken) setToken(decodeURIComponent(urlToken));
-      if (urlEmail) setEmail(decodeURIComponent(urlEmail));
+      if (urlEmail) setHashEmail(decodeURIComponent(urlEmail));
 
       // Immediately scrub the fragment from browser address bar
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [location]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
+  const initialValues = useMemo(
+    () => ({
+      email: hashEmail,
+      newPassword: "",
+      confirmPassword: "",
+    }),
+    [hashEmail],
+  );
 
-    if (!token) {
-      setErrorMsg(
-        "Reset token is missing or has expired. Please request a new recovery link.",
-      );
-      return;
-    }
+  const formik = useFormik({
+    enableReinitialize: true,
+    initialValues,
+    validationSchema: resetPasswordSchema,
+    onSubmit: async (values) => {
+      setErrorMsg(null);
+      setSuccessMsg(null);
 
-    if (!isCriteriaMet) {
-      setErrorMsg(
-        "Password does not meet the 12-character enterprise complexity requirements.",
-      );
-      return;
-    }
+      if (!token) {
+        setErrorMsg(
+          "Reset token is missing or has expired. Please request a new recovery link.",
+        );
+        return;
+      }
 
-    if (newPassword !== confirmPassword) {
-      setErrorMsg("New password and confirmation do not match.");
-      return;
-    }
+      try {
+        await resetPassword({
+          email: values.email.trim(),
+          token,
+          newPassword: values.newPassword,
+        }).unwrap();
 
-    try {
-      await resetPassword({
-        email,
-        token,
-        newPassword,
-      }).unwrap();
+        setSuccessMsg("Password set successfully! Redirecting to login...");
+        setTimeout(() => {
+          navigate("/login");
+        }, 1500);
+      } catch (err: unknown) {
+        const apiErr = err as { data?: { error?: string; detail?: string } };
+        const detail =
+          apiErr?.data?.error ||
+          apiErr?.data?.detail ||
+          "Failed to set password. Token may be invalid or expired.";
+        setErrorMsg(detail);
+      }
+    },
+  });
 
-      setSuccessMsg("Password set successfully! Redirecting to login...");
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
-    } catch (err: unknown) {
-      const apiErr = err as { data?: { error?: string; detail?: string } };
-      const detail =
-        apiErr?.data?.error ||
-        apiErr?.data?.detail ||
-        "Failed to set password. Token may be invalid or expired.";
-      setErrorMsg(detail);
-    }
-  };
+  // Criteria validation checks for live badge indicators
+  const newPassword = formik.values.newPassword;
+  const confirmPassword = formik.values.confirmPassword;
+  const hasMinLength = newPassword.length >= 12;
+  const hasUpper = /[A-Z]/.test(newPassword);
+  const hasLower = /[a-z]/.test(newPassword);
+  const hasDigit = /[0-9]/.test(newPassword);
+  const hasSpecial = /[^A-Za-z0-9]/.test(newPassword);
+
+  const passwordsMatch =
+    newPassword.length > 0 && newPassword === confirmPassword;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans transition-colors relative overflow-hidden">
@@ -135,7 +162,7 @@ export const ResetPasswordPage: React.FC = () => {
             </div>
           )}
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form className="space-y-4" onSubmit={formik.handleSubmit} noValidate>
             <div>
               <label
                 htmlFor="email"
@@ -145,13 +172,26 @@ export const ResetPasswordPage: React.FC = () => {
               </label>
               <input
                 id="email"
+                name="email"
                 type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="block w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                value={formik.values.email}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                aria-invalid={Boolean(
+                  formik.touched.email && formik.errors.email,
+                )}
+                className={`block w-full px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 transition-all ${
+                  formik.touched.email && formik.errors.email
+                    ? "border-red-400 focus:ring-red-400 focus:border-red-400"
+                    : "border-slate-200 dark:border-slate-700/80 focus:ring-primary focus:border-primary"
+                }`}
                 placeholder="your@email.com"
               />
+              {formik.touched.email && formik.errors.email && (
+                <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                  {formik.errors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -164,11 +204,19 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="relative rounded-xl">
                 <input
                   id="newPassword"
+                  name="newPassword"
                   type={showNew ? "text" : "password"}
-                  required
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="block w-full px-3.5 pr-10 py-2.5 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all"
+                  value={formik.values.newPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  aria-invalid={Boolean(
+                    formik.touched.newPassword && formik.errors.newPassword,
+                  )}
+                  className={`block w-full px-3.5 pr-10 py-2.5 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 transition-all ${
+                    formik.touched.newPassword && formik.errors.newPassword
+                      ? "border-red-400 focus:ring-red-400 focus:border-red-400"
+                      : "border-slate-200 dark:border-slate-700/80 focus:ring-primary focus:border-primary"
+                  }`}
                   placeholder="Enter minimum 12-char password"
                 />
                 <button
@@ -184,6 +232,11 @@ export const ResetPasswordPage: React.FC = () => {
                   )}
                 </button>
               </div>
+              {formik.touched.newPassword && formik.errors.newPassword && (
+                <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                  {formik.errors.newPassword}
+                </p>
+              )}
 
               {/* Password Complexity Criteria Live Badges */}
               <div className="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 space-y-1.5 text-[11px]">
@@ -255,16 +308,24 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="relative rounded-xl">
                 <input
                   id="confirmPassword"
+                  name="confirmPassword"
                   type={showConfirm ? "text" : "password"}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  value={formik.values.confirmPassword}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  aria-invalid={Boolean(
+                    formik.touched.confirmPassword &&
+                      formik.errors.confirmPassword,
+                  )}
                   className={`block w-full px-3.5 pr-10 py-2.5 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 text-xs focus:outline-none focus:ring-1 transition-all ${
-                    confirmPassword.length > 0
-                      ? passwordsMatch
-                        ? "border-emerald-500/80 focus:ring-emerald-500"
-                        : "border-red-500/80 focus:ring-red-500"
-                      : "border-slate-200 dark:border-slate-700/80 focus:ring-primary"
+                    formik.touched.confirmPassword &&
+                    formik.errors.confirmPassword
+                      ? "border-red-400 focus:ring-red-400 focus:border-red-400"
+                      : confirmPassword.length > 0
+                        ? passwordsMatch
+                          ? "border-emerald-500/80 focus:ring-emerald-500"
+                          : "border-red-500/80 focus:ring-red-500"
+                        : "border-slate-200 dark:border-slate-700/80 focus:ring-primary"
                   }`}
                   placeholder="Re-type new password"
                 />
@@ -281,6 +342,12 @@ export const ResetPasswordPage: React.FC = () => {
                   )}
                 </button>
               </div>
+              {formik.touched.confirmPassword &&
+                formik.errors.confirmPassword && (
+                  <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                    {formik.errors.confirmPassword}
+                  </p>
+                )}
 
               {confirmPassword.length > 0 && (
                 <div
@@ -302,7 +369,6 @@ export const ResetPasswordPage: React.FC = () => {
             <div className="pt-2">
               <Button
                 type="submit"
-                disabled={isLoading || !isCriteriaMet || !passwordsMatch}
                 isLoading={isLoading}
                 className="w-full h-10 text-xs"
               >

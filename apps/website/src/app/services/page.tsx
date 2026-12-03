@@ -14,14 +14,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const cmsPage = await getPublicPage("services", region.code);
 
   if (cmsPage) {
+    const cleanMetaDesc = cmsPage.metaDescription
+      ?.replace(/^Sample content\s*[—-]\s*customize in Admin CMS\.?\s*/i, "")
+      .trim();
     return {
       title:
         cmsPage.metaTitle ||
         cmsPage.title ||
         "Digital Growth & Technology Services — Nexora",
       description:
-        cmsPage.metaDescription ||
-        "Explore our integrated capabilities: Digital Growth, Technology Solutions, and AI & Automation, engineered for high-performance enterprises.",
+        cleanMetaDesc ||
+        "Explore our integrated capabilities: Digital Growth, Technology Solutions, and AI & Automation.",
       alternates: {
         canonical: cmsPage.canonicalUrl || undefined,
       },
@@ -233,10 +236,11 @@ const DEFAULT_PILLARS: PillarData[] = [
 export default async function ServicesCatalogPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("services", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
   // Check if CMS page has custom services configured inside a FeatureGrid or Services block
@@ -362,7 +366,7 @@ export default async function ServicesCatalogPage() {
         </Reveal>
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

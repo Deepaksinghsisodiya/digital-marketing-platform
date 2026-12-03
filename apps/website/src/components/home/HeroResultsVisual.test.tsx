@@ -1,0 +1,45 @@
+import { describe, it, expect } from "vitest";
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { HeroResultsVisual } from "./HeroResultsVisual";
+
+describe("HeroResultsVisual", () => {
+  it("returns null when neither imageUrl nor metric fields are provided", () => {
+    const html = renderToString(<HeroResultsVisual />);
+    expect(html).toBe("");
+  });
+
+  it("generates unique SVG gradient IDs across multiple instances and avoids raw hex colors", () => {
+    const html = renderToString(
+      <>
+        <HeroResultsVisual
+          slideIndex={0}
+          metricTitle="Pipeline Attribution"
+          metricValue="4.2x"
+          stat1Label="Qualified Leads"
+          stat1Value="+140"
+        />
+        <HeroResultsVisual
+          slideIndex={1}
+          metricTitle="Conversion Lift"
+          metricValue="38%"
+          stat1Label="CAC Reduction"
+          stat1Value="-22%"
+        />
+      </>,
+    );
+
+    const gradientIds = Array.from(
+      html.matchAll(/<linearGradient[^>]*id="([^"]+)"/g),
+    ).map((m) => m[1]);
+
+    // 2 gradients per instance x 2 instances = 4 unique IDs
+    expect(gradientIds.length).toBe(4);
+    expect(new Set(gradientIds).size).toBe(4);
+
+    // Ensure CSS variables are used in SVG stops/fills instead of raw hex codes
+    expect(html).toContain("var(--nexora-primary)");
+    expect(html).toContain("var(--nexora-accent)");
+    expect(html).not.toMatch(/stop-color="#|fill="#/);
+  });
+});

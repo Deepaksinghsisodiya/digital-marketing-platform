@@ -85,7 +85,6 @@ export const apiSlice = createApi({
     "EmailTemplate",
     "EmailLog",
     "Client",
-    "Task",
     "BlogPost",
     "PipelineStage",
     "CountryRegion",

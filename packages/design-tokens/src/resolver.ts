@@ -1,8 +1,7 @@
 import type { ThemeConfig } from "./types.js";
 import {
-  DARK_CHARCOAL_LIME_PRESET,
+  NEXORA_BLUE_PRESET,
   SYSTEM_THEME_PRESETS,
-  TEAL_CORAL_PRESET,
 } from "./presets.js";
 
 type DeepPartial<T> = {
@@ -11,10 +10,10 @@ type DeepPartial<T> = {
 
 export function resolveTheme(partialTheme?: DeepPartial<ThemeConfig> | null): ThemeConfig {
   if (!partialTheme) {
-    return { ...DARK_CHARCOAL_LIME_PRESET };
+    return { ...NEXORA_BLUE_PRESET };
   }
 
-  let basePreset: ThemeConfig = DARK_CHARCOAL_LIME_PRESET;
+  let basePreset: ThemeConfig = NEXORA_BLUE_PRESET;
   if (partialTheme.id || partialTheme.slug) {
     const found = SYSTEM_THEME_PRESETS.find(
       (p: ThemeConfig) => p.id === partialTheme.id || p.slug === partialTheme.slug

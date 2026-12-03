@@ -30,11 +30,6 @@ import type {
   ClientStatus,
   CreateClientRequest,
   UpdateClientRequest,
-  TaskItemDto,
-  CreateTaskRequest,
-  UpdateTaskRequest,
-  TaskItemStatus,
-  TaskPriority,
   BlogPostSummary,
   BlogPostDetail,
   BlogPostStatus,
@@ -49,6 +44,14 @@ import type {
   SaveMenuRequest,
   PageVersionSummaryDto,
   RollbackPageRequest,
+  DashboardAnalyticsDto,
+  AdminFormDefinitionDto,
+  SaveAdminFormRequest,
+  ClientMilestoneDto,
+  CreateClientMilestoneRequest,
+  ClientDocumentDto,
+  CreateClientDocumentRequest,
+  ClientPortalLinkDto,
 } from "../../types";
 
 export const adminApi = apiSlice.injectEndpoints({
@@ -600,6 +603,7 @@ export const adminApi = apiSlice.injectEndpoints({
         clientName?: string;
         industry?: string;
         taxId?: string;
+        /** @deprecated Removed from backend; kept optional until M3-4 cleans LeadsPage */
         initialTaskTitle?: string;
       }
     >({
@@ -608,7 +612,7 @@ export const adminApi = apiSlice.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Client", "Lead", "Task", "AuditLog"],
+      invalidatesTags: ["Client", "Lead", "AuditLog"],
     }),
     addClientContact: builder.mutation<
       { contactId: string },
@@ -644,52 +648,6 @@ export const adminApi = apiSlice.injectEndpoints({
       ],
     }),
 
-    // Tasks Endpoints
-    getTasks: builder.query<
-      PaginatedResult<TaskItemDto>,
-      {
-        page?: number;
-        pageSize?: number;
-        status?: TaskItemStatus;
-        priority?: TaskPriority;
-        clientId?: string;
-        overdueOnly?: boolean;
-      } | void
-    >({
-      query: (params) => {
-        const queryParams = new URLSearchParams();
-        if (params?.page) queryParams.set("page", params.page.toString());
-        if (params?.pageSize)
-          queryParams.set("pageSize", params.pageSize.toString());
-        if (params?.status) queryParams.set("status", params.status.toString());
-        if (params?.priority)
-          queryParams.set("priority", params.priority.toString());
-        if (params?.clientId) queryParams.set("clientId", params.clientId);
-        if (params?.overdueOnly !== undefined)
-          queryParams.set("overdueOnly", params.overdueOnly.toString());
-        return `/api/v1/admin/tasks?${queryParams.toString()}`;
-      },
-      providesTags: ["Task"],
-    }),
-    createTask: builder.mutation<{ taskId: string }, CreateTaskRequest>({
-      query: (body) => ({
-        url: "/api/v1/admin/tasks",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Task", "Client"],
-    }),
-    updateTask: builder.mutation<
-      { message: string },
-      { id: string; data: UpdateTaskRequest }
-    >({
-      query: ({ id, data }) => ({
-        url: `/api/v1/admin/tasks/${id}`,
-        method: "PUT",
-        body: data,
-      }),
-      invalidatesTags: ["Task", "Client"],
-    }),
     // Blog / Content Collections
     getAdminPosts: builder.query<
       PaginatedResult<BlogPostSummary>,
@@ -913,24 +871,9 @@ export const adminApi = apiSlice.injectEndpoints({
       invalidatesTags: ["CmsPage"],
     }),
 
-    // Dashboard Revenue & Date-Range Analytics
+    // Dashboard Date-Range Analytics
     getDashboardAnalytics: builder.query<
-      {
-        startDateUtc: string;
-        endDateUtc: string;
-        funnel: { total: number; new: number; inProgress: number; contacted: number; qualified: number; closed: number };
-        qualificationRate: number;
-        velocitySeries: Array<{ label: string; leads: number; qualified: number }>;
-        sourceBreakdown: Array<{ source: string; count: number }>;
-        revenue: {
-          totalBilled: number;
-          totalPaid: number;
-          totalPending: number;
-          totalOverdue: number;
-          invoiceCount: number;
-          monthlySeries: Array<{ month: string; billed: number; paid: number }>;
-        };
-      },
+      DashboardAnalyticsDto,
       { startDate?: string; endDate?: string } | void
     >({
       query: (params) => {
@@ -1043,11 +986,11 @@ export const adminApi = apiSlice.injectEndpoints({
     }),
 
     // Admin Forms
-    getAdminForms: builder.query<Array<{ id: string; formKey: string; name: string; fieldsJson: string; isActive: boolean }>, void>({
+    getAdminForms: builder.query<Array<{ id: string; formKey: string; name: string; fieldsJson: string; schemaJson?: string; settingsJson?: string; isActive: boolean }>, void>({
       query: () => "/api/v1/admin/forms",
       providesTags: ["Settings"],
     }),
-    saveAdminForm: builder.mutation<any, { id?: string; formKey: string; name: string; fieldsJson: string; isActive?: boolean }>({
+    saveAdminForm: builder.mutation<AdminFormDefinitionDto, SaveAdminFormRequest>({
       query: ({ id, ...body }) => ({
         url: id ? `/api/v1/admin/forms/${id}` : "/api/v1/admin/forms",
         method: id ? "PUT" : "POST",
@@ -1088,54 +1031,12 @@ export const adminApi = apiSlice.injectEndpoints({
       invalidatesTags: ["CmsPage"],
     }),
 
-    // Client Tasks, Invoices, Milestones, Documents & Portal
-    patchTaskStatus: builder.mutation<{ id: string; status: number }, { id: string; status: number }>({
-      query: ({ id, status }) => ({
-        url: `/api/v1/admin/tasks/${id}/status`,
-        method: "PATCH",
-        body: { status },
-      }),
-      invalidatesTags: ["Client"],
-    }),
-    deleteTask: builder.mutation<{ success: boolean }, string>({
-      query: (id) => ({
-        url: `/api/v1/admin/tasks/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Client"],
-    }),
-    getClientInvoices: builder.query<any[], string>({
-      query: (clientId) => `/api/v1/admin/clients/${clientId}/invoices`,
-      providesTags: ["Client"],
-    }),
-    createClientInvoice: builder.mutation<any, { clientId: string; invoiceNumber?: string; amount: number; currency?: string; status?: number; dueDateUtc?: string; description?: string }>({
-      query: ({ clientId, ...body }) => ({
-        url: `/api/v1/admin/clients/${clientId}/invoices`,
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Client"],
-    }),
-    updateClientInvoiceStatus: builder.mutation<any, { invoiceId: string; status: number }>({
-      query: ({ invoiceId, status }) => ({
-        url: `/api/v1/admin/clients/invoices/${invoiceId}`,
-        method: "PATCH",
-        body: { status },
-      }),
-      invalidatesTags: ["Client"],
-    }),
-    deleteClientInvoice: builder.mutation<{ success: boolean }, string>({
-      query: (invoiceId) => ({
-        url: `/api/v1/admin/clients/invoices/${invoiceId}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Client"],
-    }),
-    getClientMilestones: builder.query<any[], string>({
+    // Client Milestones, Documents & Portal
+    getClientMilestones: builder.query<ClientMilestoneDto[], string>({
       query: (clientId) => `/api/v1/admin/clients/${clientId}/milestones`,
       providesTags: ["Client"],
     }),
-    createClientMilestone: builder.mutation<any, { clientId: string; title: string; description?: string; status?: number; dueDateUtc?: string }>({
+    createClientMilestone: builder.mutation<ClientMilestoneDto, CreateClientMilestoneRequest>({
       query: ({ clientId, ...body }) => ({
         url: `/api/v1/admin/clients/${clientId}/milestones`,
         method: "POST",
@@ -1143,7 +1044,7 @@ export const adminApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Client"],
     }),
-    updateClientMilestoneStatus: builder.mutation<any, { milestoneId: string; status: number }>({
+    updateClientMilestoneStatus: builder.mutation<ClientMilestoneDto, { milestoneId: string; status: number }>({
       query: ({ milestoneId, status }) => ({
         url: `/api/v1/admin/clients/milestones/${milestoneId}`,
         method: "PATCH",
@@ -1158,11 +1059,11 @@ export const adminApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Client"],
     }),
-    getClientDocuments: builder.query<any[], string>({
+    getClientDocuments: builder.query<ClientDocumentDto[], string>({
       query: (clientId) => `/api/v1/admin/clients/${clientId}/documents`,
       providesTags: ["Client"],
     }),
-    createClientDocument: builder.mutation<any, { clientId: string; title: string; fileUrl: string; category?: string; fileSizeBytes?: number }>({
+    createClientDocument: builder.mutation<ClientDocumentDto, CreateClientDocumentRequest>({
       query: ({ clientId, ...body }) => ({
         url: `/api/v1/admin/clients/${clientId}/documents`,
         method: "POST",
@@ -1178,7 +1079,7 @@ export const adminApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Client"],
     }),
     generateClientPortalLink: builder.mutation<
-      { id: string; portalEnabled: boolean; portalToken?: string | null; portalPath?: string | null },
+      ClientPortalLinkDto,
       { clientId: string; enabled?: boolean; regenerate?: boolean }
     >({
       query: ({ clientId, ...body }) => ({
@@ -1245,9 +1146,6 @@ export const {
   useConvertLeadToClientMutation,
   useAddClientContactMutation,
   useAddClientActivityMutation,
-  useGetTasksQuery,
-  useCreateTaskMutation,
-  useUpdateTaskMutation,
   useGetAdminPostsQuery,
   useGetBlogPostByIdQuery,
   useCreateBlogPostMutation,
@@ -1289,12 +1187,6 @@ export const {
   useUpdateMediaMetadataMutation,
   useLazyGetMediaUsageQuery,
   useSchedulePagePublishMutation,
-  usePatchTaskStatusMutation,
-  useDeleteTaskMutation,
-  useGetClientInvoicesQuery,
-  useCreateClientInvoiceMutation,
-  useUpdateClientInvoiceStatusMutation,
-  useDeleteClientInvoiceMutation,
   useGetClientMilestonesQuery,
   useCreateClientMilestoneMutation,
   useUpdateClientMilestoneStatusMutation,

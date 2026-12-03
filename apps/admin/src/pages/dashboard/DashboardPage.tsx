@@ -103,12 +103,12 @@ export const DashboardPage: React.FC = () => {
               Executive Overview
             </h1>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Live Telemetry
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Welcome back, <span className="font-semibold text-slate-700 dark:text-slate-200">{user?.fullName || "Administrator"}</span>. Real-time marketing pipeline & institutional retainers.
+            Welcome back, <span className="font-semibold text-slate-700 dark:text-slate-200">{user?.fullName || "Administrator"}</span>. Real-time marketing pipeline &amp; active client accounts.
           </p>
         </div>
 
@@ -167,11 +167,11 @@ export const DashboardPage: React.FC = () => {
         <CardSkeleton count={4} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* KPI 1: Enterprise Accounts */}
+          {/* KPI 1: Client Accounts */}
           <Card hover className="p-5 flex flex-col justify-between h-[136px] relative overflow-hidden">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-xs font-semibold uppercase tracking-wider">
-                Enterprise Accounts
+                Client Accounts
               </span>
               <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                 <Briefcase className="w-4 h-4" />
@@ -184,15 +184,10 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="mt-1 flex items-center gap-1.5 text-[11px]">
                   <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
-                    <TrendingUp className="w-3 h-3" /> Active Retainers
+                    <Briefcase className="w-3 h-3" /> Total CRM accounts
                   </span>
                 </div>
               </div>
-              {/* Mini Sparkline */}
-              <svg className="w-16 h-7 text-emerald-500 shrink-0 mb-1" viewBox="0 0 64 28" fill="none">
-                <path d="M 0,22 Q 16,18 32,10 T 64,4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M 0,22 Q 16,18 32,10 T 64,4 L 64,28 L 0,28 Z" fill="currentColor" opacity="0.15" />
-              </svg>
             </div>
           </Card>
 
@@ -215,11 +210,6 @@ export const DashboardPage: React.FC = () => {
                   <span className="text-primary font-semibold">RBAC Governed</span>
                 </div>
               </div>
-              {/* Mini Sparkline */}
-              <svg className="w-16 h-7 text-purple-500 shrink-0 mb-1" viewBox="0 0 64 28" fill="none">
-                <path d="M 0,18 Q 20,20 36,12 T 64,6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M 0,18 Q 20,20 36,12 T 64,6 L 64,28 L 0,28 Z" fill="currentColor" opacity="0.15" />
-              </svg>
             </div>
           </Card>
 
@@ -244,11 +234,6 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              {/* Mini Sparkline */}
-              <svg className="w-16 h-7 text-blue-500 shrink-0 mb-1" viewBox="0 0 64 28" fill="none">
-                <path d="M 0,24 Q 18,14 34,18 T 64,3" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M 0,24 Q 18,14 34,18 T 64,3 L 64,28 L 0,28 Z" fill="currentColor" opacity="0.15" />
-              </svg>
             </div>
           </Card>
 
@@ -273,11 +258,6 @@ export const DashboardPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              {/* Mini Sparkline */}
-              <svg className="w-16 h-7 text-amber-500 shrink-0 mb-1" viewBox="0 0 64 28" fill="none">
-                <path d="M 0,20 Q 22,22 40,8 T 64,5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                <path d="M 0,20 Q 22,22 40,8 T 64,5 L 64,28 L 0,28 Z" fill="currentColor" opacity="0.15" />
-              </svg>
             </div>
           </Card>
         </div>
@@ -314,7 +294,7 @@ export const DashboardPage: React.FC = () => {
             <div className="min-w-0">
               <div className="truncate">Accounts & CRM</div>
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal truncate block">
-                Retainers & SLA
+                CRM &amp; milestones
               </span>
             </div>
           </Link>
@@ -706,7 +686,9 @@ export const DashboardPage: React.FC = () => {
                                   ? "warning"
                                   : l.status === 3
                                     ? "success"
-                                    : "default"
+                                    : l.status === 5
+                                      ? "danger"
+                                      : "default"
                             }
                             dot
                             size="sm"
@@ -719,7 +701,9 @@ export const DashboardPage: React.FC = () => {
                                   ? "Contacted"
                                   : l.status === 3
                                     ? "SQL"
-                                    : "Won"}
+                                    : l.status === 4
+                                      ? "Closed"
+                                      : "Spam"}
                           </Badge>
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -749,9 +733,9 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Bot shielding & honeypot filtering</span>
+            <span>Honeypot &amp; spam filtering</span>
             <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> 100% Protected
+              <CheckCircle2 className="w-3.5 h-3.5" /> Enabled
             </span>
           </div>
         </Card>

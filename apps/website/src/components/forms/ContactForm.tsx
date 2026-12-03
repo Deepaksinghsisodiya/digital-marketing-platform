@@ -36,10 +36,11 @@ interface ContactFormProps {
 }
 
 export const ContactForm: React.FC<ContactFormProps> = ({
+  initialRegion = "in",
   inquiryType = "general_inquiry",
   defaultService,
-  heading = "Request an Executive Consultation",
-  subheading = "Tell us about your digital growth goals. Our enterprise team will respond within 1 business day.",
+  heading = "Request a Consultation",
+  subheading = "Tell us about your digital growth goals and our team will follow up with next steps.",
   ctaText = "Submit Inquiry",
   websiteUrlField = false,
 }) => {
@@ -133,7 +134,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         email: email.trim(),
         phone: phone.trim() || undefined,
         company: company.trim() || undefined,
-        region: "global",
+        region: (initialRegion || "in").toLowerCase(),
         customFields: {
           inquiryType: inquiryType || "general_inquiry",
           service: service || "General Growth Inquiry",
@@ -278,7 +279,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Sarah Jenkins"
+                placeholder="Enter your full name"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition"
               />
             </div>
@@ -291,7 +292,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="sarah@company.com"
+                placeholder="name@company.com"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition"
               />
             </div>
@@ -306,7 +307,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 (555) 019-2834"
+                placeholder="+91 98765 43210"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition"
               />
             </div>
@@ -318,7 +319,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="Global Enterprise Inc."
+                placeholder="Your company name"
                 className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition"
               />
             </div>

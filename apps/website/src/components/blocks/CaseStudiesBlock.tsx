@@ -31,45 +31,6 @@ export interface CaseStudyItem {
   enabled?: boolean;
 }
 
-const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
-  {
-    title: "Enterprise B2B Pipeline Scaled by 312% in 6 Months",
-    client: "Apex Cloud Infrastructure",
-    category: "B2B SaaS & Cloud",
-    metric: "312%",
-    metricLabel: "Qualified Inbound Pipeline Velocity",
-    summary: "Re-engineered global commercial search architecture and implemented deterministic multi-touch attribution, driving $4.2M in net new ARR.",
-    imageUrl: "/images/demo/case-study-saas.svg",
-    caseStudyUrl: "/case-studies/apex-cloud",
-    featured: true,
-    enabled: true,
-  },
-  {
-    title: "Global DTC E-Commerce Revenue Tripled via Full-Funnel ABM",
-    client: "UrbanLux Apparel",
-    category: "E-Commerce & DTC",
-    metric: "3.4x",
-    metricLabel: "Blended Return on Ad Spend (ROAS)",
-    summary: "Deployed sub-second headless Next.js storefront paired with predictive Meta + TikTok audience modeling across 14 international markets.",
-    imageUrl: "/images/demo/case-study-ecommerce.svg",
-    caseStudyUrl: "/case-studies/urbanlux",
-    featured: true,
-    enabled: true,
-  },
-  {
-    title: "Fintech Enterprise Qualified Lead Cost Slashed by 54%",
-    client: "Synapse Financial Networks",
-    category: "Fintech & Banking",
-    metric: "-54%",
-    metricLabel: "Cost Per Qualified Institutional Lead",
-    summary: "Automated institutional lead scoring and continuous landing page split-testing, yielding 1,800+ compliant financial advisor inquiries.",
-    imageUrl: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80",
-    caseStudyUrl: "/case-studies/synapse-financial",
-    featured: false,
-    enabled: true,
-  },
-];
-
 export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const { content } = block;
   const sectionTitle =

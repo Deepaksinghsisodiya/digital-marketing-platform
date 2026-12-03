@@ -19,6 +19,9 @@ describe("Mobile and Accessibility Suite", () => {
     expect(html).toContain("Call Now");
     expect(html).toContain("WhatsApp");
     expect(html).toContain("Book Call");
+    expect(html).toContain("min-h-[44px]");
+    expect(html).toContain("z-30");
+    expect(html).not.toMatch(/emerald-|animate-ping/);
   });
 
   it("renders FloatingWhatsApp when phone number is supplied", () => {
@@ -26,6 +29,8 @@ describe("Mobile and Accessibility Suite", () => {
     expect(html).toContain("https://wa.me/919876543210");
     expect(html).toContain("Chat with us on WhatsApp");
     expect(html).toContain("Chat on WhatsApp");
+    expect(html).toContain("z-30");
+    expect(html).not.toMatch(/emerald-|animate-ping/);
   });
 
   it("safely handles CookieBanner SSR mounting without hydration mismatches", () => {

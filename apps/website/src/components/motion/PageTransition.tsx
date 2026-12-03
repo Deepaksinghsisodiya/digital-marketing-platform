@@ -3,9 +3,15 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { useReducedMotion } from "./useReducedMotion";
 
 export const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
+  const isReduced = useReducedMotion();
+
+  if (isReduced) {
+    return <>{children}</>;
+  }
 
   return (
     <AnimatePresence mode="wait">

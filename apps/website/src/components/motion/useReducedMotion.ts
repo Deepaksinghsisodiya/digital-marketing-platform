@@ -37,6 +37,16 @@ function subscribeMotion(callback: () => void) {
   };
 }
 
+function getReducedSnapshot(): boolean {
+  initMotionListeners();
+  return isReducedCached;
+}
+
+function getOffSnapshot(): boolean {
+  initMotionListeners();
+  return isOffCached;
+}
+
 /**
  * Checks system preferences (prefers-reduced-motion) and the site-wide
  * database-driven animation mode set via data-animation-mode attribute on <html>.
@@ -45,7 +55,7 @@ function subscribeMotion(callback: () => void) {
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeMotion,
-    () => isReducedCached,
+    getReducedSnapshot,
     () => false,
   );
 }
@@ -57,7 +67,7 @@ export function useReducedMotion(): boolean {
 export function useAnimationOff(): boolean {
   return useSyncExternalStore(
     subscribeMotion,
-    () => isOffCached,
+    getOffSnapshot,
     () => false,
   );
 }

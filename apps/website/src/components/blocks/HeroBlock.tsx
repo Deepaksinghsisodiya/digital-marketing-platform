@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -139,24 +138,35 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     return null;
   }
 
+  const hasAnyVisual = rawSlides.some((s) => {
+    const validImg = Boolean(s.imageUrl) && !s.imageUrl?.startsWith("blob:");
+    const hasMetrics = Boolean(
+      s.metricValue?.trim() ||
+        s.metricTitle?.trim() ||
+        s.stat1Value?.trim() ||
+        s.stat2Value?.trim(),
+    );
+    return validImg || hasMetrics;
+  });
+
   return (
-    <section className="relative w-full overflow-hidden text-slate-900 bg-gradient-to-b from-white via-slate-50/75 to-white select-none border-b border-slate-200/80 min-h-[580px] sm:min-h-[660px] lg:min-h-[calc(100vh-100px)] lg:max-h-[900px] flex flex-col justify-between">
-      {/* Clean Architectural Dot-Grid & Floating Ambient Glows */}
+    <section
+      className={`relative w-full overflow-hidden text-slate-900 bg-gradient-to-b from-white via-slate-50/75 to-white select-none border-b border-slate-200/80 flex flex-col justify-between ${
+        hasAnyVisual
+          ? "min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] lg:max-h-[820px]"
+          : "py-6 sm:py-10"
+      }`}
+    >
+      {/* Clean Architectural Dot-Grid & Subtle Theme Glow */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.065)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_55%,transparent_100%)] pointer-events-none"
+        className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.055)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_55%,transparent_100%)] pointer-events-none"
       />
       <motion.div
         aria-hidden="true"
-        animate={{ x: [0, 24, 0], y: [0, -16, 0] }}
+        animate={{ x: [0, 20, 0], y: [0, -14, 0] }}
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-28 left-1/4 w-[520px] h-[340px] bg-primary/50/12 blur-[130px] rounded-full pointer-events-none"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ x: [0, -20, 0], y: [0, 18, 0] }}
-        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-        className="absolute -bottom-24 right-1/4 w-[440px] h-[300px] bg-rose-400/12 blur-[130px] rounded-full pointer-events-none"
+        className="absolute -top-28 left-1/4 w-[520px] h-[340px] bg-primary/10 blur-[130px] rounded-full pointer-events-none"
       />
 
       {/* Embla Carousel Viewport */}
@@ -177,6 +187,14 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               slide.ratingText || slide.socialProofText || trustBadges.length > 0,
             );
 
+            const hasSlideVisual = Boolean(
+              imageUrl ||
+                slide.metricValue?.trim() ||
+                slide.metricTitle?.trim() ||
+                slide.stat1Value?.trim() ||
+                slide.stat2Value?.trim(),
+            );
+
             return (
               <div
                 key={slide.id || idx}
@@ -184,13 +202,17 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               >
                 <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-                    {/* Left Column: Staggered Animated Headline, Copy, Actions & Quick Audit */}
+                    {/* Left Column: Headline, Copy, Actions & Quick Audit */}
                     <motion.div
                       key={`copy-${idx}-${isActiveSlide ? "active" : "idle"}`}
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, ease: "easeOut" }}
-                      className="lg:col-span-7 flex flex-col items-center text-center lg:items-start lg:text-left space-y-5 sm:space-y-6"
+                      className={
+                        hasSlideVisual
+                          ? "lg:col-span-7 flex flex-col items-center text-center lg:items-start lg:text-left space-y-5 sm:space-y-6"
+                          : "lg:col-span-12 max-w-3xl mx-auto flex flex-col items-center text-center space-y-5 sm:space-y-6"
+                      }
                     >
                       {/* Category / Campaign Badge & Optional Image Badge */}
                       {(tagText || slide.imageBadge) && (
@@ -217,7 +239,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.45, delay: 0.06 }}
-                        className="text-[30px] sm:text-4xl md:text-[46px] lg:text-[52px] xl:text-[60px] font-black tracking-[-0.025em] leading-[1.08] sm:leading-[1.06] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-500 bg-clip-text text-transparent max-w-2xl"
+                        className="text-3xl sm:text-4xl md:text-[46px] lg:text-[52px] font-extrabold tracking-[-0.025em] leading-[1.1] text-slate-900 max-w-2xl font-heading"
                       >
                         {slide.headline}
                       </motion.h1>
@@ -246,9 +268,9 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             <MagneticButton>
                               <Link
                                 href={slide.primaryCtaLink || "/contact"}
-                                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-primary to-emerald-600 hover:from-primary hover:to-emerald-700 px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center cursor-pointer"
+                                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 rounded-full bg-primary hover:bg-primary-hover px-6 sm:px-7 py-3.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30 hover:scale-[1.01] active:scale-[0.98] transition-all duration-200 w-full sm:w-auto text-center cursor-pointer"
                               >
-                                <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-out pointer-events-none" />
+                                <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out pointer-events-none" />
                                 <span>{slide.primaryCtaText}</span>
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 shrink-0" />
                               </Link>
@@ -347,26 +369,28 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     </motion.div>
 
                     {/* Right Column: Animated Admin-Driven Bento Visual Showcase */}
-                    <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
-                      <HeroResultsVisual
-                        imageUrl={imageUrl}
-                        imageAlt={slide.imageAlt}
-                        slideIndex={idx}
-                        metricTitle={slide.metricTitle}
-                        metricBadge={slide.metricBadge}
-                        metricLabel={slide.metricLabel}
-                        metricValue={slide.metricValue}
-                        metricDelta={slide.metricDelta}
-                        metricSubtitle={slide.metricSubtitle}
-                        metricFooterNote={slide.metricFooterNote}
-                        stat1Label={slide.stat1Label}
-                        stat1Value={slide.stat1Value}
-                        stat1Sub={slide.stat1Sub}
-                        stat2Label={slide.stat2Label}
-                        stat2Value={slide.stat2Value}
-                        stat2Sub={slide.stat2Sub}
-                      />
-                    </div>
+                    {hasSlideVisual && (
+                      <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
+                        <HeroResultsVisual
+                          imageUrl={imageUrl}
+                          imageAlt={slide.imageAlt}
+                          slideIndex={idx}
+                          metricTitle={slide.metricTitle}
+                          metricBadge={slide.metricBadge}
+                          metricLabel={slide.metricLabel}
+                          metricValue={slide.metricValue}
+                          metricDelta={slide.metricDelta}
+                          metricSubtitle={slide.metricSubtitle}
+                          metricFooterNote={slide.metricFooterNote}
+                          stat1Label={slide.stat1Label}
+                          stat1Value={slide.stat1Value}
+                          stat1Sub={slide.stat1Sub}
+                          stat2Label={slide.stat2Label}
+                          stat2Value={slide.stat2Value}
+                          stat2Sub={slide.stat2Sub}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -412,7 +436,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                         animate={{ scaleX: 1 }}
                         transition={{ duration: interval / 1000, ease: "linear" }}
                         style={{ originX: 0 }}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary to-emerald-500"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"
                       />
                     )}
                   </button>

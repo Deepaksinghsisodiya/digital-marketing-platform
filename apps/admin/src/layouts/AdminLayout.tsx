@@ -58,6 +58,26 @@ interface NavGroup {
   }[];
 }
 
+const ROUTE_GROUP_PREFIXES: ReadonlyArray<{ label: string; paths: readonly string[] }> = [
+  { label: "Core Business", paths: ["/dashboard", "/leads", "/clients"] },
+  { label: "Website & CMS", paths: ["/cms/pages", "/posts", "/media", "/redirects", "/menus"] },
+  {
+    label: "Marketing & Proof",
+    paths: [
+      "/cms/hero-banners",
+      "/cms/services",
+      "/cms/case-studies",
+      "/cms/testimonials",
+      "/cms/faqs",
+      "/cms/announcements",
+    ],
+  },
+  {
+    label: "System & Security",
+    paths: ["/users", "/roles", "/emails", "/audit-logs", "/settings"],
+  },
+];
+
 export const AdminLayout: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAppSelector((state) => state.auth);
@@ -307,11 +327,11 @@ export const AdminLayout: React.FC = () => {
   // Auto-expand group if current active route belongs to it, and auto-close mobile menu
   useEffect(() => {
     setMobileMenuOpen(false);
-    for (const group of navGroups) {
-      const hasActive = group.items.some((item) =>
-        item.path === "/settings"
+    for (const group of ROUTE_GROUP_PREFIXES) {
+      const hasActive = group.paths.some((path) =>
+        path === "/settings"
           ? location.pathname === "/settings"
-          : location.pathname.startsWith(item.path),
+          : location.pathname.startsWith(path),
       );
       if (hasActive) {
         setOpenGroups((prev) =>
@@ -436,7 +456,7 @@ export const AdminLayout: React.FC = () => {
               title="Notifications"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" />
             </button>
           </div>
           <button
@@ -731,7 +751,7 @@ export const AdminLayout: React.FC = () => {
 
             {/* Live Health Pill */}
             <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Operational</span>
             </div>
           </div>
@@ -788,7 +808,7 @@ export const AdminLayout: React.FC = () => {
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
               </button>
             </div>
 

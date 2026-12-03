@@ -94,10 +94,10 @@ export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             </div>
             <div>
               <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                Have a custom question about attribution or enterprise security?
+                Have a specific question about your growth strategy or technical setup?
               </h4>
               <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5">
-                Our engineering and growth team responds within 2 business hours.
+                Connect with our team for a tailored walkthrough of your goals.
               </p>
             </div>
           </div>

@@ -20,9 +20,10 @@ export const metadata: Metadata = {
 export default async function CaseStudiesPage() {
   const region = resolveRegion();
 
-  const [siteSettings, headerMenu, pageData, homePageData] = await Promise.all([
+  const [siteSettings, headerMenu, footerMenu, pageData, homePageData] = await Promise.all([
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
     getPublicPage("case-studies", region.code),
     getPublicPage("home", region.code),
   ]);
@@ -40,6 +41,12 @@ export default async function CaseStudiesPage() {
       b.type.toLowerCase() === "portfolio",
   );
 
+  const hasPublishedStudies =
+    Array.isArray(cmsCaseStudyBlock?.content?.caseStudies) &&
+    (cmsCaseStudyBlock!.content!.caseStudies as Array<{ enabled?: boolean; title?: string }>).some(
+      (item) => item && item.enabled !== false && item.title,
+    );
+
   const activeBlock: CmsBlock = cmsCaseStudyBlock || {
     id: "dedicated-case-studies",
     type: "CaseStudies",
@@ -47,7 +54,7 @@ export default async function CaseStudiesPage() {
     enabled: true,
     settings: {},
     content: {
-      sectionTitle: "Enterprise Growth Case Studies",
+      sectionTitle: "Client Case Studies",
       sectionSubtitle:
         "Filter by vertical to inspect how we architect conversion funnels, search authority, and paid acquisition.",
     },
@@ -79,24 +86,48 @@ export default async function CaseStudiesPage() {
           </div>
         </section>
 
-        {/* Case Studies Container */}
-        <CaseStudiesBlock block={activeBlock} />
+        {/* Case Studies Container or Clean Empty State */}
+        {hasPublishedStudies ? (
+          <CaseStudiesBlock block={activeBlock} />
+        ) : (
+          <section className="py-16 bg-slate-50/70">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 sm:p-12 shadow-xs space-y-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                  Case Studies Coming Soon
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+                  We only publish verified client engagements with approved outcomes. Reach out to our team to discuss relevant project experience for your industry.
+                </p>
+                <div className="pt-2">
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm transition-all"
+                  >
+                    <span>Request Relevant Work Samples</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* CTA Banner */}
         <section className="py-16 bg-slate-50 text-slate-900 text-center border-t border-slate-200">
           <div className="max-w-4xl mx-auto px-4 space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950">
-              Ready for Similar Growth Results?
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 font-heading">
+              Ready to Discuss Your Growth Goals?
             </h2>
             <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
-              Our growth strategists will conduct a tailored opportunity diagnostic on your domain and ad accounts.
+              Our strategists will review your website and acquisition channels to outline practical next steps.
             </p>
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-sm shadow-lg shadow-primary/25 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm shadow-sm transition-all"
               >
-                <span>Request Growth Diagnostic</span>
+                <span>Schedule a Consultation</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -104,7 +135,7 @@ export default async function CaseStudiesPage() {
         </section>
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

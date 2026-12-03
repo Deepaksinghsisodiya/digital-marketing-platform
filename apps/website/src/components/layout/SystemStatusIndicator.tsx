@@ -17,10 +17,10 @@ export function SystemStatusIndicator() {
   }, []);
 
   return (
-    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-[11px] text-slate-300">
+    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-navy border border-white/15 text-[11px] text-slate-200">
       <span
         className={`w-2 h-2 rounded-full shrink-0 ${
-          isHealthy ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+          isHealthy ? "bg-primary" : "bg-amber-400"
         }`}
       />
       <span>

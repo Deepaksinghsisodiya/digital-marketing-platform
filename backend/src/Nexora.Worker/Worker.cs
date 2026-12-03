@@ -31,6 +31,13 @@ public class Worker : BackgroundService
                 {
                     _logger.LogInformation("Successfully dispatched {Count} automated email/notification messages from Outbox.", processed);
                 }
+
+                var scheduledPublishingProcessor = scope.ServiceProvider.GetRequiredService<IScheduledPublishingProcessor>();
+                int scheduledProcessed = await scheduledPublishingProcessor.ProcessScheduledPagesAsync(stoppingToken);
+                if (scheduledProcessed > 0)
+                {
+                    _logger.LogInformation("Worker processed {Count} scheduled CMS page publish/unpublish transitions.", scheduledProcessed);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

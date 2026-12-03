@@ -50,8 +50,10 @@ import {
   Shield,
   FileCode2,
   SlidersHorizontal,
+  Palette,
 } from "lucide-react";
 import { DEFAULT_GLOBAL_COUNTRIES } from "../../constants/countries";
+import { WebsiteThemeTab } from "./WebsiteThemeTab";
 
 export const phoneValidationSchema = yup.object().shape({
   phoneCountryCode: yup
@@ -74,7 +76,7 @@ export const phoneValidationSchema = yup.object().shape({
 
 export const SettingsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
-    "identity" | "controls" | "pipelines" | "regions" | "smtp" | "tracking" | "webhooks" | "backups" | "domain" | "apikeys" | "forms"
+    "identity" | "theme" | "controls" | "pipelines" | "regions" | "smtp" | "tracking" | "webhooks" | "backups" | "domain" | "apikeys" | "forms"
   >("identity");
   const [settingsSearch, setSettingsSearch] = useState("");
   const [isDirty, setIsDirty] = useState(false);
@@ -909,6 +911,7 @@ export const SettingsPage: React.FC = () => {
             className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
           >
             <option value="identity">Platform Identity</option>
+            <option value="theme">Website Theme</option>
             <option value="controls">Site Controls & Maintenance</option>
             <option value="pipelines">Pipeline Stages ({pipelineStages?.length ?? 0})</option>
             <option value="regions">Global Regions ({countryRegions?.length ?? 0})</option>
@@ -946,6 +949,12 @@ export const SettingsPage: React.FC = () => {
                     id: "identity" as const,
                     label: "Platform Identity",
                     icon: Building2,
+                    badge: null,
+                  },
+                  {
+                    id: "theme" as const,
+                    label: "Website Theme",
+                    icon: Palette,
                     badge: null,
                   },
                   {
@@ -3070,6 +3079,9 @@ export const SettingsPage: React.FC = () => {
         </div>
       )}
 
+      {activeTab === "theme" && (
+        <WebsiteThemeTab settings={settings} onSettingsUpdated={setVersionToken} />
+      )}
       {activeTab === "webhooks" && (
         <WebhooksTab settings={settings} onSettingsUpdated={setVersionToken} />
       )}

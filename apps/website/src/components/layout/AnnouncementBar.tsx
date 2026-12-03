@@ -5,6 +5,7 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { Sparkles, ArrowRight } from "lucide-react";
+import { useReducedMotion } from "../motion/useReducedMotion";
 
 export interface AnnouncementItem {
   id: string;
@@ -112,8 +113,10 @@ const AnnouncementCarousel: React.FC<{
   items: AnnouncementItem[];
   intervalMs: number;
   autoplayEnabled: boolean;
-}> = ({ items, intervalMs, autoplayEnabled }) => {
+  isScrolled: boolean;
+}> = ({ items, intervalMs, autoplayEnabled, isScrolled }) => {
   const isMultiSlide = items.length > 1;
+  const isReduced = useReducedMotion();
 
   // Exact same Embla Carousel + Autoplay loop configuration as HeroBlock (continuous right-to-left)
   const [emblaRef] = useEmblaCarousel(
@@ -121,7 +124,7 @@ const AnnouncementCarousel: React.FC<{
       loop: isMultiSlide,
       duration: 35,
     },
-    autoplayEnabled && isMultiSlide
+    autoplayEnabled && isMultiSlide && !isReduced
       ? [
           Autoplay({
             delay: intervalMs,
@@ -154,7 +157,8 @@ const AnnouncementCarousel: React.FC<{
             {item.linkUrl && (
               <Link
                 href={item.linkUrl}
-                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary transition underline underline-offset-4 shrink-0 text-[11px] sm:text-xs group"
+                tabIndex={isScrolled ? -1 : undefined}
+                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary-hover transition underline underline-offset-4 shrink-0 text-[11px] sm:text-xs group rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>{item.linkText || "Explore"}</span>
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -186,7 +190,7 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
       aria-hidden={isScrolled}
       className={`relative z-50 w-full bg-slate-50 text-slate-800 text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
         isScrolled
-          ? "max-h-0 opacity-0 py-0 border-b-0 pointer-events-none"
+          ? "max-h-0 opacity-0 py-0 border-b-0 pointer-events-none invisible"
           : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200"
       }`}
     >
@@ -196,6 +200,7 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
           items={items}
           intervalMs={intervalMs}
           autoplayEnabled={autoplayEnabled}
+          isScrolled={isScrolled}
         />
       </div>
     </div>

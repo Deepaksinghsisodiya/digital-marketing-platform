@@ -20,7 +20,7 @@ export const ReadingProgressBar: React.FC = () => {
       className="fixed top-0 left-0 right-0 h-1 bg-transparent z-50 pointer-events-none"
     >
       <div
-        className="h-full bg-gradient-to-r from-primary via-emerald-400 to-cyan-400"
+        className="h-full bg-gradient-to-r from-primary via-accent to-primary"
         style={{
           transform: `scaleX(${progress})`,
           transformOrigin: "left center",

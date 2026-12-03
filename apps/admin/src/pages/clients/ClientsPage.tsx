@@ -626,7 +626,7 @@ export const ClientsPage: React.FC = () => {
                     <tr
                       key={c.id}
                       onClick={() => setSelectedClientId(c.id)}
-                      className="hover:bg-primary/10/40 dark:hover:bg-slate-800/40 cursor-pointer transition-colors group"
+                      className="hover:bg-primary/10 dark:hover:bg-slate-800/40 cursor-pointer transition-colors group"
                     >
                       {/* Company Name & Monogram Avatar */}
                       <td className="px-5 py-3.5 font-bold text-slate-900 dark:text-white">
@@ -666,7 +666,7 @@ export const ClientsPage: React.FC = () => {
                             {c.primaryContactName || "Primary Stakeholder"}
                           </span>
                           {c.primaryContactTitle && (
-                            <span className="text-[10px] font-medium text-primary dark:text-primary bg-primary/10 dark:bg-primary/20 px-1.5 py-0.2 rounded border border-primary/20 dark:border-primary/30">
+                            <span className="text-[10px] font-medium text-primary dark:text-primary bg-primary/10 dark:bg-primary/20 px-1.5 py-0.5 rounded border border-primary/20 dark:border-primary/30">
                               {c.primaryContactTitle}
                             </span>
                           )}
@@ -763,7 +763,7 @@ export const ClientsPage: React.FC = () => {
                 })}
                 {clientsData?.items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-0">
+                    <td colSpan={6} className="p-0">
                       <EmptyState
                         title="No client accounts found"
                         description="No client accounts match your current search query or filter."
@@ -1108,13 +1108,13 @@ export const ClientsPage: React.FC = () => {
                     {clientDetail.contacts.map((con) => (
                       <div
                         key={con.id}
-                        className="p-3 border border-slate-200/80 dark:border-slate-800/80 rounded-xl flex items-center justify-between text-xs bg-slate-50/50 dark:bg-slate-900/40"
+                        className="p-3 border border-slate-200/80 dark:border-slate-800/80 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50/50 dark:bg-slate-900/40"
                       >
-                        <div>
+                        <div className="min-w-0">
                           <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
                             <span>{con.fullName}</span>
                             {con.isPrimary && (
-                              <span className="text-[10px] bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary px-1.5 py-0.2 rounded font-bold border border-primary/20 dark:border-primary/30">
+                              <span className="text-[10px] bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary px-1.5 py-0.5 rounded font-bold border border-primary/20 dark:border-primary/30">
                                 Primary
                               </span>
                             )}
@@ -1256,7 +1256,7 @@ export const ClientsPage: React.FC = () => {
                       required
                       value={newClientName}
                       onChange={(e) => setNewClientName(e.target.value)}
-                      placeholder="e.g. Apex Cloud Solutions"
+                      placeholder="e.g. Acme Technologies"
                       className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-primary font-semibold"
                     />
                   </div>
@@ -1331,7 +1331,7 @@ export const ClientsPage: React.FC = () => {
                 </div>
 
                 {/* Column 2: Primary Client Contact & Multi-Country Phone */}
-                <div className="space-y-3 p-3.5 bg-slate-50/70 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60">
+                <div className="space-y-3 p-3.5 bg-slate-50/70 dark:bg-slate-900/50 rounded-xl border border-slate-200/60 dark:border-slate-800/60 min-w-0">
                   <span className="text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                     <UserCheck className="w-3.5 h-3.5" />
                     Key Client Stakeholder
@@ -1382,11 +1382,11 @@ export const ClientsPage: React.FC = () => {
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Direct Phone (Multi-Country Support)
                     </label>
-                    <div className="flex gap-2 min-w-0">
+                    <div className="flex gap-2 min-w-0 w-full">
                       <select
                         value={phoneCountryCode}
                         onChange={(e) => handlePhoneChange(e.target.value, phoneNationalNumber)}
-                        className="w-24 sm:w-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
+                        className="w-24 sm:w-28 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 font-semibold focus:ring-2 focus:ring-primary shrink-0"
                       >
                         {DEFAULT_GLOBAL_COUNTRIES.map((c) => (
                           <option key={c.code} value={c.dialCode}>

@@ -34,6 +34,43 @@ describe("Global Layout & Navigation Suite", () => {
     expect(html).toContain("Services");
     expect(html).toContain("Case Studies");
     expect(html).toContain("Book a Call");
+    expect(html).toContain('aria-controls="mobile-navigation-drawer"');
+    expect(html).not.toMatch(/teal-/);
+  });
+
+  it("renders Header dropdown trigger ARIA linkage and sorted items", () => {
+    const html = renderToString(
+      <Header
+        settings={{
+          companyName: "Nexora",
+          supportEmail: "hello@nexora.digital",
+          supportPhone: "+1 (800) 555-0199",
+          defaultRegion: "IN",
+          supportedRegions: [],
+          timeZoneId: "Asia/Kolkata",
+        }}
+        menu={{
+          id: "m-drop",
+          key: "header",
+          title: "Main Navigation",
+          items: [
+            {
+              id: "services-menu",
+              label: "Services",
+              url: "/services",
+              displayOrder: 0,
+              children: [
+                { id: "c2", label: "Paid Ads", url: "/services/paid-ads", displayOrder: 2, children: [] },
+                { id: "c1", label: "SEO", url: "/services/seo", displayOrder: 1, children: [] },
+              ],
+            },
+          ],
+        }}
+        currentRegionCode="IN"
+      />,
+    );
+    expect(html).toContain('aria-controls="nav-panel-services-menu"');
+    expect(html).toContain('id="nav-trigger-services-menu"');
   });
 
   it("renders AnnouncementBar when configured via JSON", () => {
@@ -68,5 +105,34 @@ describe("Global Layout & Navigation Suite", () => {
     expect(html).toContain("/terms");
     expect(html).toContain("/cookies");
     expect(html).toContain("Cookie Settings");
+    expect(html).toContain("bg-[var(--nexora-footer-bg)]");
+    expect(html).toContain('for="footer-newsletter-email"');
+    expect(html).not.toContain("#101828");
+    expect(html).not.toMatch(/emerald-/);
+  });
+
+  it("renders Footer dynamic menu columns sorted by displayOrder", () => {
+    const html = renderToString(
+      <Footer
+        menu={{
+          id: "f1",
+          key: "footer",
+          title: "Footer",
+          items: [
+            {
+              id: "col1",
+              label: "Capabilities",
+              url: "/services",
+              displayOrder: 0,
+              children: [
+                { id: "l2", label: "Second Item", url: "/second", displayOrder: 2, children: [] },
+                { id: "l1", label: "First Item", url: "/first", displayOrder: 1, children: [] },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(html.indexOf("First Item")).toBeLessThan(html.indexOf("Second Item"));
   });
 });

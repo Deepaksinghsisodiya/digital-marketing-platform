@@ -203,104 +203,10 @@ export const CaseStudiesPage: React.FC = () => {
           })),
         );
       } else {
-        // Fallback initial case studies
-        setCaseStudies([
-          {
-            id: "cs-seed-1",
-            title: "Scaling Enterprise Pipeline to $14.2M Influenced Revenue",
-            client: "Apex Cloud Enterprise",
-            category: "B2B SaaS",
-            metric: "+340%",
-            metricLabel: "Pipeline Velocity",
-            summary:
-              "Engineered high-intent programmatic SEO architecture and account-based retargeting funnels across 4 geographies.",
-            imageUrl:
-              "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-            caseStudyUrl: "/case-studies/apex-cloud",
-            featured: true,
-            enabled: true,
-          },
-          {
-            id: "cs-seed-2",
-            title: "4.2x ROAS & 38% CAC Reduction Across Global E-Commerce",
-            client: "UrbanLux Apparel",
-            category: "E-Commerce & Retail",
-            metric: "4.2x ROAS",
-            metricLabel: "Algorithmic Meta & Google Paid Ads",
-            summary:
-              "Deployed machine-learning bid clusters, automated product feed optimization, and high-converting headless checkout funnels.",
-            imageUrl:
-              "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-            caseStudyUrl: "/case-studies/urbanlux",
-            featured: true,
-            enabled: true,
-          },
-          {
-            id: "cs-seed-3",
-            title: "Sub-Second CWV Migration for 500,000+ Monthly Visitors",
-            client: "Synapse Financial Networks",
-            category: "FinTech & Banking",
-            metric: "< 0.8s CWV",
-            metricLabel: "Core Web Vitals & SLA",
-            summary:
-              "Architected a Next.js 15 enterprise web portal with server-side generation, sub-millisecond edge caching, and WCAG AA compliance.",
-            imageUrl:
-              "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80",
-            caseStudyUrl: "/case-studies/synapse-fintech",
-            featured: false,
-            enabled: true,
-          },
-        ]);
+        setCaseStudies([]);
       }
     } else {
-      // Default initial items
-      setCaseStudies([
-        {
-          id: "cs-seed-1",
-          title: "Scaling Enterprise Pipeline to $14.2M Influenced Revenue",
-          client: "Apex Cloud Enterprise",
-          category: "B2B SaaS",
-          metric: "+340%",
-          metricLabel: "Pipeline Velocity",
-          summary:
-            "Engineered high-intent programmatic SEO architecture and account-based retargeting funnels across 4 geographies.",
-          imageUrl:
-            "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-          caseStudyUrl: "/case-studies/apex-cloud",
-          featured: true,
-          enabled: true,
-        },
-        {
-          id: "cs-seed-2",
-          title: "4.2x ROAS & 38% CAC Reduction Across Global E-Commerce",
-          client: "UrbanLux Apparel",
-          category: "E-Commerce & Retail",
-          metric: "4.2x ROAS",
-          metricLabel: "Algorithmic Meta & Google Paid Ads",
-          summary:
-            "Deployed machine-learning bid clusters, automated product feed optimization, and high-converting headless checkout funnels.",
-          imageUrl:
-            "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-          caseStudyUrl: "/case-studies/urbanlux",
-          featured: true,
-          enabled: true,
-        },
-        {
-          id: "cs-seed-3",
-          title: "Sub-Second CWV Migration for 500,000+ Monthly Visitors",
-          client: "Synapse Financial Networks",
-          category: "FinTech & Banking",
-          metric: "< 0.8s CWV",
-          metricLabel: "Core Web Vitals & SLA",
-          summary:
-            "Architected a Next.js 15 enterprise web portal with server-side generation, sub-millisecond edge caching, and WCAG AA compliance.",
-          imageUrl:
-            "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80",
-          caseStudyUrl: "/case-studies/synapse-fintech",
-          featured: false,
-          enabled: true,
-        },
-      ]);
+      setCaseStudies([]);
     }
   }, [pageDetail]);
 
@@ -554,6 +460,16 @@ export const CaseStudiesPage: React.FC = () => {
 
   const activeCount = caseStudies.filter((c) => c.enabled).length;
   const featuredCount = caseStudies.filter((c) => c.featured && c.enabled).length;
+  const topRoasMultiplier = (() => {
+    const roasValues = caseStudies
+      .map((c) => {
+        const match = c.metric?.match(/(\d+(?:\.\d+)?)\s*x\b/i);
+        return match?.[1] ? parseFloat(match[1]) : null;
+      })
+      .filter((v): v is number => v !== null && !Number.isNaN(v));
+    if (roasValues.length === 0) return "—";
+    return `${Math.max(...roasValues)}x`;
+  })();
 
   return (
     <div className="space-y-6 pb-20">
@@ -691,7 +607,7 @@ export const CaseStudiesPage: React.FC = () => {
             Top ROAS Multiplier
           </span>
           <div className="text-2xl font-black text-blue-500 mt-1 font-mono">
-            4.2x
+            {topRoasMultiplier}
           </div>
         </div>
       </div>
@@ -708,7 +624,7 @@ export const CaseStudiesPage: React.FC = () => {
             className="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden"
           />
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           {["all", "B2B SaaS", "E-Commerce & Retail", "FinTech & Banking"].map(
             (cat) => (
               <button
@@ -966,7 +882,7 @@ export const CaseStudiesPage: React.FC = () => {
                     type="text"
                     value={formClient}
                     onChange={(e) => setFormClient(e.target.value)}
-                    placeholder="e.g. Apex Cloud Enterprise"
+                    placeholder="e.g. Acme Technologies"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
                   />
                   {formErrors.client && (

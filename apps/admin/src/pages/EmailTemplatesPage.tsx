@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from "react";
+import { useFormik } from "formik";
+import * as yup from "yup";
 import { toast } from "../utils/toast";
 import {
   useGetEmailTemplatesQuery,
@@ -71,9 +73,6 @@ const DEFAULT_MOCK_VARIABLES: MockVariables = {
   "report.conversion_rate": "4.8%",
   "report.pipeline_value": "$280,000",
   "report.download_url": "http://localhost:5173/reports/download/sample.pdf",
-  "task.title": "Finalize Q1 Search Retargeting Ad Creatives",
-  "task.priority": "High",
-  "task.due_date": "2026-11-15",
   assigned_by: "Vikram Malhotra",
 };
 
@@ -94,11 +93,6 @@ const VARIABLE_TAGS = [
     sample: "Acme Global Corp",
   },
   {
-    tag: "{{task.title}}",
-    label: "Task Title",
-    sample: "Finalize Ad Creatives",
-  },
-  {
     tag: "{{platform.companyName}}",
     label: "Platform Name",
     sample: "Nexora Digital",
@@ -109,6 +103,28 @@ const VARIABLE_TAGS = [
     sample: "http://localhost:5173/admin",
   },
 ];
+
+const templateEditorSchema = yup.object().shape({
+  name: yup.string().trim().required("Template display name is required."),
+  subjectTemplate: yup
+    .string()
+    .trim()
+    .required("Subject line template is required."),
+  bodyHtmlTemplate: yup
+    .string()
+    .trim()
+    .required("HTML template body is required."),
+  bodyPlainTextTemplate: yup.string().nullable().optional(),
+  isActive: yup.boolean().required(),
+});
+
+const testEmailSchema = yup.object().shape({
+  toEmail: yup
+    .string()
+    .trim()
+    .email("Please enter a valid recipient email address.")
+    .required("Recipient email address is required."),
+});
 
 export const EmailTemplatesPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"templates" | "logs">("templates");
@@ -133,11 +149,6 @@ export const EmailTemplatesPage: React.FC = () => {
   // Selected template for full visual studio mode
   const [selectedTemplate, setSelectedTemplate] =
     useState<EmailTemplateDto | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editSubject, setEditSubject] = useState("");
-  const [editHtml, setEditHtml] = useState("");
-  const [editPlain, setEditPlain] = useState("");
-  const [editActive, setEditActive] = useState(true);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
   const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null);
 
@@ -154,8 +165,7 @@ export const EmailTemplatesPage: React.FC = () => {
   );
   const [showVarsEditor, setShowVarsEditor] = useState(false);
 
-  // Test email recipient
-  const [testEmailTo, setTestEmailTo] = useState("admin@nexora.local");
+  // Test email feedback
   const [testFeedback, setTestFeedback] = useState<{
     success?: string;
     error?: string;
@@ -165,13 +175,77 @@ export const EmailTemplatesPage: React.FC = () => {
   const [logSearch, setLogSearch] = useState("");
   const [logStatusFilter, setLogStatusFilter] = useState<number | "all">("all");
 
+  const editorInitialValues = useMemo(
+    () => ({
+      name: selectedTemplate?.name ?? "",
+      subjectTemplate: selectedTemplate?.subjectTemplate ?? "",
+      bodyHtmlTemplate: selectedTemplate?.bodyHtmlTemplate ?? "",
+      bodyPlainTextTemplate: selectedTemplate?.bodyPlainTextTemplate ?? "",
+      isActive: Boolean(selectedTemplate?.isActive ?? true),
+    }),
+    [selectedTemplate],
+  );
+
+  const editorFormik = useFormik({
+    enableReinitialize: true,
+    initialValues: editorInitialValues,
+    validationSchema: templateEditorSchema,
+    onSubmit: async (values) => {
+      if (!selectedTemplate) return;
+      try {
+        setSaveErrorMsg(null);
+        await updateTemplate({
+          key: selectedTemplate.key,
+          data: {
+            name: values.name.trim(),
+            subjectTemplate: values.subjectTemplate.trim(),
+            bodyHtmlTemplate: values.bodyHtmlTemplate,
+            bodyPlainTextTemplate: values.bodyPlainTextTemplate || null,
+            isActive: values.isActive,
+          },
+        }).unwrap();
+
+        setSaveSuccessMsg("Template saved and active across transactions.");
+        setTimeout(() => setSaveSuccessMsg(null), 4000);
+        refetchTemplates();
+      } catch (err: unknown) {
+        const error = err as { data?: { error?: string } };
+        setSaveErrorMsg(
+          error?.data?.error ?? "Failed to update email template.",
+        );
+      }
+    },
+  });
+
+  const testEmailFormik = useFormik({
+    initialValues: { toEmail: "admin@nexora.local" },
+    validationSchema: testEmailSchema,
+    onSubmit: async (values) => {
+      if (!selectedTemplate) return;
+      try {
+        setTestFeedback(null);
+        const trimmedEmail = values.toEmail.trim();
+        await sendTestEmail({
+          templateKey: selectedTemplate.key,
+          toEmail: trimmedEmail,
+          variables: mockVars,
+        }).unwrap();
+
+        setTestFeedback({
+          success: `Dispatched successfully to ${trimmedEmail}! Delivered to Mailpit (:8025)`,
+        });
+        refetchLogs();
+      } catch (err: unknown) {
+        const error = err as { data?: { error?: string } };
+        setTestFeedback({
+          error: error?.data?.error ?? "Failed to send test email.",
+        });
+      }
+    },
+  });
+
   const openEditor = (t: EmailTemplateDto) => {
     setSelectedTemplate(t);
-    setEditName(t.name);
-    setEditSubject(t.subjectTemplate);
-    setEditHtml(t.bodyHtmlTemplate);
-    setEditPlain(t.bodyPlainTextTemplate ?? "");
-    setEditActive(Boolean(t.isActive ?? true));
     setSaveSuccessMsg(null);
     setSaveErrorMsg(null);
     setTestFeedback(null);
@@ -179,59 +253,15 @@ export const EmailTemplatesPage: React.FC = () => {
 
   const handleInsertTag = (tag: string) => {
     if (editorTab === "html") {
-      setEditHtml((prev) => prev + " " + tag);
+      editorFormik.setFieldValue(
+        "bodyHtmlTemplate",
+        `${editorFormik.values.bodyHtmlTemplate} ${tag}`,
+      );
     } else {
-      setEditPlain((prev) => prev + " " + tag);
-    }
-  };
-
-  const handleSave = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!selectedTemplate) return;
-
-    try {
-      setSaveErrorMsg(null);
-      await updateTemplate({
-        key: selectedTemplate.key,
-        data: {
-          name: editName,
-          subjectTemplate: editSubject,
-          bodyHtmlTemplate: editHtml,
-          bodyPlainTextTemplate: editPlain || null,
-          isActive: editActive,
-        },
-      }).unwrap();
-
-      setSaveSuccessMsg("Template saved and active across transactions.");
-      setTimeout(() => setSaveSuccessMsg(null), 4000);
-      refetchTemplates();
-    } catch (err: unknown) {
-      const error = err as { data?: { error?: string } };
-      setSaveErrorMsg(error?.data?.error ?? "Failed to update email template.");
-    }
-  };
-
-  const handleSendTest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedTemplate || !testEmailTo) return;
-
-    try {
-      setTestFeedback(null);
-      await sendTestEmail({
-        templateKey: selectedTemplate.key,
-        toEmail: testEmailTo,
-        variables: mockVars,
-      }).unwrap();
-
-      setTestFeedback({
-        success: `Dispatched successfully to ${testEmailTo}! Delivered to Mailpit (:8025)`,
-      });
-      refetchLogs();
-    } catch (err: unknown) {
-      const error = err as { data?: { error?: string } };
-      setTestFeedback({
-        error: error?.data?.error ?? "Failed to send test email.",
-      });
+      editorFormik.setFieldValue(
+        "bodyPlainTextTemplate",
+        `${editorFormik.values.bodyPlainTextTemplate} ${tag}`,
+      );
     }
   };
 
@@ -249,23 +279,24 @@ export const EmailTemplatesPage: React.FC = () => {
 
   // Render merged preview HTML with simulated mock variables
   const renderedPreviewHtml = useMemo(() => {
-    let result = editHtml || "<p>Empty template content.</p>";
+    let result =
+      editorFormik.values.bodyHtmlTemplate || "<p>Empty template content.</p>";
     Object.entries(mockVars).forEach(([key, val]) => {
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       result = result.replace(new RegExp(`{{\\s*${escaped}\\s*}}`, "g"), val);
     });
     return result;
-  }, [editHtml, mockVars]);
+  }, [editorFormik.values.bodyHtmlTemplate, mockVars]);
 
   // Render merged preview subject
   const renderedPreviewSubject = useMemo(() => {
-    let result = editSubject || "No Subject";
+    let result = editorFormik.values.subjectTemplate || "No Subject";
     Object.entries(mockVars).forEach(([key, val]) => {
       const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       result = result.replace(new RegExp(`{{\\s*${escaped}\\s*}}`, "g"), val);
     });
     return result;
-  }, [editSubject, mockVars]);
+  }, [editorFormik.values.subjectTemplate, mockVars]);
 
   // Filtered logs
   const filteredLogs = useMemo(() => {
@@ -304,7 +335,7 @@ export const EmailTemplatesPage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  {editName || selectedTemplate.name}
+                  {editorFormik.values.name || selectedTemplate.name}
                 </h2>
                 <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold border border-primary/20">
                   {selectedTemplate.key}
@@ -322,12 +353,13 @@ export const EmailTemplatesPage: React.FC = () => {
             <label className="inline-flex items-center gap-2 cursor-pointer bg-slate-50 dark:bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
               <input
                 type="checkbox"
-                checked={editActive}
-                onChange={(e) => setEditActive(e.target.checked)}
+                name="isActive"
+                checked={editorFormik.values.isActive}
+                onChange={editorFormik.handleChange}
                 className="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"
               />
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {editActive ? "Template Active" : "Disabled"}
+                {editorFormik.values.isActive ? "Template Active" : "Disabled"}
               </span>
             </label>
 
@@ -346,7 +378,8 @@ export const EmailTemplatesPage: React.FC = () => {
 
             {/* Save Template Button */}
             <button
-              onClick={() => handleSave()}
+              type="submit"
+              form="email-template-form"
               disabled={updating}
               className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-primary-foreground bg-primary hover:bg-primary-hover shadow-xs shadow-primary/25 transition disabled:opacity-50 cursor-pointer"
             >
@@ -376,26 +409,53 @@ export const EmailTemplatesPage: React.FC = () => {
 
         {/* Main Split Studio Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Editor & Configuration (7 cols) */}
+          {/* Left Column: Editor & Configuration (6 cols) */}
           <div className="lg:col-span-6 xl:col-span-6 space-y-4">
+            <form
+              id="email-template-form"
+              onSubmit={editorFormik.handleSubmit}
+              noValidate
+              className="space-y-4"
+            >
             {/* Template Identity Card */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label
+                  htmlFor="template-name"
+                  className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5"
+                >
                   Template Display Name
                 </label>
                 <input
+                  id="template-name"
+                  name="name"
                   type="text"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2.5 text-xs font-semibold focus:ring-1 focus:ring-primary focus:outline-none"
+                  value={editorFormik.values.name}
+                  onChange={editorFormik.handleChange}
+                  onBlur={editorFormik.handleBlur}
+                  aria-invalid={Boolean(
+                    editorFormik.touched.name && editorFormik.errors.name,
+                  )}
+                  className={`w-full rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2.5 text-xs font-semibold focus:ring-1 focus:outline-none ${
+                    editorFormik.touched.name && editorFormik.errors.name
+                      ? "border-red-400 focus:ring-red-400"
+                      : "border-slate-200 dark:border-slate-800 focus:ring-primary"
+                  }`}
                   placeholder="e.g. Lead Inbound Welcome"
                 />
+                {editorFormik.touched.name && editorFormik.errors.name && (
+                  <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                    {editorFormik.errors.name}
+                  </p>
+                )}
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  <label
+                    htmlFor="template-subject"
+                    className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                  >
                     Subject Line Template
                   </label>
                   <span className="text-[11px] font-mono text-slate-400">
@@ -403,12 +463,30 @@ export const EmailTemplatesPage: React.FC = () => {
                   </span>
                 </div>
                 <input
+                  id="template-subject"
+                  name="subjectTemplate"
                   type="text"
-                  value={editSubject}
-                  onChange={(e) => setEditSubject(e.target.value)}
-                  className="w-full font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2.5 focus:ring-1 focus:ring-primary focus:outline-none"
+                  value={editorFormik.values.subjectTemplate}
+                  onChange={editorFormik.handleChange}
+                  onBlur={editorFormik.handleBlur}
+                  aria-invalid={Boolean(
+                    editorFormik.touched.subjectTemplate &&
+                      editorFormik.errors.subjectTemplate,
+                  )}
+                  className={`w-full font-mono text-xs rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2.5 focus:ring-1 focus:outline-none ${
+                    editorFormik.touched.subjectTemplate &&
+                    editorFormik.errors.subjectTemplate
+                      ? "border-red-400 focus:ring-red-400"
+                      : "border-slate-200 dark:border-slate-800 focus:ring-primary"
+                  }`}
                   placeholder="e.g. Thank you for contacting Nexora, {{lead.name}}"
                 />
+                {editorFormik.touched.subjectTemplate &&
+                  editorFormik.errors.subjectTemplate && (
+                    <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                      {editorFormik.errors.subjectTemplate}
+                    </p>
+                  )}
               </div>
 
               {/* Merge Variable Tags Pill Bar */}
@@ -511,20 +589,38 @@ export const EmailTemplatesPage: React.FC = () => {
 
                 <span className="text-[11px] text-slate-400 font-mono">
                   {editorTab === "html"
-                    ? `${editHtml.length} characters`
-                    : `${editPlain.length} characters`}
+                    ? `${editorFormik.values.bodyHtmlTemplate.length} characters`
+                    : `${editorFormik.values.bodyPlainTextTemplate.length} characters`}
                 </span>
               </div>
 
               {editorTab === "html" ? (
                 <div>
                   <textarea
+                    id="bodyHtmlTemplate"
+                    name="bodyHtmlTemplate"
                     rows={16}
-                    value={editHtml}
-                    onChange={(e) => setEditHtml(e.target.value)}
-                    className="w-full font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100 p-4 leading-relaxed focus:ring-1 focus:ring-primary focus:outline-none"
+                    value={editorFormik.values.bodyHtmlTemplate}
+                    onChange={editorFormik.handleChange}
+                    onBlur={editorFormik.handleBlur}
+                    aria-invalid={Boolean(
+                      editorFormik.touched.bodyHtmlTemplate &&
+                        editorFormik.errors.bodyHtmlTemplate,
+                    )}
+                    className={`w-full font-mono text-xs rounded-xl border bg-slate-950 text-slate-100 p-4 leading-relaxed focus:ring-1 focus:outline-none ${
+                      editorFormik.touched.bodyHtmlTemplate &&
+                      editorFormik.errors.bodyHtmlTemplate
+                        ? "border-red-400 focus:ring-red-400"
+                        : "border-slate-200 dark:border-slate-800 focus:ring-primary"
+                    }`}
                     placeholder="<!DOCTYPE html><html><body><h1>Hello {{lead.name}}</h1></body></html>"
                   />
+                  {editorFormik.touched.bodyHtmlTemplate &&
+                    editorFormik.errors.bodyHtmlTemplate && (
+                      <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                        {editorFormik.errors.bodyHtmlTemplate}
+                      </p>
+                    )}
                   <p className="text-[11px] text-slate-400 mt-1">
                     Tip: Inline styles and standard responsive table layouts
                     ensure 100% email client compatibility.
@@ -533,15 +629,19 @@ export const EmailTemplatesPage: React.FC = () => {
               ) : (
                 <div>
                   <textarea
+                    id="bodyPlainTextTemplate"
+                    name="bodyPlainTextTemplate"
                     rows={12}
-                    value={editPlain}
-                    onChange={(e) => setEditPlain(e.target.value)}
+                    value={editorFormik.values.bodyPlainTextTemplate}
+                    onChange={editorFormik.handleChange}
+                    onBlur={editorFormik.handleBlur}
                     className="w-full font-mono text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white p-4 leading-relaxed focus:ring-1 focus:ring-primary focus:outline-none"
                     placeholder="Plain text fallback message for text-only email clients..."
                   />
                 </div>
               )}
             </div>
+            </form>
 
             {/* Test Send Dispatch Drawer */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
@@ -570,27 +670,46 @@ export const EmailTemplatesPage: React.FC = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSendTest} className="flex gap-2">
-                <input
-                  type="email"
-                  value={testEmailTo}
-                  onChange={(e) => setTestEmailTo(e.target.value)}
-                  placeholder="recipient@company.com"
-                  required
-                  className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2 text-xs font-medium focus:ring-1 focus:ring-primary focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={sendingTest}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-primary-foreground bg-primary hover:bg-primary-hover shadow-xs shadow-primary/25 transition disabled:opacity-50 cursor-pointer"
-                >
-                  {sendingTest ? (
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Send className="w-3.5 h-3.5" />
+              <form onSubmit={testEmailFormik.handleSubmit} noValidate className="space-y-1.5">
+                <div className="flex gap-2">
+                  <input
+                    id="testEmailTo"
+                    name="toEmail"
+                    type="email"
+                    value={testEmailFormik.values.toEmail}
+                    onChange={testEmailFormik.handleChange}
+                    onBlur={testEmailFormik.handleBlur}
+                    aria-invalid={Boolean(
+                      testEmailFormik.touched.toEmail &&
+                        testEmailFormik.errors.toEmail,
+                    )}
+                    placeholder="recipient@company.com"
+                    className={`flex-1 rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3.5 py-2 text-xs font-medium focus:ring-1 focus:outline-none ${
+                      testEmailFormik.touched.toEmail &&
+                      testEmailFormik.errors.toEmail
+                        ? "border-red-400 focus:ring-red-400"
+                        : "border-slate-200 dark:border-slate-800 focus:ring-primary"
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={sendingTest}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-primary-foreground bg-primary hover:bg-primary-hover shadow-xs shadow-primary/25 transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {sendingTest ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5" />
+                    )}
+                    <span>{sendingTest ? "Sending..." : "Dispatch Test"}</span>
+                  </button>
+                </div>
+                {testEmailFormik.touched.toEmail &&
+                  testEmailFormik.errors.toEmail && (
+                    <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                      {testEmailFormik.errors.toEmail}
+                    </p>
                   )}
-                  <span>{sendingTest ? "Sending..." : "Dispatch Test"}</span>
-                </button>
               </form>
             </div>
           </div>
@@ -600,7 +719,7 @@ export const EmailTemplatesPage: React.FC = () => {
             {/* Mockup Toolbar */}
             <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   Live Email Client Preview
                 </span>

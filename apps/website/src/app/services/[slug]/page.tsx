@@ -34,8 +34,8 @@ interface ServiceDetail {
   category: string;
   tagline: string;
   description: string;
-  heroMetric: string;
-  heroMetricLabel: string;
+  heroMetric?: string;
+  heroMetricLabel?: string;
   deliverables: {
     title: string;
     description: string;
@@ -498,10 +498,8 @@ function getFallbackService(slug: string): ServiceDetail {
     slug,
     title: formattedTitle,
     category: "Digital Growth & Technology",
-    tagline: `Accelerate enterprise performance with bespoke ${formattedTitle} solutions.`,
-    description: `We engineer comprehensive ${formattedTitle} strategies, enterprise execution, and real-time revenue attribution built specifically for scaling businesses.`,
-    heroMetric: "+280%",
-    heroMetricLabel: "Average Commercial Impact",
+    tagline: `Structured ${formattedTitle} execution built for measurable business outcomes.`,
+    description: `We design and implement ${formattedTitle} programs tailored to your audience, conversion goals, and analytics stack.`,
     deliverables: [
       {
         title: `Strategic ${formattedTitle} Architecture`,
@@ -580,11 +578,14 @@ export async function generateMetadata({
     (await getPublicPage(slug, region.code));
 
   if (cmsPage) {
+    const cleanMetaDesc = cmsPage.metaDescription
+      ?.replace(/^Sample content\s*[—-]\s*customize in Admin CMS\.?\s*/i, "")
+      .trim();
     return {
       title: cmsPage.metaTitle || `${cmsPage.title} — Nexora`,
       description:
-        cmsPage.metaDescription ||
-        `Explore enterprise ${cmsPage.title} services by Nexora.`,
+        cleanMetaDesc ||
+        `Explore ${cmsPage.title} services by Nexora.`,
     };
   }
 
@@ -604,16 +605,25 @@ export default async function ServiceDetailPage({
   const { slug } = await params;
   const region = resolveRegion();
 
-  const [siteSettings, headerMenu, cmsPage] = await Promise.all([
+  const [siteSettings, headerMenu, footerMenu, cmsPage] = await Promise.all([
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
     getPublicPage(`services/${slug}`, region.code).then(
       (res) => res || getPublicPage(slug, region.code),
     ),
   ]);
 
+  const rawBlocks = cmsPage?.blocks || [];
+  const isSampleOnlySeed =
+    rawBlocks.length === 1 &&
+    rawBlocks[0]?.type?.toLowerCase() === "hero" &&
+    JSON.stringify(rawBlocks[0]?.content || "")
+      .toLowerCase()
+      .includes("sample content");
+
   // If a full custom CMS page exists in Admin, render its dynamic blocks!
-  if (cmsPage && cmsPage.blocks && cmsPage.blocks.length > 0) {
+  if (rawBlocks.length > 0 && !isSampleOnlySeed) {
     return (
       <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
         <Header
@@ -623,11 +633,11 @@ export default async function ServiceDetailPage({
         />
         <main className="flex-1">
           <BlockRenderer
-            blocks={cmsPage.blocks}
+            blocks={rawBlocks}
             userRegion={region.code}
           />
         </main>
-        <Footer settings={siteSettings} />
+        <Footer settings={siteSettings} menu={footerMenu} />
       </div>
     );
   }
@@ -681,20 +691,22 @@ export default async function ServiceDetailPage({
                 {service.description}
               </p>
 
-              {/* Impact Metric Bar */}
-              <div className="inline-flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-                <div className="p-3 rounded-xl bg-primary/20 text-primary border border-primary/30">
-                  <TrendingUp className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-black text-white">
-                    {service.heroMetric}
+              {/* Impact Metric Bar (only when verified metric is configured) */}
+              {service.heroMetric && (
+                <div className="inline-flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                  <div className="p-3 rounded-xl bg-primary/20 text-primary border border-primary/30">
+                    <TrendingUp className="w-6 h-6" />
                   </div>
-                  <div className="text-xs text-slate-300 font-medium">
-                    {service.heroMetricLabel}
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-black text-white">
+                      {service.heroMetric}
+                    </div>
+                    <div className="text-xs text-slate-300 font-medium">
+                      {service.heroMetricLabel}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -834,7 +846,7 @@ export default async function ServiceDetailPage({
               Ready to Accelerate Your Pipeline?
             </h2>
             <p className="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-              Get an actionable, tailored marketing diagnostic for {service.title} within 48 hours.
+              Request a consultation to explore a tailored {service.title} roadmap for your business.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Link
@@ -855,7 +867,7 @@ export default async function ServiceDetailPage({
         </section>
       </main>
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

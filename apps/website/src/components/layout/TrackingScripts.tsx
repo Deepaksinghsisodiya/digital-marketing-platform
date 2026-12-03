@@ -1,26 +1,46 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  sanitizeTrackingCodes,
+  type TrackingCodesConfig,
+} from "./trackingValidation";
 
-export interface TrackingCodesConfig {
-  searchConsoleVerification?: string;
-  gtmContainerId?: string;
-  gaMeasurementId?: string;
-  metaPixelId?: string;
-  linkedInPartnerId?: string;
-  clarityId?: string;
-  hotjarSiteId?: string;
-}
+export type { TrackingCodesConfig };
 
 interface TrackingScriptsProps {
   codes: TrackingCodesConfig;
 }
 
+type WindowWithTracking = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+  clarity?: ((...args: unknown[]) => void) & { q?: unknown[] };
+  fbq?: ((...args: unknown[]) => void) & {
+    callMethod?: (...args: unknown[]) => void;
+    queue?: unknown[];
+    push?: (...args: unknown[]) => void;
+    loaded?: boolean;
+    version?: string;
+  };
+  _fbq?: unknown;
+  _linkedin_partner_id?: string;
+  _linkedin_data_partner_ids?: string[];
+  lintrk?: ((a: string, b: unknown) => void) & { q?: unknown[] };
+  hj?: ((...args: unknown[]) => void) & { q?: unknown[] };
+  _hjSettings?: { hjid: number; hjsv: number };
+};
+
 export const TrackingScripts: React.FC<TrackingScriptsProps> = ({ codes }) => {
-  const [consent, setConsent] = useState<{ analytics: boolean; marketing: boolean }>({
+  const [consent, setConsent] = useState<{
+    analytics: boolean;
+    marketing: boolean;
+  }>({
     analytics: false,
     marketing: false,
   });
+
+  const validCodes = useMemo(() => sanitizeTrackingCodes(codes), [codes]);
 
   useEffect(() => {
     const checkConsent = () => {
@@ -43,105 +63,181 @@ export const TrackingScripts: React.FC<TrackingScriptsProps> = ({ codes }) => {
     const handleConsentUpdate = () => checkConsent();
     window.addEventListener("nexora_cookie_consent_updated", handleConsentUpdate);
     return () => {
-      window.removeEventListener("nexora_cookie_consent_updated", handleConsentUpdate);
+      window.removeEventListener(
+        "nexora_cookie_consent_updated",
+        handleConsentUpdate,
+      );
     };
   }, []);
 
-  // 1. Google Tag Manager & Google Analytics 4 (Analytics Consent Gated)
+  // 1. Google Tag Manager, GA4, Microsoft Clarity & Hotjar (Analytics Consent Gated)
   useEffect(() => {
     if (!consent.analytics) return;
+    const win = window as unknown as WindowWithTracking;
 
     // GTM
-    if (codes.gtmContainerId && !document.getElementById("nexora-gtm-script")) {
+    if (
+      validCodes.gtmContainerId &&
+      !document.getElementById("nexora-gtm-script")
+    ) {
+      win.dataLayer = win.dataLayer || [];
+      win.dataLayer.push({
+        "gtm.start": new Date().getTime(),
+        event: "gtm.js",
+      });
       const gtmScript = document.createElement("script");
       gtmScript.id = "nexora-gtm-script";
       gtmScript.async = true;
-      gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${codes.gtmContainerId}`;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(validCodes.gtmContainerId)}`;
       document.head.appendChild(gtmScript);
     }
 
     // GA4
-    if (codes.gaMeasurementId && !document.getElementById("nexora-ga4-script")) {
+    if (
+      validCodes.gaMeasurementId &&
+      !document.getElementById("nexora-ga4-script")
+    ) {
+      win.dataLayer = win.dataLayer || [];
+      if (typeof win.gtag !== "function") {
+        win.gtag = function gtag() {
+          win.dataLayer?.push(arguments);
+        };
+      }
+      win.gtag("js", new Date());
+      win.gtag("config", validCodes.gaMeasurementId, { anonymize_ip: true });
+
       const gaScript = document.createElement("script");
       gaScript.id = "nexora-ga4-script";
       gaScript.async = true;
-      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${codes.gaMeasurementId}`;
+      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(validCodes.gaMeasurementId)}`;
       document.head.appendChild(gaScript);
-
-      const inlineScript = document.createElement("script");
-      inlineScript.id = "nexora-ga4-inline";
-      inlineScript.textContent = `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', '${codes.gaMeasurementId}', { anonymize_ip: true });
-      `;
-      document.head.appendChild(inlineScript);
     }
 
     // Microsoft Clarity
-    if (codes.clarityId && !document.getElementById("nexora-clarity-script")) {
+    if (
+      validCodes.clarityId &&
+      !document.getElementById("nexora-clarity-script")
+    ) {
+      if (typeof win.clarity !== "function") {
+        const clarityFn = function (...args: unknown[]) {
+          clarityFn.q = clarityFn.q || [];
+          clarityFn.q.push(args);
+        } as NonNullable<WindowWithTracking["clarity"]>;
+        clarityFn.q = [];
+        win.clarity = clarityFn;
+      }
+
       const clarityScript = document.createElement("script");
       clarityScript.id = "nexora-clarity-script";
       clarityScript.async = true;
-      clarityScript.textContent = `
-        (function(c,l,a,r,i,t,y){
-          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "${codes.clarityId}");
-      `;
+      clarityScript.src = `https://www.clarity.ms/tag/${encodeURIComponent(validCodes.clarityId)}`;
       document.head.appendChild(clarityScript);
     }
-  }, [consent.analytics, codes.gtmContainerId, codes.gaMeasurementId, codes.clarityId]);
+
+    // Hotjar
+    if (
+      validCodes.hotjarSiteId &&
+      !document.getElementById("nexora-hotjar-script")
+    ) {
+      const hjIdNum = Number(validCodes.hotjarSiteId);
+      if (Number.isInteger(hjIdNum)) {
+        if (typeof win.hj !== "function") {
+          const hjFn = function (...args: unknown[]) {
+            hjFn.q = hjFn.q || [];
+            hjFn.q.push(args);
+          } as NonNullable<WindowWithTracking["hj"]>;
+          hjFn.q = [];
+          win.hj = hjFn;
+        }
+        win._hjSettings = { hjid: hjIdNum, hjsv: 6 };
+
+        const hjScript = document.createElement("script");
+        hjScript.id = "nexora-hotjar-script";
+        hjScript.async = true;
+        hjScript.src = `https://static.hotjar.com/c/hotjar-${encodeURIComponent(validCodes.hotjarSiteId)}.js?sv=6`;
+        document.head.appendChild(hjScript);
+      }
+    }
+  }, [
+    consent.analytics,
+    validCodes.gtmContainerId,
+    validCodes.gaMeasurementId,
+    validCodes.clarityId,
+    validCodes.hotjarSiteId,
+  ]);
 
   // 2. Meta Pixel & LinkedIn Partner (Marketing Consent Gated)
   useEffect(() => {
     if (!consent.marketing) return;
+    const win = window as unknown as WindowWithTracking;
 
     // Meta Pixel
-    if (codes.metaPixelId && !document.getElementById("nexora-meta-pixel")) {
+    if (
+      validCodes.metaPixelId &&
+      !document.getElementById("nexora-meta-pixel")
+    ) {
+      if (typeof win.fbq !== "function") {
+        const fbqFn = function (...args: unknown[]) {
+          if (fbqFn.callMethod) {
+            fbqFn.callMethod(...args);
+          } else {
+            fbqFn.queue = fbqFn.queue || [];
+            fbqFn.queue.push(args);
+          }
+        } as NonNullable<WindowWithTracking["fbq"]>;
+        fbqFn.push = fbqFn;
+        fbqFn.loaded = true;
+        fbqFn.version = "2.0";
+        fbqFn.queue = [];
+        win.fbq = fbqFn;
+        if (!win._fbq) {
+          win._fbq = fbqFn;
+        }
+      }
+      win.fbq("init", validCodes.metaPixelId);
+      win.fbq("track", "PageView");
+
       const metaScript = document.createElement("script");
       metaScript.id = "nexora-meta-pixel";
-      metaScript.textContent = `
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '${codes.metaPixelId}');
-        fbq('track', 'PageView');
-      `;
+      metaScript.async = true;
+      metaScript.src = "https://connect.facebook.net/en_US/fbevents.js";
       document.head.appendChild(metaScript);
     }
 
     // LinkedIn Insight Tag
-    if (codes.linkedInPartnerId && !document.getElementById("nexora-linkedin-script")) {
+    if (
+      validCodes.linkedInPartnerId &&
+      !document.getElementById("nexora-linkedin-script")
+    ) {
+      win._linkedin_partner_id = validCodes.linkedInPartnerId;
+      win._linkedin_data_partner_ids = win._linkedin_data_partner_ids || [];
+      if (
+        !win._linkedin_data_partner_ids.includes(validCodes.linkedInPartnerId)
+      ) {
+        win._linkedin_data_partner_ids.push(validCodes.linkedInPartnerId);
+      }
+
+      if (typeof win.lintrk !== "function") {
+        const lintrkFn = function (a: string, b: unknown) {
+          lintrkFn.q = lintrkFn.q || [];
+          lintrkFn.q.push([a, b]);
+        } as NonNullable<WindowWithTracking["lintrk"]>;
+        lintrkFn.q = [];
+        win.lintrk = lintrkFn;
+      }
+
       const liScript = document.createElement("script");
       liScript.id = "nexora-linkedin-script";
-      liScript.textContent = `
-        _linkedin_partner_id = "${codes.linkedInPartnerId}";
-        window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
-        window._linkedin_data_partner_ids.push(_linkedin_partner_id);
-        (function(l) {
-          if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
-          window.lintrk.q=[]}
-          var s = document.getElementsByTagName("script")[0];
-          var b = document.createElement("script");
-          b.type = "text/javascript";b.async = true;
-          b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
-          s.parentNode.insertBefore(b, s);
-        })(window.lintrk);
-      `;
+      liScript.type = "text/javascript";
+      liScript.async = true;
+      liScript.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
       document.head.appendChild(liScript);
     }
-  }, [consent.marketing, codes.metaPixelId, codes.linkedInPartnerId]);
+  }, [
+    consent.marketing,
+    validCodes.metaPixelId,
+    validCodes.linkedInPartnerId,
+  ]);
 
   return null;
 };

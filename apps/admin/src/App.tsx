@@ -158,12 +158,6 @@ export function App() {
                 <Route path="/clients" element={<ClientsPage />} />
               </Route>
 
-              {/* Redirect /tasks to /clients */}
-              <Route
-                path="/tasks"
-                element={<Navigate to="/clients" replace />}
-              />
-
               {/* Email Templates & Outbox - Guarded by settings.view */}
               <Route
                 element={<ProtectedRoute requiredPermission="settings.view" />}

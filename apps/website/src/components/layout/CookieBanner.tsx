@@ -73,11 +73,11 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
 
   useEffect(() => {
     const existing = getStoredConsent();
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
     if (!existing) {
       // First-time visitor: show banner after small delay for smooth page entry
-      const timer = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(timer);
+      timer = setTimeout(() => setVisible(true), 800);
     } else {
       // Restore previous choices into state
       setAnalyticsEnabled(Boolean(existing.analytics));
@@ -92,6 +92,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
 
     window.addEventListener("nexora_open_cookie_preferences", openListener);
     return () => {
+      if (timer) clearTimeout(timer);
       window.removeEventListener("nexora_open_cookie_preferences", openListener);
     };
   }, []);
@@ -138,9 +139,9 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
   return (
     <div
       role="dialog"
-      aria-live="polite"
-      aria-label="Cookie and Privacy Consent"
-      className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:max-w-lg z-50 rounded-2xl border border-slate-200/90 bg-card/95 backdrop-blur-2xl p-5 sm:p-6 shadow-2xl text-slate-800 animate-in fade-in slide-in-from-bottom-4 duration-300 ring-1 ring-slate-900/5"
+      aria-labelledby="cookie-banner-title"
+      aria-describedby="cookie-banner-desc"
+      className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:max-w-lg z-40 rounded-2xl border border-slate-200/90 bg-card/95 backdrop-blur-2xl p-5 sm:p-6 shadow-2xl text-slate-800 animate-in fade-in slide-in-from-bottom-4 duration-300 ring-1 ring-slate-900/5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
@@ -148,10 +149,10 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
             <Cookie className="w-5 h-5 text-primary" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <h2 id="cookie-banner-title" className="text-sm font-bold text-slate-900 flex items-center gap-2">
               {title}
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
+            </h2>
+            <p id="cookie-banner-desc" className="text-xs text-slate-600 leading-relaxed font-normal">
               {message}
             </p>
           </div>
@@ -161,7 +162,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
           type="button"
           onClick={handleDecline}
           aria-label="Close cookie banner"
-          className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition shrink-0 cursor-pointer"
+          className="text-slate-500 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="w-4 h-4" />
         </button>
@@ -172,7 +173,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
         <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] animate-in fade-in duration-200">
           <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <span className="font-bold text-slate-900 block">Essential</span>
-            <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
+            <span className="text-[10px] text-primary font-semibold flex items-center gap-1 mt-0.5">
               <Check className="w-3 h-3" /> Always Active
             </span>
           </div>
@@ -184,7 +185,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
                 type="checkbox"
                 checked={analyticsEnabled}
                 onChange={(e) => setAnalyticsEnabled(e.target.checked)}
-                className="accent-emerald-600 rounded cursor-pointer"
+                className="accent-primary w-4 h-4 rounded cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
             <span className="text-[10px] text-slate-500 block mt-0.5">
@@ -199,7 +200,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
                 type="checkbox"
                 checked={marketingEnabled}
                 onChange={(e) => setMarketingEnabled(e.target.checked)}
-                className="accent-emerald-600 rounded cursor-pointer"
+                className="accent-primary w-4 h-4 rounded cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
             <span className="text-[10px] text-slate-500 block mt-0.5">
@@ -214,14 +215,14 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
         <div className="flex items-center gap-3">
           <Link
             href="/cookies"
-            className="text-[11px] text-slate-500 hover:text-slate-900 underline underline-offset-2 font-medium"
+            className="text-[11px] text-slate-600 hover:text-slate-900 underline underline-offset-2 font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
             Cookie Policy
           </Link>
           <button
             type="button"
             onClick={() => setShowPreferences(!showPreferences)}
-            className="text-[11px] text-primary hover:text-primary-hover font-bold underline underline-offset-2 cursor-pointer"
+            className="text-[11px] text-primary hover:text-primary-hover font-bold underline underline-offset-2 cursor-pointer rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
             {showPreferences ? "Hide Options" : "Customize"}
           </button>
@@ -232,7 +233,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
             <button
               type="button"
               onClick={handleSaveCustom}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               Save Choices
             </button>
@@ -240,7 +241,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
             <button
               type="button"
               onClick={handleDecline}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               Essential Only
             </button>
@@ -251,7 +252,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({
             onClick={handleAcceptAll}
             variant="default"
             size="sm"
-            className="bg-primary hover:bg-primary-hover text-white font-bold text-xs px-4 py-1.5 cursor-pointer shadow-sm"
+            className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs px-4 py-1.5 cursor-pointer shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Accept All
           </Button>

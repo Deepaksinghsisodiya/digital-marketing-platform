@@ -114,6 +114,7 @@ export interface UpdateSiteSettingsRequest {
   logoUrl?: string | null;
   faviconMediaId?: string | null;
   faviconUrl?: string | null;
+  clearFavicon?: boolean;
   versionToken: string;
   smtpHost?: string | null;
   smtpPort?: number | null;
@@ -134,6 +135,72 @@ export interface UpdateSiteSettingsRequest {
   webhookSecretConfigured?: boolean;
   customDomain?: string | null;
   sslStatus?: string | null;
+}
+
+export interface SiteSectionVisibility {
+  // Homepage section flags (website page.tsx keys)
+  showHero?: boolean;
+  showLogos?: boolean;
+  showProcess?: boolean;
+  showMetricsBar?: boolean;
+  showCapabilitiesGrid?: boolean;
+  showCaseStudies?: boolean;
+  showTestimonials?: boolean;
+  showComparison?: boolean;
+  showPricing?: boolean;
+  showRoiCalculator?: boolean;
+  showFaq?: boolean;
+  showCtaBanner?: boolean;
+  showBlogInsights?: boolean;
+  // Alias / PROJECT.md IC #2 section flags
+  showStats?: boolean;
+  showServices?: boolean;
+  showCta?: boolean;
+  showBento?: boolean;
+  // 404 & global widgets
+  notFoundTitle?: string | null;
+  notFoundMessage?: string | null;
+  showWhatsAppWidget?: boolean;
+  showMobileStickyBar?: boolean;
+  showCookieBanner?: boolean;
+  cookieBannerTitle?: string | null;
+  cookieBannerMessage?: string | null;
+  // Maintenance mode
+  maintenanceMode?: boolean;
+  maintenanceTitle?: string | null;
+  maintenanceMessage?: string | null;
+  maintenanceEta?: string | null;
+  maintenanceStartAtUtc?: string | null;
+  maintenanceEndAtUtc?: string | null;
+  // Footer & SEO defaults
+  footerDescription?: string | null;
+  businessHours?: string | null;
+  copyrightText?: string | null;
+  defaultOgImageUrl?: string | null;
+  robotsDisallowPaths?: string | null;
+}
+
+export interface SiteThemeTokens {
+  presetKey?: string;
+  presetId?: string;
+  navyColor?: string;
+  primaryColor?: string;
+  primaryHoverColor?: string;
+  accentColor?: string;
+  backgroundColor?: string;
+  surfaceColor?: string;
+  headingColor?: string;
+  bodyColor?: string;
+  borderColor?: string;
+  footerColor?: string;
+  headingFont?: string;
+  bodyFont?: string;
+  radiusScale?: string;
+  animationMode?: "full" | "reduced" | "off" | string;
+  animation?: {
+    enabled?: boolean;
+    speed?: string;
+  };
 }
 
 export interface RedirectRule {
@@ -160,7 +227,7 @@ export interface TestSmtpConnectionRequest {
 // Dynamic Pipeline & Regions
 export interface PipelineStage {
   id: string;
-  category: "Lead" | "Client" | "Task" | string;
+  category: "Lead" | "Client" | string;
   stageKey: string;
   value: number;
   displayName: string;
@@ -345,6 +412,8 @@ export interface LeadDetail {
   createdAtUtc: string;
   updatedAtUtc?: string | null;
   convertedToClientId?: string | null;
+  nextFollowUpAtUtc?: string | null;
+  followUpNote?: string | null;
   activities: LeadActivityDto[];
 }
 
@@ -395,7 +464,8 @@ export interface ClientSummary {
   primaryContactName?: string | null;
   primaryContactTitle?: string | null;
   website?: string | null;
-  activeTasksCount: number;
+  /** @deprecated Removed from backend; kept optional until M3-4 cleans ClientsPage CSV export */
+  activeTasksCount?: number;
   createdAtUtc: string;
 }
 
@@ -412,10 +482,11 @@ export interface ClientDetail {
   billingAddress?: string | null;
   taxId?: string | null;
   notes?: string | null;
+  portalEnabled?: boolean;
+  portalToken?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
   contacts: ContactDto[];
-  tasks: TaskItemDto[];
   activities: ClientActivityDto[];
 }
 
@@ -461,53 +532,100 @@ export interface ClientActivityDto {
   createdAtUtc: string;
 }
 
-export enum TaskItemStatus {
-  Pending = 1,
-  InProgress = 2,
-  Completed = 3,
-  Cancelled = 4,
+export interface DashboardAnalyticsDto {
+  startDateUtc: string;
+  endDateUtc: string;
+  funnel: {
+    total: number;
+    new: number;
+    inProgress: number;
+    contacted: number;
+    qualified: number;
+    closed: number;
+  };
+  qualificationRate: number;
+  velocitySeries: Array<{
+    label: string;
+    leads: number;
+    qualified: number;
+  }>;
+  sourceBreakdown: Array<{
+    source: string;
+    count: number;
+  }>;
 }
 
-export enum TaskPriority {
-  Low = 1,
-  Medium = 2,
-  High = 3,
-  Urgent = 4,
-}
-
-export interface TaskItemDto {
+export interface AdminFormDefinitionDto {
   id: string;
+  formKey: string;
+  name: string;
+  title?: string | null;
+  description?: string | null;
+  schemaJson?: string;
+  settingsJson?: string;
+  fieldsJson?: string;
+  isActive: boolean;
+  createdAtUtc?: string;
+  updatedAtUtc?: string | null;
+}
+
+export interface SaveAdminFormRequest {
+  id?: string;
+  formKey: string;
+  name: string;
+  title?: string | null;
+  description?: string | null;
+  schemaJson?: string;
+  settingsJson?: string;
+  fieldsJson?: string;
+  isActive?: boolean;
+}
+
+export interface ClientMilestoneDto {
+  id: string;
+  clientId: string;
   title: string;
   description?: string | null;
-  dueDateUtc?: string | null;
-  priority: number;
   status: number;
-  clientId?: string | null;
-  clientName?: string | null;
-  assignedUserId?: string | null;
-  assignedToUserId?: string | null;
-  assignedUserEmail?: string | null;
-  isOverdue: boolean;
-  createdAtUtc: string;
+  dueDateUtc?: string | null;
   completedAtUtc?: string | null;
+  createdAtUtc: string;
+  updatedAtUtc?: string | null;
 }
 
-export interface CreateTaskRequest {
-  clientId?: string | null;
+export interface CreateClientMilestoneRequest {
+  clientId: string;
   title: string;
-  description?: string | null;
-  dueDateUtc?: string | null;
-  priority?: number;
-  assignedUserId?: string | null;
+  description?: string;
+  status?: number;
+  dueDateUtc?: string;
 }
 
-export interface UpdateTaskRequest {
-  title?: string;
-  description?: string | null;
-  dueDateUtc?: string | null;
-  priority?: number;
-  status?: number;
-  assignedUserId?: string | null;
+export interface ClientDocumentDto {
+  id: string;
+  clientId: string;
+  title: string;
+  fileUrl: string;
+  category?: string | null;
+  fileSizeBytes: number;
+  uploadedByUserId?: string | null;
+  createdAtUtc: string;
+  updatedAtUtc?: string | null;
+}
+
+export interface CreateClientDocumentRequest {
+  clientId: string;
+  title: string;
+  fileUrl: string;
+  category?: string;
+  fileSizeBytes?: number;
+}
+
+export interface ClientPortalLinkDto {
+  id: string;
+  portalEnabled: boolean;
+  portalToken?: string | null;
+  portalPath?: string | null;
 }
 
 // Email & Outbox Types

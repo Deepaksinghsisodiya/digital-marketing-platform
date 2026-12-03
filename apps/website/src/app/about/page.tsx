@@ -15,11 +15,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const region = resolveRegion();
   const cmsPage = await getPublicPage("about", region.code);
   if (cmsPage) {
+    const cleanMetaDesc = cmsPage.metaDescription
+      ?.replace(/^Sample content\s*[—-]\s*customize in Admin CMS\.?\s*/i, "")
+      .trim();
     return {
       title: cmsPage.metaTitle || cmsPage.title || "About Nexora — Enterprise Digital Marketing Platform",
       description:
-        cmsPage.metaDescription ||
-        "Learn about Nexora's mission, leadership, engineered growth framework, and multi-region marketing infrastructure.",
+        cleanMetaDesc ||
+        "Learn about Nexora's mission, capabilities, and digital growth engineering framework.",
       alternates: { canonical: cmsPage.canonicalUrl || undefined },
       robots: cmsPage.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     };
@@ -34,58 +37,66 @@ export async function generateMetadata(): Promise<Metadata> {
 const VALUES = [
   {
     icon: Target,
-    title: "Deterministic Attribution",
+    title: "Measurable Attribution",
     description:
-      "We replace ambiguous vanity metrics with auditable, revenue-linked pipeline attribution.",
+      "We focus on clear, auditable analytics that connect marketing channels directly to qualified business inquiries.",
   },
   {
     icon: Zap,
     title: "Engineering-First Velocity",
     description:
-      "High-speed modern tech stacks (Next.js 15, Minimal APIs) engineered for sub-second Core Web Vitals.",
+      "Modern web stacks built with Next.js and clean APIs for fast page loads, reliability, and strong Core Web Vitals.",
   },
   {
     icon: Globe2,
-    title: "Multi-Region Governance",
+    title: "Regional Adaptability",
     description:
-      "Seamless commercial campaigns tailored to regulatory frameworks across India (DPDP Act) and the US (GDPR/CCPA).",
+      "Campaigns, messaging, and consent workflows tailored to the markets and audiences your business serves.",
   },
   {
     icon: ShieldCheck,
-    title: "Honesty & Zero-Fabrication",
+    title: "Transparency & Clarity",
     description:
-      "Truth in data, verified performance figures, and client trust built upon verifiable telemetry.",
+      "Straightforward reporting, honest deliverables, and collaborative communication at every stage of engagement.",
   },
 ];
 
-const LEADERSHIP = [
+const CAPABILITIES = [
   {
-    name: "Enterprise Growth Squad",
-    role: "Full-Funnel Acquisition",
-    bio: "Senior specialists leading commercial intent SEO, programmatic paid search, and high-yield paid social.",
+    name: "Performance & Search Growth",
+    role: "Acquisition Strategy",
+    bio: "Technical SEO, content strategy, and targeted paid search and social campaigns designed to capture high-intent demand.",
   },
   {
-    name: "Conversion Engineering Team",
+    name: "Web & Conversion Engineering",
     role: "Architecture & CRO",
-    bio: "Full-stack software engineers and CRO researchers optimizing funnel performance and technical web vitals.",
+    bio: "Fast, responsive websites, landing pages, and conversion optimization focused on turning visitors into qualified leads.",
   },
   {
-    name: "Client Success & Operations",
-    role: "Strategic Account Leadership",
-    bio: "Dedicated account leads ensuring strict SLA compliance, weekly pipeline audits, and seamless CRM integrations.",
+    name: "Automation & CRM Operations",
+    role: "Systems Integration",
+    bio: "Structured lead routing, CRM integrations, and workflow automation that keep sales and marketing aligned.",
   },
 ];
 
 export default async function AboutPage() {
   const region = resolveRegion();
 
-  const [cmsPage, siteSettings, headerMenu] = await Promise.all([
+  const [cmsPage, siteSettings, headerMenu, footerMenu] = await Promise.all([
     getPublicPage("about", region.code),
     getPublicSiteSettings(),
     getPublicMenu("header", region.code),
+    getPublicMenu("footer", region.code),
   ]);
 
-  const hasCmsBlocks = cmsPage?.blocks && cmsPage.blocks.length > 0;
+  const rawBlocks = cmsPage?.blocks || [];
+  const isSampleOnlySeed =
+    rawBlocks.length === 1 &&
+    rawBlocks[0]?.type?.toLowerCase() === "hero" &&
+    JSON.stringify(rawBlocks[0]?.content || "")
+      .toLowerCase()
+      .includes("sample content");
+  const hasFullCmsBlocks = rawBlocks.length > 1 || (rawBlocks.length === 1 && !isSampleOnlySeed && rawBlocks[0]?.type?.toLowerCase() !== "hero");
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-foreground">
@@ -95,51 +106,66 @@ export default async function AboutPage() {
         menu={headerMenu}
       />
 
-      {hasCmsBlocks ? (
+      {hasFullCmsBlocks ? (
         <main className="flex-1">
-          <BlockRenderer blocks={cmsPage.blocks} userRegion={region.code} />
+          <BlockRenderer blocks={rawBlocks} userRegion={region.code} />
         </main>
       ) : (
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="py-20 sm:py-28 bg-white text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
+        <section className="py-16 sm:py-20 bg-white text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-primary/10 blur-[150px] rounded-full pointer-events-none"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[300px] bg-primary/8 blur-[140px] rounded-full pointer-events-none"
           />
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <Badge variant="accent">Enterprise Agency Infrastructure</Badge>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 max-w-4xl mx-auto leading-tight">
-              Pioneering Data-Driven Growth at Global Scale
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+            <Badge variant="accent">About {siteSettings?.companyName || "Nexora"}</Badge>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight font-heading">
+              Digital Marketing &amp; Technology Built for Measurable Growth
             </h1>
-            <p className="text-slate-600 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
-              Nexora combines enterprise software engineering, deterministic revenue attribution,
-              and programmatic campaign execution to accelerate pipeline velocity for ambitious organizations.
+            <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+              {siteSettings?.companyName || "Nexora"} brings together performance marketing, modern web engineering,
+              and practical automation to help businesses build reliable digital acquisition systems.
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm shadow-sm transition-all"
+              >
+                <span>Let&apos;s Talk</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-sm transition-all"
+              >
+                <span>Explore Services</span>
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* Core Values */}
-        <section className="py-20 bg-slate-50 border-y border-slate-200">
+        <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow="Our Guiding Principles"
               title="Built on Engineering Precision"
               highlight="Engineering"
-              description="How we approach client growth with verifiable methodology rather than speculative agency hype."
+              description="How we approach client growth with clear methodology and verifiable execution."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
               {VALUES.map((val) => {
                 const Icon = val.icon;
                 return (
                   <div
                     key={val.title}
-                    className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
+                    className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md transition-shadow"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                      <Icon className="w-6 h-6" />
+                    <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5">
+                      <Icon className="w-5 h-5" />
                     </div>
                     <h3 className="text-lg font-bold text-slate-900 mb-2">
                       {val.title}
@@ -154,21 +180,21 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* Leadership & Teams */}
-        <section className="py-20 bg-white">
+        {/* Core Capabilities */}
+        <section className="py-16 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Cross-Functional Squads"
-              title="Autonomous Growth Teams"
-              highlight="Autonomous"
-              description="Multi-disciplinary squads dedicated to specific commercial milestones and rapid pipeline delivery."
+              eyebrow="How We Operate"
+              title="Integrated Digital Capabilities"
+              highlight="Integrated"
+              description="Cross-functional specialists working across acquisition, web engineering, and marketing operations."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-              {LEADERSHIP.map((item) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+              {CAPABILITIES.map((item) => (
                 <div
                   key={item.name}
-                  className="p-8 rounded-2xl bg-slate-50 border border-slate-200 hover:border-primary/40 transition-colors"
+                  className="p-7 rounded-2xl bg-slate-50 border border-slate-200 hover:border-primary/40 transition-colors"
                 >
                   <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4">
                     {item.role}
@@ -187,17 +213,17 @@ export default async function AboutPage() {
 
         {/* Bottom CTA */}
         <section className="py-16 bg-slate-50 text-slate-900 border-t border-slate-200 text-center">
-          <div className="max-w-4xl mx-auto px-4 space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-950">
-              Ready to Partner with Nexora?
+          <div className="max-w-4xl mx-auto px-4 space-y-5">
+            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 font-heading">
+              Ready to Partner with {siteSettings?.companyName || "Nexora"}?
             </h2>
             <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
-              Schedule an executive consultation to discover how our engineering-first marketing framework elevates your customer acquisition.
+              Schedule a consultation to discuss your digital marketing goals, website architecture, and growth roadmap.
             </p>
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-sm shadow-lg shadow-primary/25 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm shadow-sm transition-all"
               >
                 <span>Schedule Strategy Session</span>
                 <ArrowRight className="w-4 h-4" />
@@ -208,7 +234,7 @@ export default async function AboutPage() {
       </main>
       )}
 
-      <Footer settings={siteSettings} />
+      <Footer settings={siteSettings} menu={footerMenu} />
     </div>
   );
 }

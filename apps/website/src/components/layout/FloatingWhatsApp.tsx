@@ -33,14 +33,10 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
       onClick={() => trackWhatsAppClick("floating_whatsapp_widget")}
-      className="hidden sm:inline-flex fixed bottom-6 right-6 z-40 items-center gap-2.5 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xl shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:scale-105 active:scale-95 transition-all duration-200 border border-emerald-400/30 group"
+      className="hidden sm:inline-flex fixed bottom-6 right-6 z-30 items-center gap-2.5 px-4 py-3 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs shadow-xl shadow-primary/30 hover:shadow-primary/45 hover:scale-105 active:scale-95 transition-all duration-200 border border-primary/30 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
-      <span className="relative flex h-2.5 w-2.5">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
-      </span>
-      <MessageSquare className="w-4 h-4 fill-white" />
-      <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap">
+      <MessageSquare className="w-4 h-4" />
+      <span className="max-w-0 overflow-hidden group-hover:max-w-xs group-focus-visible:max-w-xs transition-all duration-300 whitespace-nowrap">
         Chat on WhatsApp
       </span>
     </a>

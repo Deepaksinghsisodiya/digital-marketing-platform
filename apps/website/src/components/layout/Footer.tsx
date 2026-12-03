@@ -106,9 +106,7 @@ export const Footer: React.FC<{
   const bookingUrl = settings?.bookingUrl || "/book-a-call";
 
   const apiBase =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5201";
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
   const rawLogo =
     settings?.logoUrl ||
     (settings?.logoMediaId
@@ -221,32 +219,46 @@ export const Footer: React.FC<{
     isRealValue(url),
   );
 
+  const activeFooterMenu = menu ?? dynamicFooterMenu;
+  const sortedMenuItems = activeFooterMenu?.items
+    ? [...activeFooterMenu.items]
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((item) => ({
+          ...item,
+          children: [...(item.children || [])].sort(
+            (a, b) => a.displayOrder - b.displayOrder,
+          ),
+        }))
+    : [];
+  const columnItems = sortedMenuItems.filter((i) => i.children.length > 0);
+  const flatItems = sortedMenuItems.filter((i) => i.children.length === 0);
+
   return (
-    <footer className="border-t border-slate-200 bg-slate-50/90 text-slate-600 text-xs relative overflow-hidden">
+    <footer className="border-t border-white/15 bg-[var(--nexora-footer-bg)] text-slate-300 text-xs relative overflow-hidden pb-16 sm:pb-0">
       {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/3 w-[500px] h-[250px] bg-primary/10 blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute top-0 left-1/3 w-[500px] h-[250px] bg-primary/15 blur-[130px] rounded-full pointer-events-none" />
 
       {/* Top Pre-Footer Conversion Strip */}
-      <div className="border-b border-slate-200/80 bg-white/80 backdrop-blur-xs relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+      <div className="border-b border-white/15 bg-white/5 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
               Ready to build predictable revenue?
-            </h3>
-            <p className="text-xs text-slate-500">
+            </h2>
+            <p className="text-xs text-slate-300">
               Partner with {companyName} for auditable acquisition, CRO, and full-funnel growth.
             </p>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/free-audit"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:text-primary transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 px-4 py-2 text-xs font-bold text-white transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               Free Growth Audit
             </Link>
             <Link
               href={bookingUrl}
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/20 transition-all group"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
             >
               <span>Book a Strategy Call</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -258,54 +270,64 @@ export const Footer: React.FC<{
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10 relative z-10">
         {/* Brand & Corporate Column (Span 2) */}
         <div className="space-y-4 col-span-2 lg:col-span-2">
-          <Link href="/" className="inline-flex items-center gap-2.5 group" aria-label={`${companyName} Home`}>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 group rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label={`${companyName} Home`}
+          >
             {logoUrl && !logoError ? (
               <img
                 src={logoUrl}
                 alt={companyName}
                 onError={() => setLogoError(true)}
-                className="w-9 h-9 object-contain rounded-xl bg-white border border-slate-200 p-1 shadow-2xs"
+                className="w-9 h-9 object-contain rounded-xl bg-white border border-white/20 p-1 shadow-2xs"
               />
             ) : (
-              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-black text-base shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-sm">
                 {companyName.charAt(0).toUpperCase()}
               </div>
             )}
-            <span className="font-black text-slate-900 text-base tracking-tight group-hover:text-primary transition-colors">
+            <span className="font-bold text-white text-base tracking-tight group-hover:text-blue-300 transition-colors">
               {companyName}
             </span>
           </Link>
 
-          <p className="text-slate-600 text-xs leading-relaxed max-w-sm">
+          <p className="text-slate-300 text-xs leading-relaxed max-w-sm">
             {footerDescription}
           </p>
 
           {/* Contact Details (Only real ones shown) */}
-          <div className="text-xs text-slate-600 space-y-2 pt-1">
+          <div className="text-xs text-slate-300 space-y-2 pt-1">
             {supportPhone && (
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                <a href={`tel:${supportPhone}`} className="hover:text-primary transition-colors font-medium">
+                <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <a
+                  href={`tel:${supportPhone}`}
+                  className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   {supportPhone}
                 </a>
               </div>
             )}
             {supportEmail && (
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-                <a href={`mailto:${supportEmail}`} className="hover:text-primary transition-colors font-medium">
+                <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   {supportEmail}
                 </a>
               </div>
             )}
             {address && (
-              <div className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-slate-300">
+                <MapPin className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
                 <span>{address}</span>
               </div>
             )}
             {workingHours && (
-              <div className="flex items-center gap-2 text-slate-500">
+              <div className="flex items-center gap-2 text-slate-300">
                 <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>{workingHours}</span>
               </div>
@@ -315,7 +337,7 @@ export const Footer: React.FC<{
           {/* Real Social Links (Hidden if none configured) */}
           {activeSocials.length > 0 && (
             <div className="pt-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-2">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-300 block mb-2">
                 Follow Us
               </span>
               <div className="flex items-center gap-2">
@@ -325,7 +347,7 @@ export const Footer: React.FC<{
                     href={url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-8 h-8 rounded-lg bg-white hover:bg-primary text-slate-600 hover:text-white flex items-center justify-center border border-slate-200 hover:border-primary shadow-2xs transition-all text-xs"
+                    className="w-9 h-9 rounded-lg bg-white/5 hover:bg-primary text-slate-200 hover:text-white flex items-center justify-center border border-white/15 hover:border-primary transition-all text-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={platform}
                   >
                     {SOCIAL_ICONS[platform.toLowerCase()] || platform.charAt(0).toUpperCase()}
@@ -337,42 +359,39 @@ export const Footer: React.FC<{
         </div>
 
         {/* Column 2 & 3: Dynamic Footer Menu Columns (falls back to siteConfig if menu empty) */}
-        {dynamicFooterMenu && dynamicFooterMenu.items.some((i) => i.children?.length > 0) ? (
-          dynamicFooterMenu.items
-            .filter((col) => col.children?.length > 0)
-            .slice(0, 2)
-            .map((col) => (
-              <div key={col.id} className="space-y-3">
-                <span className="font-bold text-slate-900 text-xs uppercase tracking-wider block">
-                  {col.label}
-                </span>
-                <ul className="space-y-2 text-slate-600">
-                  {col.children.map((link) => (
-                    <li key={link.id}>
-                      <Link
-                        href={link.url || "/"}
-                        className="hover:text-primary transition-colors block truncate font-medium"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
+        {columnItems.length > 0 ? (
+          columnItems.slice(0, 2).map((col) => (
+            <div key={col.id} className="space-y-3">
+              <span className="font-bold text-white text-xs uppercase tracking-wider block">
+                {col.label}
+              </span>
+              <ul className="space-y-2 text-slate-300">
+                {col.children.map((link) => (
+                  <li key={link.id}>
+                    <Link
+                      href={link.url || "/"}
+                      className="hover:text-white transition-colors block truncate font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
         ) : (
           <>
             {/* Column 2: Digital Marketing Services */}
             <div className="space-y-3">
-              <span className="font-bold text-slate-900 text-xs uppercase tracking-wider block">
+              <span className="font-bold text-white text-xs uppercase tracking-wider block">
                 Services
               </span>
-              <ul className="space-y-2 text-slate-600">
+              <ul className="space-y-2 text-slate-300">
                 {siteConfig.services.map((srv) => (
                   <li key={srv.slug}>
                     <Link
                       href={`/services/${srv.slug}`}
-                      className="hover:text-primary transition-colors block truncate font-medium"
+                      className="hover:text-white transition-colors block truncate font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {srv.title}
                     </Link>
@@ -383,15 +402,15 @@ export const Footer: React.FC<{
 
             {/* Column 3: Industries */}
             <div className="space-y-3">
-              <span className="font-bold text-slate-900 text-xs uppercase tracking-wider block">
+              <span className="font-bold text-white text-xs uppercase tracking-wider block">
                 Industries
               </span>
-              <ul className="space-y-2 text-slate-600">
+              <ul className="space-y-2 text-slate-300">
                 {siteConfig.industries.map((ind) => (
                   <li key={ind.slug}>
                     <Link
                       href={`/industries/${ind.slug}`}
-                      className="hover:text-primary transition-colors block truncate font-medium"
+                      className="hover:text-white transition-colors block truncate font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {ind.name}
                     </Link>
@@ -404,44 +423,52 @@ export const Footer: React.FC<{
 
         {/* Column 4: Quick Links & Newsletter */}
         <div className="space-y-4 col-span-2 lg:col-span-1">
-          <span className="font-bold text-slate-900 text-xs uppercase tracking-wider block">
+          <span className="font-bold text-white text-xs uppercase tracking-wider block">
             Company &amp; Resources
           </span>
-          <ul className="space-y-2 text-slate-600">
-            {dynamicFooterMenu && dynamicFooterMenu.items.some((i) => !i.children || i.children.length === 0) ? (
-              dynamicFooterMenu.items
-                .filter((i) => !i.children || i.children.length === 0)
-                .map((item) => (
-                  <li key={item.id}>
-                    <Link href={item.url || "/"} className="hover:text-primary transition-colors font-medium">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))
+          <ul className="space-y-2 text-slate-300">
+            {flatItems.length > 0 ? (
+              flatItems.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.url || "/"}
+                    className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))
             ) : (
               <>
                 <li>
-                  <Link href="/about" className="hover:text-primary transition-colors font-medium">
+                  <Link
+                    href="/services"
+                    className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    All Services
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/about"
+                    className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  >
                     About {companyName}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/case-studies" className="hover:text-primary transition-colors font-medium">
-                    Our Work &amp; Results
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-primary transition-colors font-medium">
-                    Pricing &amp; Packages
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/free-audit" className="hover:text-primary transition-colors font-medium">
+                  <Link
+                    href="/free-audit"
+                    className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  >
                     Free Marketing Audit
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-primary transition-colors font-medium">
+                  <Link
+                    href="/contact"
+                    className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                  >
                     Contact Us
                   </Link>
                 </li>
@@ -451,35 +478,41 @@ export const Footer: React.FC<{
 
           {/* Newsletter Box */}
           <div className="pt-2">
-            <span className="text-[11px] font-bold text-slate-800 block mb-1.5">
+            <label
+              htmlFor="footer-newsletter-email"
+              className="text-[11px] font-bold text-white block mb-1.5"
+            >
               Marketing Tips in Your Inbox
-            </span>
+            </label>
             {subscribed ? (
-              <div className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2">
+              <div className="text-[11px] text-blue-200 font-semibold flex items-center gap-1.5 bg-primary/15 border border-primary/30 rounded-lg px-2.5 py-2">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Subscribed successfully!
               </div>
             ) : (
               <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-1.5 max-w-sm">
                 <div className="flex gap-1.5">
                   <input
+                    id="footer-newsletter-email"
                     type="email"
                     value={newsletterEmail}
                     onChange={(e) => {
                       setNewsletterEmail(e.target.value);
                       if (newsletterError) setNewsletterError(null);
                     }}
+                    aria-invalid={Boolean(newsletterError)}
+                    aria-describedby={newsletterError ? "footer-newsletter-error" : undefined}
                     placeholder="name@company.com"
-                    className={`w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden ${
+                    className={`w-full bg-white/5 border rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-300/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${
                       newsletterError
-                        ? "border-rose-400 focus:border-rose-500"
-                        : "border-slate-200 focus:border-primary"
+                        ? "border-rose-400 focus-visible:ring-rose-400"
+                        : "border-white/15 focus:border-primary"
                     }`}
                   />
                   <button
                     type="submit"
                     disabled={isSubscribing}
                     aria-label="Subscribe"
-                    className="bg-primary hover:bg-primary-hover text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0 cursor-pointer disabled:opacity-50"
+                    className="bg-primary hover:bg-primary-hover text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0 cursor-pointer disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                   >
                     {isSubscribing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -489,7 +522,7 @@ export const Footer: React.FC<{
                   </button>
                 </div>
                 {newsletterError && (
-                  <p className="text-[11px] font-medium text-rose-600">
+                  <p id="footer-newsletter-error" role="alert" className="text-[11px] font-medium text-rose-300">
                     {newsletterError}
                   </p>
                 )}
@@ -500,25 +533,34 @@ export const Footer: React.FC<{
       </div>
 
       {/* Legal & Regulatory Sub-Footer */}
-      <div className="border-t border-slate-200 bg-white py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 text-center sm:text-left">
+      <div className="border-t border-white/15 bg-black/20 py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-300 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1.5">
-            <span className="font-medium text-slate-600">
+            <span className="font-medium text-slate-200">
               {copyrightText || `© ${new Date().getFullYear()} ${legalName}. All rights reserved.`}
             </span>
-            <span>&bull;</span>
-            <Link href="/privacy" className="hover:text-primary transition-colors">
+            <span aria-hidden="true">&bull;</span>
+            <Link
+              href="/privacy"
+              className="hover:text-white transition-colors rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            >
               Privacy Policy
             </Link>
-            <span>&bull;</span>
-            <Link href="/terms" className="hover:text-primary transition-colors">
+            <span aria-hidden="true">&bull;</span>
+            <Link
+              href="/terms"
+              className="hover:text-white transition-colors rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            >
               Terms of Service
             </Link>
-            <span>&bull;</span>
-            <Link href="/cookies" className="hover:text-primary transition-colors">
+            <span aria-hidden="true">&bull;</span>
+            <Link
+              href="/cookies"
+              className="hover:text-white transition-colors rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            >
               Cookie Policy
             </Link>
-            <span>&bull;</span>
+            <span aria-hidden="true">&bull;</span>
             <button
               type="button"
               onClick={() => {
@@ -526,7 +568,7 @@ export const Footer: React.FC<{
                   window.dispatchEvent(new Event("nexora_open_cookie_preferences"));
                 }
               }}
-              className="hover:text-primary transition-colors cursor-pointer text-[11px] underline underline-offset-2"
+              className="hover:text-white transition-colors cursor-pointer text-[11px] underline underline-offset-2 rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               Cookie Settings
             </button>
@@ -535,7 +577,7 @@ export const Footer: React.FC<{
           <button
             type="button"
             onClick={scrollToTop}
-            className="flex items-center gap-1.5 text-slate-600 hover:text-primary transition-colors px-3 py-1.5 rounded-full border border-slate-200 hover:border-primary/30 hover:bg-primary/5 cursor-pointer shrink-0 font-semibold"
+            className="flex items-center gap-1.5 text-slate-200 hover:text-white transition-colors px-3 py-1.5 rounded-full border border-white/15 hover:border-primary/60 hover:bg-primary/15 cursor-pointer shrink-0 font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Back to top"
           >
             <span>Back to top</span>

@@ -3,7 +3,7 @@ import { parseColorToRgb } from "./contrast.js";
 
 function toRgbChannel(colorStr: string): string {
   const parsed = parseColorToRgb(colorStr);
-  if (!parsed) return "16 185 129";
+  if (!parsed) return "37 99 235";
   return `${parsed[0]} ${parsed[1]} ${parsed[2]}`;
 }
 
@@ -81,7 +81,7 @@ function compileColorVars(colors: ColorTokens, prefix = "--nexora"): string[] {
   vars.push(`${prefix}-ink: ${sanitizeCssVal(colors.ink)};`);
 
   vars.push(`${prefix}-purple: ${sanitizeCssVal(colors.primary)};`);
-  vars.push(`${prefix}-blue: ${sanitizeCssVal(colors.accent)};`);
+  vars.push(`${prefix}-blue: ${sanitizeCssVal(colors.primary)};`);
   vars.push(`${prefix}-cyan: ${sanitizeCssVal(colors.accent)};`);
   vars.push(`${prefix}-emerald: ${sanitizeCssVal(colors.primary)};`);
   vars.push(`${prefix}-teal: ${sanitizeCssVal(colors.accent)};`);

@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useFormik } from "formik";
+import * as yup from "yup";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Dialog } from "../../components/ui/Dialog";
 import { ErrorState } from "../../components/ui/ErrorState";
@@ -20,7 +22,6 @@ import {
   CheckCircle,
   Trash2,
   AlertCircle,
-  X,
   Mail,
   User,
   Key,
@@ -37,6 +38,28 @@ import { SearchInput } from "../../components/ui/SearchInput";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 
+const inviteUserSchema = yup.object().shape({
+  fullName: yup.string().trim().required("Full name is required."),
+  email: yup
+    .string()
+    .trim()
+    .email("Please enter a valid work email address.")
+    .required("Email address is required."),
+  role: yup.string().required("Assigned RBAC role is required."),
+  password: yup
+    .string()
+    .required("Initial account password is required.")
+    .min(12, "Password must be at least 12 characters.")
+    .matches(/[A-Z]/, "Password must include at least one uppercase letter.")
+    .matches(/[a-z]/, "Password must include at least one lowercase letter.")
+    .matches(/[0-9]/, "Password must include at least one digit.")
+    .matches(
+      /[^A-Za-z0-9]/,
+      "Password must include at least one special symbol.",
+    ),
+  mustChangePassword: yup.boolean().required(),
+});
+
 export const UsersPage: React.FC = () => {
   const { user: currentUser } = useAppSelector((state) => state.auth);
   const [search, setSearch] = useState("");
@@ -44,13 +67,7 @@ export const UsersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
 
-  // Invite Form State
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteFullName, setInviteFullName] = useState("");
-  const [inviteRole, setInviteRole] = useState("Editor");
-  const [invitePassword, setInvitePassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [mustChangePassword, setMustChangePassword] = useState(true);
   const [inviteError, setInviteError] = useState<string | null>(null);
 
   // Delete User Dialog State
@@ -59,25 +76,6 @@ export const UsersPage: React.FC = () => {
     email: string;
     name: string;
   } | null>(null);
-
-  // Helper to generate an enterprise 14-char secure temporary password
-  const generateSecurePassword = () => {
-    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    const lower = "abcdefghijkmnopqrstuvwxyz";
-    const numbers = "23456789";
-    const special = "!@#$%^&*";
-    let pwd = "";
-    pwd += upper[Math.floor(Math.random() * upper.length)];
-    pwd += lower[Math.floor(Math.random() * lower.length)];
-    pwd += numbers[Math.floor(Math.random() * numbers.length)];
-    pwd += special[Math.floor(Math.random() * special.length)];
-    const all = upper + lower + numbers + special;
-    for (let i = 0; i < 10; i++) {
-      pwd += all[Math.floor(Math.random() * all.length)];
-    }
-    setInvitePassword(pwd);
-    setShowPassword(true);
-  };
 
   const { data, isLoading, isError, refetch } = useGetUsersQuery({
     page,
@@ -97,6 +95,68 @@ export const UsersPage: React.FC = () => {
     useSendUserPasswordResetMutation();
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser, { isLoading: isDeletingUser }] = useDeleteUserMutation();
+
+  const inviteFormik = useFormik({
+    initialValues: {
+      fullName: "",
+      email: "",
+      role: "Editor",
+      password: "",
+      mustChangePassword: true,
+    },
+    validationSchema: inviteUserSchema,
+    onSubmit: async (values, { resetForm }) => {
+      setInviteError(null);
+      try {
+        const trimmedEmail = values.email.trim();
+        await inviteUser({
+          email: trimmedEmail,
+          fullName: values.fullName.trim(),
+          role: values.role,
+          password: values.password || undefined,
+          mustChangePassword: values.mustChangePassword,
+        }).unwrap();
+
+        toast.success(`Staff user invited: ${trimmedEmail}`);
+        setIsInviteOpen(false);
+        resetForm();
+        refetch();
+      } catch (err: unknown) {
+        const apiErr = err as { data?: { error?: string } };
+        setInviteError(
+          apiErr?.data?.error ||
+            "Failed to invite staff user. Please verify input.",
+        );
+      }
+    },
+  });
+
+  const openInviteModal = () => {
+    setInviteError(null);
+    inviteFormik.resetForm();
+    setShowPassword(false);
+    setIsInviteOpen(true);
+  };
+
+  // Helper to generate an enterprise 14-char secure temporary password
+  const generateSecurePassword = () => {
+    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const lower = "abcdefghijkmnopqrstuvwxyz";
+    const numbers = "23456789";
+    const special = "!@#$%^&*";
+    let pwd = "";
+    pwd += upper[Math.floor(Math.random() * upper.length)];
+    pwd += lower[Math.floor(Math.random() * lower.length)];
+    pwd += numbers[Math.floor(Math.random() * numbers.length)];
+    pwd += special[Math.floor(Math.random() * special.length)];
+    const all = upper + lower + numbers + special;
+    for (let i = 0; i < 10; i++) {
+      pwd += all[Math.floor(Math.random() * all.length)];
+    }
+    inviteFormik.setFieldValue("password", pwd);
+    inviteFormik.setFieldTouched("password", true, false);
+    setShowPassword(true);
+  };
 
   const handleResendInvite = async (userId: string, email: string) => {
     try {
@@ -149,34 +209,6 @@ export const UsersPage: React.FC = () => {
     }
   };
 
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setInviteError(null);
-
-    try {
-      await inviteUser({
-        email: inviteEmail.trim(),
-        fullName: inviteFullName.trim(),
-        role: inviteRole,
-        password: invitePassword || undefined,
-        mustChangePassword,
-      }).unwrap();
-
-      toast.success(`Staff user invited: ${inviteEmail}`);
-      setIsInviteOpen(false);
-      setInviteEmail("");
-      setInviteFullName("");
-      setInvitePassword("");
-      refetch();
-    } catch (err: unknown) {
-      const apiErr = err as { data?: { error?: string } };
-      setInviteError(
-        apiErr?.data?.error ||
-          "Failed to invite staff user. Please verify input.",
-      );
-    }
-  };
-
   const canManageUsers =
     currentUser?.permissions?.includes("users.manage") ||
     currentUser?.roles?.includes("Owner");
@@ -201,7 +233,7 @@ export const UsersPage: React.FC = () => {
 
         {canManageUsers && (
           <Button
-            onClick={() => setIsInviteOpen(true)}
+            onClick={openInviteModal}
             icon={UserPlus}
             className="self-start sm:self-auto"
           >
@@ -266,7 +298,7 @@ export const UsersPage: React.FC = () => {
                 canManageUsers
                   ? {
                       label: "Invite New Staff Member",
-                      onClick: () => setIsInviteOpen(true),
+                      onClick: openInviteModal,
                       icon: UserPlus,
                     }
                   : undefined
@@ -460,7 +492,12 @@ export const UsersPage: React.FC = () => {
           </>
         }
       >
-        <form id="invite-user-form" onSubmit={handleInvite} className="space-y-4 text-xs">
+        <form
+          id="invite-user-form"
+          onSubmit={inviteFormik.handleSubmit}
+          noValidate
+          className="space-y-4 text-xs"
+        >
                 {inviteError && (
                   <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -469,46 +506,92 @@ export const UsersPage: React.FC = () => {
                 )}
 
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="invite-fullName"
+                    className="block font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     Full Name *
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
                     <input
+                      id="invite-fullName"
+                      name="fullName"
                       type="text"
-                      required
-                      value={inviteFullName}
-                      onChange={(e) => setInviteFullName(e.target.value)}
+                      value={inviteFormik.values.fullName}
+                      onChange={inviteFormik.handleChange}
+                      onBlur={inviteFormik.handleBlur}
+                      aria-invalid={Boolean(
+                        inviteFormik.touched.fullName &&
+                          inviteFormik.errors.fullName,
+                      )}
                       placeholder="Jane Doe"
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+                      className={`w-full pl-9 pr-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 ${
+                        inviteFormik.touched.fullName &&
+                        inviteFormik.errors.fullName
+                          ? "border-red-400 focus:ring-red-400"
+                          : "border-slate-200 dark:border-slate-700/80 focus:ring-primary"
+                      }`}
                     />
                   </div>
+                  {inviteFormik.touched.fullName &&
+                    inviteFormik.errors.fullName && (
+                      <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                        {inviteFormik.errors.fullName}
+                      </p>
+                    )}
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="invite-email"
+                    className="block font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     Email Address *
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
                     <input
+                      id="invite-email"
+                      name="email"
                       type="email"
-                      required
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
+                      value={inviteFormik.values.email}
+                      onChange={inviteFormik.handleChange}
+                      onBlur={inviteFormik.handleBlur}
+                      aria-invalid={Boolean(
+                        inviteFormik.touched.email && inviteFormik.errors.email,
+                      )}
                       placeholder="jane@nexora.local"
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+                      className={`w-full pl-9 pr-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 ${
+                        inviteFormik.touched.email && inviteFormik.errors.email
+                          ? "border-red-400 focus:ring-red-400"
+                          : "border-slate-200 dark:border-slate-700/80 focus:ring-primary"
+                      }`}
                     />
                   </div>
+                  {inviteFormik.touched.email && inviteFormik.errors.email && (
+                    <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                      {inviteFormik.errors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="invite-role"
+                    className="block font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     Assigned RBAC Role
                   </label>
                   <select
-                    value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value)}
+                    id="invite-role"
+                    name="role"
+                    value={inviteFormik.values.role}
+                    onChange={inviteFormik.handleChange}
+                    onBlur={inviteFormik.handleBlur}
+                    aria-invalid={Boolean(
+                      inviteFormik.touched.role && inviteFormik.errors.role,
+                    )}
                     className="w-full px-3 py-2 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary font-medium"
                   >
                     {availableRoles
@@ -519,12 +602,20 @@ export const UsersPage: React.FC = () => {
                         </option>
                       ))}
                   </select>
+                  {inviteFormik.touched.role && inviteFormik.errors.role && (
+                    <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                      {inviteFormik.errors.role}
+                    </p>
+                  )}
                 </div>
 
                 {/* Password Generator */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                    <label
+                      htmlFor="invite-password"
+                      className="block font-semibold text-slate-700 dark:text-slate-300"
+                    >
                       Initial Account Password
                     </label>
                     <button
@@ -539,12 +630,23 @@ export const UsersPage: React.FC = () => {
                   <div className="relative">
                     <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
                     <input
+                      id="invite-password"
+                      name="password"
                       type={showPassword ? "text" : "password"}
-                      required
-                      value={invitePassword}
-                      onChange={(e) => setInvitePassword(e.target.value)}
+                      value={inviteFormik.values.password}
+                      onChange={inviteFormik.handleChange}
+                      onBlur={inviteFormik.handleBlur}
+                      aria-invalid={Boolean(
+                        inviteFormik.touched.password &&
+                          inviteFormik.errors.password,
+                      )}
                       placeholder="Enter or generate temporary password..."
-                      className="w-full pl-9 pr-10 py-2 bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+                      className={`w-full pl-9 pr-10 py-2 bg-slate-50/70 dark:bg-slate-800/60 border rounded-xl font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-1 ${
+                        inviteFormik.touched.password &&
+                        inviteFormik.errors.password
+                          ? "border-red-400 focus:ring-red-400"
+                          : "border-slate-200 dark:border-slate-700/80 focus:ring-primary"
+                      }`}
                     />
                     <button
                       type="button"
@@ -558,15 +660,22 @@ export const UsersPage: React.FC = () => {
                       )}
                     </button>
                   </div>
+                  {inviteFormik.touched.password &&
+                    inviteFormik.errors.password && (
+                      <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                        {inviteFormik.errors.password}
+                      </p>
+                    )}
                 </div>
 
                 {/* Prompt user to change password */}
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/80 dark:border-slate-700/60 space-y-1.5">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
+                      name="mustChangePassword"
                       type="checkbox"
-                      checked={mustChangePassword}
-                      onChange={(e) => setMustChangePassword(e.target.checked)}
+                      checked={inviteFormik.values.mustChangePassword}
+                      onChange={inviteFormik.handleChange}
                       className="rounded text-primary focus:ring-primary"
                     />
                     <span className="font-semibold text-slate-700 dark:text-slate-200">

@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Portal } from "../../components/ui/Portal";
 import {
   useGetAdminPostsQuery,
+  useGetBlogPostByIdQuery,
   useCreateBlogPostMutation,
   useUpdateBlogPostMutation,
   useDeleteBlogPostMutation,
@@ -12,7 +13,7 @@ import { BlogPostStatus } from "../../types";
 import type { BlogPostSummary, CreateBlogPostRequest } from "../../types";
 import { MediaPickerModal, resolveMediaUrl } from "../media/MediaLibraryPage";
 import { RichWysiwygEditor } from "../../components/RichWysiwygEditor";
-import { Image as ImageIcon, Trash2, Plus } from "lucide-react";
+import { Image as ImageIcon, Trash2, Plus, Loader2 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/Badge";
 import { TableSkeleton } from "../../components/ui/Skeleton";
@@ -41,6 +42,13 @@ export const PostsPage: React.FC = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPostSummary | null>(null);
+  const {
+    data: editingPostDetail,
+    isFetching: isLoadingPostDetail,
+  } = useGetBlogPostByIdQuery(editingPost?.id ?? "", {
+    skip: !isModalOpen || !editingPost,
+  });
+
   const [postToDelete, setPostToDelete] = useState<{
     id: string;
     title: string;
@@ -61,6 +69,29 @@ export const PostsPage: React.FC = () => {
     metaTitle: "",
     metaDescription: "",
   });
+
+  useEffect(() => {
+    if (
+      isModalOpen &&
+      editingPost &&
+      editingPostDetail &&
+      editingPostDetail.id === editingPost.id
+    ) {
+      setFormData({
+        slug: editingPostDetail.slug,
+        title: editingPostDetail.title,
+        excerpt: editingPostDetail.excerpt,
+        contentHtml: editingPostDetail.contentHtml || "",
+        category: editingPostDetail.category,
+        tags: editingPostDetail.tags,
+        coverImageUrl: editingPostDetail.coverImageUrl || "",
+        authorName: editingPostDetail.authorName,
+        status: editingPostDetail.status,
+        metaTitle: editingPostDetail.metaTitle ?? "",
+        metaDescription: editingPostDetail.metaDescription ?? "",
+      });
+    }
+  }, [isModalOpen, editingPost, editingPostDetail]);
 
   const openCreateModal = () => {
     setEditingPost(null);
@@ -86,14 +117,14 @@ export const PostsPage: React.FC = () => {
       slug: post.slug,
       title: post.title,
       excerpt: post.excerpt,
-      contentHtml: "<p>Loading post body or edit directly...</p>",
+      contentHtml: "",
       category: post.category,
       tags: post.tags,
       coverImageUrl: post.coverImageUrl || "",
       authorName: post.authorName,
       status: post.status,
-      metaTitle: post.title,
-      metaDescription: post.excerpt,
+      metaTitle: "",
+      metaDescription: "",
     });
     setIsModalOpen(true);
   };
@@ -395,7 +426,7 @@ export const PostsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Category
@@ -517,13 +548,57 @@ export const PostsPage: React.FC = () => {
                     <span>Article Content &amp; Media (Rich WYSIWYG)</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">Supports formatted text, headings, lists &amp; media assets</span>
                   </label>
-                  <RichWysiwygEditor
-                    value={formData.contentHtml}
-                    onChange={(val) =>
-                      setFormData({ ...formData, contentHtml: val })
-                    }
-                    placeholder="Draft your editorial content here..."
-                  />
+                  {editingPost && isLoadingPostDetail ? (
+                    <div className="h-56 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                      <span>Loading article content...</span>
+                    </div>
+                  ) : (
+                    <RichWysiwygEditor
+                      value={formData.contentHtml}
+                      onChange={(val) =>
+                        setFormData({ ...formData, contentHtml: val })
+                      }
+                      placeholder="Draft your editorial content here..."
+                    />
+                  )}
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 space-y-3">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    SEO Metadata
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Meta Title
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.metaTitle || ""}
+                      onChange={(e) =>
+                        setFormData({ ...formData, metaTitle: e.target.value })
+                      }
+                      placeholder="Custom SEO title (defaults to article title if empty)"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3.5 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Meta Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={formData.metaDescription || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          metaDescription: e.target.value,
+                        })
+                      }
+                      placeholder="Search engine snippet description (150-160 characters recommended)"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3.5 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -557,7 +632,11 @@ export const PostsPage: React.FC = () => {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={isCreating || isUpdating}
+                  disabled={
+                    isCreating ||
+                    isUpdating ||
+                    (Boolean(editingPost) && isLoadingPostDetail)
+                  }
                   isLoading={isCreating || isUpdating}
                 >
                   {editingPost ? "Update Post" : "Publish / Save"}

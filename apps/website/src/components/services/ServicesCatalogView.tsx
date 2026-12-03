@@ -85,16 +85,16 @@ export const ServicesCatalogView: React.FC<ServicesCatalogViewProps> = ({
           <Sparkles className="w-3.5 h-3.5 text-primary" />
           <span>Integrated Digital Growth Capabilities</span>
         </div>
-        <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-foreground leading-tight">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground leading-tight font-heading">
           {title}
         </h1>
-        <p className="text-xs sm:text-base md:text-lg text-muted leading-relaxed font-normal">
+        <p className="text-sm sm:text-base md:text-lg text-muted leading-relaxed font-normal">
           {subtitle}
         </p>
       </Reveal>
 
       {/* Interactive Controls: Search & Pillar Tabs */}
-      <div className="bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Pillar Tabs */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
@@ -144,17 +144,17 @@ export const ServicesCatalogView: React.FC<ServicesCatalogViewProps> = ({
 
       {/* Services Grid */}
       {filteredServices.length === 0 ? (
-        <div className="py-16 text-center bg-card border border-border rounded-3xl p-8 space-y-3">
+        <div className="py-16 text-center bg-card border border-border rounded-2xl p-8 space-y-3">
           <Layers className="w-10 h-10 text-muted mx-auto" />
           <h3 className="text-base font-bold text-foreground">No Services Found</h3>
           <p className="text-xs text-muted max-w-md mx-auto">
-            We couldn&apos;t find any services matching &ldquo;{searchQuery}&rdquo;. Need a bespoke engineering or marketing scope?
+            We couldn&apos;t find any services matching &ldquo;{searchQuery}&rdquo;. Need a custom engineering or marketing scope?
           </p>
           <Link
             href="/contact"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-2"
           >
-            <span>Talk to our Growth Directors</span>
+            <span>Schedule a Consultation</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -166,7 +166,7 @@ export const ServicesCatalogView: React.FC<ServicesCatalogViewProps> = ({
             return (
               <Card
                 key={srv.id || srv.title || idx}
-                className="bg-card border border-border shadow-xs hover:border-primary/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group rounded-3xl overflow-hidden p-0 h-full"
+                className="bg-card border border-border shadow-xs hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group rounded-2xl overflow-hidden p-0 h-full"
               >
                 <CardHeader className="p-6 pb-3">
                   <div className="flex items-center justify-between mb-4">
