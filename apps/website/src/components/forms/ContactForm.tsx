@@ -211,14 +211,19 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 md:p-10 shadow-xl">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          {heading}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {subheading}
-        </p>
+    <div className="w-full rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 lg:p-10 shadow-xl shadow-slate-900/[0.06]">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950">
+            {heading}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {subheading}
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold shrink-0">
+          Typical Reply: &lt; 2 Hours
+        </span>
       </div>
 
       {submitSuccess ? (
@@ -410,7 +415,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             </label>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5">
             <button
               type="submit"
               disabled={isSubmitting}
@@ -425,6 +430,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
                 <span>{ctaText}</span>
               )}
             </button>
+            <p className="text-center text-[11px] font-medium text-slate-500">
+              100% Confidential &bull; NDA Available &bull; Zero Spam Guarantee
+            </p>
           </div>
         </form>
       )}

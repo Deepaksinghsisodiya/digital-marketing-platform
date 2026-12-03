@@ -20,74 +20,72 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const buttonLink = (content.buttonLink as string) || "/contact";
 
   return (
-    <section className="py-10 sm:py-14 lg:py-18 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full relative overflow-hidden">
-      {/* Executive Card Container */}
-      <div className="relative rounded-2xl border border-slate-800 bg-slate-950 text-white p-6 sm:p-10 lg:p-12 xl:p-14 overflow-hidden shadow-md">
-        {/* Ambient Gradient Glows (CSS-only, GPU accelerated) */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] animate-gradient-drift" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 bg-accent/15 rounded-full blur-[120px] animate-gradient-drift" />
+    <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full relative">
+      {/* Clean Light-Editorial Split Card (Stripe / Linear Style) */}
+      <div className="relative rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-primary/[0.04] text-slate-900 p-6 sm:p-10 lg:p-12 xl:p-14 overflow-hidden shadow-xs">
+        {/* Subtle Architectural Dot-Grid Texture */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-35"
+        />
 
-        {/* 2-Column Responsive Grid: Stacks gracefully on mobile/tablet, 2-col on desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
-          {/* Left Column: Value Proposition & Checklist (Span 7) */}
-          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-            {/* Eyebrow Badge */}
-            <div className="inline-flex items-center px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-primary/20 text-white border border-primary/35">
+          {/* Left Column: Value Proposition & Borderless Checklist (Span 7) */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-primary/10 text-primary border border-primary/20">
               <span>Zero-Obligation Growth Assessment</span>
             </div>
 
-            {/* Headline */}
-            <h2 className="font-heading text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.16]">
+            <h2 className="font-heading text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-950 leading-[1.16]">
               {headline}
             </h2>
 
-            {/* Subheadline in Plain Customer-Facing Language */}
-            <p className="text-xs sm:text-sm md:text-base text-slate-300 leading-relaxed font-normal max-w-2xl">
+            <p className="text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed font-normal max-w-2xl">
               Book an executive growth diagnostic with our senior performance
               marketing directors. We analyze your customer acquisition funnel,
               ad spend efficiency, attribution models, and present a custom
               90-day ROI roadmap.
             </p>
 
-            {/* 3 High-Value Deliverables Checklist */}
-            <div className="pt-2 space-y-2.5 sm:space-y-3">
-              <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
-                <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-primary" />
+            {/* 3 Clean Borderless Deliverable Rows */}
+            <div className="pt-2 space-y-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <TrendingUp className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-950">
                     Ad Spend &amp; Funnel Efficiency Audit
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                     Identify budget leakage and verify true customer acquisition cost across channels.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
-                <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <Layers className="w-3.5 h-3.5 text-primary" />
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <Layers className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-950">
                     Custom 90-Day Scaling Blueprint
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                     Target ROAS projections, recommended media mix, and conversion optimization plan.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
-                <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <Clock className="w-3.5 h-3.5 text-primary" />
+              <div className="flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-950">
                     Direct Senior Strategist Diagnostic
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                     1-on-1 strategy session with senior growth directors focused on actionable insights.
                   </p>
                 </div>
@@ -95,57 +93,65 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             </div>
           </div>
 
-          {/* Right Column: High-Impact Action Card (Span 5) */}
+          {/* Right Column: Elevated Pure White Action Card (Span 5) */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 p-5 sm:p-7 lg:p-8 shadow-md space-y-4 sm:space-y-5 text-center relative overflow-hidden">
-              {/* Subtle accent border top */}
+            <div className="rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xl shadow-slate-900/[0.06] space-y-5 text-center relative overflow-hidden">
+              {/* Top Primary Accent Bar */}
               <div className="absolute top-0 inset-x-0 h-1 bg-primary" />
 
-              <div className="space-y-2">
-                <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-blue-300 bg-primary/15 border border-primary/30 px-3 py-0.5 rounded-full">
+              <div className="space-y-2.5 pt-1">
+                <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
                   Complimentary Executive Diagnostic
                 </span>
-                <h3 className="font-heading text-lg sm:text-xl font-bold text-white">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-slate-950">
                   Request a Growth Diagnostic
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Receive a tailored review of your acquisition channels, landing pages, and tracking setup.
                 </p>
+
+                {/* High-Contrast Live Slot Badge */}
+                <div className="pt-1">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    <span>2 Onboarding Slots Left This Month &bull; Custom &amp; Retainer Plans</span>
+                  </span>
+                </div>
               </div>
 
-              <div className="pt-2 space-y-3">
+              <div className="space-y-2.5">
                 <Link
                   href={buttonLink}
-                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-primary hover:bg-primary-hover px-6 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm font-bold text-primary-foreground shadow-xs hover:shadow-md transition-all group cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-hover px-6 py-3.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-md transition-all group cursor-pointer"
                 >
                   <span>{buttonText}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform text-primary-foreground" />
+                  <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
 
                 <Link
                   href="/case-studies"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/15 px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-bold text-white transition shadow-xs cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200/90 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 px-6 py-3 text-xs sm:text-sm font-semibold text-slate-800 transition-colors cursor-pointer"
                 >
                   <span>Explore Audited Case Studies</span>
                 </Link>
               </div>
 
-              {/* Trust badges */}
-              <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-left text-[11px] text-slate-300 font-medium">
+              {/* Clean Trust Badges */}
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-2 gap-2.5 text-left text-[11px] text-slate-600 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
                   100% Confidential
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
                   Actionable Roadmap
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
                   NDA Available
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
                   Zero Sales Pressure
                 </span>
               </div>

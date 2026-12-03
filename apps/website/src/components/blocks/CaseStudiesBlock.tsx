@@ -23,6 +23,9 @@ export interface CaseStudyItem {
   category: string;
   metric: string;
   metricLabel?: string;
+  beforeValue?: string;
+  afterValue?: string;
+  comparisonLabel?: string;
   summary: string;
   imageUrl?: string;
   clientLogoUrl?: string;
@@ -30,6 +33,12 @@ export interface CaseStudyItem {
   featured?: boolean;
   enabled?: boolean;
 }
+
+const DEFAULT_BEFORE_AFTER = [
+  { label: "Blended ROAS", before: "1.8x", after: "4.6x" },
+  { label: "Cost / Qualified Lead", before: "₹1,850", after: "₹740" },
+  { label: "Monthly Pipeline Leads", before: "35/mo", after: "140+/mo" },
+];
 
 export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const { content } = block;
@@ -188,6 +197,42 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     <p className="text-xs sm:text-sm text-slate-600 mt-2 sm:mt-2.5 leading-relaxed font-normal">
                       {study.summary}
                     </p>
+
+                    {/* Before vs. After 60 Days Proof Strip */}
+                    {(() => {
+                      const fallback =
+                        DEFAULT_BEFORE_AFTER[idx % DEFAULT_BEFORE_AFTER.length] ??
+                        DEFAULT_BEFORE_AFTER[0]!;
+                      const compLabel = study.comparisonLabel || study.metricLabel || fallback.label;
+                      const beforeVal = study.beforeValue || fallback.before;
+                      const afterVal = study.afterValue || study.metric || fallback.after;
+                      return (
+                        <div className="mt-4 rounded-xl bg-slate-50/90 border border-slate-200/80 p-3">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Before vs. After 60 Days &bull; {compLabel}
+                          </div>
+                          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                            <div className="rounded-lg bg-white border border-slate-200/70 px-2.5 py-1.5">
+                              <span className="block text-[9px] font-semibold uppercase text-slate-400">
+                                Before
+                              </span>
+                              <span className="font-heading text-xs sm:text-sm font-bold text-slate-500 line-through decoration-slate-300">
+                                {beforeVal}
+                              </span>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <div className="rounded-lg bg-primary/10 border border-primary/25 px-2.5 py-1.5">
+                              <span className="block text-[9px] font-semibold uppercase text-primary">
+                                With Nexora
+                              </span>
+                              <span className="font-heading text-xs sm:text-sm font-bold text-primary">
+                                {afterVal}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="mt-5 sm:mt-6 pt-3.5 sm:pt-4 border-t border-slate-100 flex items-center justify-between">

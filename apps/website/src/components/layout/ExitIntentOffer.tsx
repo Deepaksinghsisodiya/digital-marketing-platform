@@ -1,0 +1,220 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowRight, CheckCircle2, MessageSquare, ShieldCheck, Sparkles, X } from "lucide-react";
+
+interface ExitIntentOfferProps {
+  supportPhone?: string;
+  companyName?: string;
+}
+
+const DISMISS_KEY = "nexora_exit_offer_dismissed";
+const SUPPRESSED_PATHS = ["/contact", "/book-a-call", "/free-audit", "/thank-you"];
+
+export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
+  supportPhone,
+  companyName = "Nexora",
+}) => {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [contactInput, setContactInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const digitsOnly = (supportPhone || "").replace(/[^0-9]/g, "");
+  const hasPhone = digitsOnly.length >= 8;
+  const waHref = hasPhone
+    ? `https://wa.me/${digitsOnly}?text=${encodeURIComponent(
+        `Hi ${companyName}, I'd like the Free 15-Min Ad & Funnel Audit.`
+      )}`
+    : "/free-audit";
+
+  useEffect(() => {
+    if (!pathname || SUPPRESSED_PATHS.some((p) => pathname.startsWith(p))) {
+      return;
+    }
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    } catch {
+      // ignore storage errors
+    }
+
+    let triggered = false;
+    const trigger = () => {
+      if (triggered) return;
+      triggered = true;
+      setOpen(true);
+    };
+
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (e.clientY <= 4) {
+        trigger();
+      }
+    };
+
+    const handleScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      if (scrollable > 400 && window.scrollY / scrollable >= 0.62) {
+        trigger();
+      }
+    };
+
+    const timer = setTimeout(() => {
+      document.addEventListener("mouseleave", handleMouseLeave);
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    }, 6000);
+
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [pathname]);
+
+  const handleDismiss = () => {
+    setOpen(false);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = contactInput.trim();
+    if (!val || val.length < 5) return;
+
+    setSubmitting(true);
+    const isEmail = val.includes("@");
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
+
+    try {
+      await fetch(`${apiBase}/api/v1/public/forms/contact/submissions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Exit-Intent Audit Request",
+          email: isEmail ? val : "whatsapp-lead@nexora.local",
+          phone: isEmail ? "" : val,
+          message: `Requested Free 15-Min Ad & Funnel Audit from page: ${pathname || "/"}`,
+          source: "exit_intent_offer",
+        }),
+      });
+    } catch {
+      // non-blocking
+    } finally {
+      setSubmitting(false);
+      setSubmitted(true);
+      try {
+        sessionStorage.setItem(DISMISS_KEY, "1");
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <aside
+      aria-label="Free Ad & Funnel Audit Offer"
+      className="fixed bottom-20 lg:bottom-6 right-4 lg:right-24 z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl shadow-slate-900/15 p-5 space-y-3.5 animate-in fade-in slide-in-from-bottom-4 duration-300"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold uppercase tracking-wider">
+            <Sparkles className="w-3 h-3" />
+            Free 15-Min Audit
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            2 Slots Left
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handleDismiss}
+          aria-label="Dismiss offer"
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {!submitted ? (
+        <>
+          <div className="space-y-1">
+            <h4 className="font-heading text-sm sm:text-base font-bold text-slate-950 leading-snug">
+              Want us to spot your biggest funnel &amp; ad leaks?
+            </h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              No sales pitch — get a 5-min custom Loom teardown with quick-win fixes.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={contactInput}
+                onChange={(e) => setContactInput(e.target.value)}
+                placeholder="Work email or WhatsApp"
+                className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <span>{submitting ? "..." : "Send"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </form>
+
+          <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
+            <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+              100% Free &bull; Zero Obligation
+            </span>
+            {hasPhone ? (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+              >
+                <MessageSquare className="w-3 h-3" />
+                WhatsApp Instead
+              </a>
+            ) : (
+              <Link
+                href="/free-audit"
+                onClick={handleDismiss}
+                className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+              >
+                Full Audit Form
+              </Link>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="py-2 flex items-start gap-2.5">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="text-xs sm:text-sm font-bold text-slate-950">
+              Audit Request Received!
+            </p>
+            <p className="text-xs text-slate-600">
+              Our growth strategist will send your custom teardown within 24 hours.
+            </p>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+};

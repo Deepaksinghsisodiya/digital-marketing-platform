@@ -8,6 +8,7 @@ import { TrackingScripts } from "../components/layout/TrackingScripts";
 import { MobileStickyBar } from "../components/layout/MobileStickyBar";
 import { FloatingWhatsApp } from "../components/layout/FloatingWhatsApp";
 import { BackToTop } from "../components/layout/BackToTop";
+import { ExitIntentOffer } from "../components/layout/ExitIntentOffer";
 import { ToastProvider } from "../components/ui/ToastProvider";
 import { ScrollProgressBar } from "../components/motion/ScrollProgressBar";
 import { getPublicSiteSettings } from "../lib/cms";
@@ -363,6 +364,10 @@ export default async function RootLayout({
             />
           )}
           <BackToTop />
+          <ExitIntentOffer
+            supportPhone={settings?.supportPhone}
+            companyName={settings?.companyName}
+          />
           {siteControls.showMobileStickyBar !== false && (
             <MobileStickyBar
               supportPhone={settings?.supportPhone}
