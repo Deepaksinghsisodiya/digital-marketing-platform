@@ -766,3 +766,22 @@ html[data-animation-mode="off"] {
 [data-animation-mode="off"] .animate-out {
   animation: none !important;
 }
+
+/* Expand main layout container width proportionally across all desktop screens */
+@media (min-width: 1280px) {
+  .max-w-7xl {
+    max-width: min(92vw, 88rem); /* up to 1408px on laptops */
+  }
+}
+
+@media (min-width: 1536px) {
+  .max-w-7xl {
+    max-width: 92rem; /* 1472px on 24-inch monitors (1920px) */
+  }
+}
+
+@media (min-width: 1920px) {
+  .max-w-7xl {
+    max-width: 96rem; /* 1536px on 27-inch / ultrawide monitors */
+  }
+}

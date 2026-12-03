@@ -32,7 +32,7 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
           {/* Left Column: Value Proposition & Checklist (Span 7) */}
           <div className="lg:col-span-7 space-y-4 sm:space-y-6">
             {/* Eyebrow Badge */}
-            <div className="inline-flex items-center px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-primary/15 text-blue-300 border border-primary/30">
+            <div className="inline-flex items-center px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-primary/20 text-white border border-primary/35">
               <span>Zero-Obligation Growth Assessment</span>
             </div>
 
@@ -53,7 +53,7 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             <div className="pt-2 space-y-2.5 sm:space-y-3">
               <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
                 <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
+                  <TrendingUp className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">
@@ -67,7 +67,7 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
               <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
                 <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <Layers className="w-3.5 h-3.5 text-blue-400" />
+                  <Layers className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">
@@ -81,7 +81,7 @@ export const CtaBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
               <div className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/30 transition-colors">
                 <div className="w-6 h-6 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <Clock className="w-3.5 h-3.5 text-blue-400" />
+                  <Clock className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">

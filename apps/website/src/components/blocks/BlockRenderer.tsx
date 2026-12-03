@@ -79,7 +79,7 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({
 
   return (
     <div className="w-full">
-      {blocks.map((block) => {
+      {blocks.map((block, blockIdx) => {
         // 1. Skip disabled blocks
         if (block.enabled === false) {
           return null;
@@ -126,8 +126,11 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({
           <Reveal
             key={block.id}
             variant="fade-up"
-            distance={animation === "rich" ? "lg" : "md"}
-            duration={animation === "rich" ? "slower" : "slow"}
+            delay={blockIdx === 1 ? 180 : 0}
+            distance="lg"
+            duration="slower"
+            threshold={0.2}
+            rootMargin="0px 0px -150px 0px"
             as="div"
             className={`w-full ${toneClass}`}
           >

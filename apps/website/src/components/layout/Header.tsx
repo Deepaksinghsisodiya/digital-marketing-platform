@@ -216,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
           : "bg-white/95 backdrop-blur-md border-slate-200/80 shadow-2xs"
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 h-14 sm:h-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-5 h-16 sm:h-[68px]">
           {/* Brand Logo & Wordmark (from Admin -> Site Settings) */}
           <Link
             href="/"
@@ -255,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setActiveDropdown(null);
               }
             }}
-            className={`hidden lg:flex flex-1 items-center gap-1 text-xs xl:text-sm font-medium text-slate-700 whitespace-nowrap h-full px-4 ${
+            className={`hidden lg:flex flex-1 items-center gap-1 xl:gap-1.5 text-[13px] xl:text-sm font-semibold text-slate-700 whitespace-nowrap h-full px-4 ${
               alignment === "left"
                 ? "justify-start"
                 : alignment === "right"
@@ -330,9 +330,9 @@ export const Header: React.FC<HeaderProps> = ({
                       id={triggerId}
                       type="button"
                       onKeyDown={handleTopItemKeyDown}
-                      className={`h-full px-3 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary relative ${activeDropdown === dropdownKey || isItemActive
-                        ? "text-primary font-bold"
-                        : "hover:text-primary hover:bg-slate-50/70"
+                      className={`px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary relative ${activeDropdown === dropdownKey || isItemActive
+                        ? "text-primary bg-primary/8 font-bold"
+                        : "hover:text-primary hover:bg-primary/5"
                         }`}
                       aria-expanded={activeDropdown === dropdownKey}
                       aria-haspopup="true"
@@ -465,13 +465,10 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     href={item.url}
                     onKeyDown={handleTopItemKeyDown}
-                    className={`h-full px-3 flex items-center transition-colors whitespace-nowrap shrink-0 relative hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${isItemActive ? "text-primary font-bold" : "hover:bg-slate-50/70"
+                    className={`px-3.5 py-2 rounded-lg flex items-center transition-all whitespace-nowrap shrink-0 relative hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary ${isItemActive ? "text-primary bg-primary/8 font-bold" : "hover:bg-primary/5"
                       }`}
                   >
                     <span>{item.label}</span>
-                    {isItemActive && (
-                      <span className="absolute bottom-0 inset-x-1.5 h-0.5 bg-primary z-10" />
-                    )}
                   </Link>
                 </div>
               );
@@ -485,16 +482,17 @@ export const Header: React.FC<HeaderProps> = ({
                 href="/search"
                 aria-label="Search site"
                 title="Search"
-                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition border border-slate-200/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-2.5 xl:px-3 rounded-xl text-slate-600 hover:text-primary hover:bg-primary/5 hover:border-primary/30 transition-all border border-slate-200/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-4 h-4 shrink-0" />
+                <span className="hidden xl:inline text-xs font-medium">Search</span>
               </Link>
             )}
 
             {showCta && (
               <Link
                 href={bookingUrl}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-primary/35 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-[13px] font-bold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/35 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <span>{ctaText}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -143,7 +143,7 @@ export function InteractiveROICalculator() {
       {/* Top Banner & Currency Switcher */}
       <div className="bg-slate-950 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-white text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
             <span>Interactive Performance Simulator</span>
           </div>

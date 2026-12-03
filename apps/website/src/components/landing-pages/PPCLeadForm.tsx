@@ -170,9 +170,9 @@ export function PPCLeadForm({
   };
 
   const buttonBgClasses = {
-    emerald: "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30",
-    blue: "bg-blue-600 hover:bg-blue-500 shadow-blue-600/30",
-    indigo: "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/30",
+    emerald: "bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/30",
+    blue: "bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/30",
+    indigo: "bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/30",
   }[accentColor];
 
   if (isSuccess) {

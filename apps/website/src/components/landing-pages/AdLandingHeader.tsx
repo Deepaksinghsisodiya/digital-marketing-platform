@@ -35,7 +35,7 @@ export function AdLandingHeader({
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-2 text-slate-300">
-            <Clock className="w-3.5 h-3.5 text-blue-400" />
+            <Clock className="w-3.5 h-3.5 text-primary" />
             <span>Response guarantee: within 4 business hours</span>
           </div>
         </div>

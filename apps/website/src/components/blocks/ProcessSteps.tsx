@@ -136,10 +136,10 @@ export const ProcessSteps: React.FC<{ block: CmsBlock }> = ({ block }) => {
                 <StaggerItem key={step.number || idx} index={idx} className="h-full">
                   <div
                     key={step.number || idx}
-                    className="w-full h-full bg-card border border-slate-200 hover:border-primary/40 rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+                    className="w-full h-full bg-white/95 backdrop-blur-sm border border-slate-200/90 hover:border-primary/40 rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xs hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
                   >
                     {/* Top Accent Line */}
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
 
                     {/* Faint watermark number in background */}
                     <span className="absolute -bottom-2.5 -right-1 text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-100 select-none pointer-events-none font-mono group-hover:text-primary/10 transition-colors">

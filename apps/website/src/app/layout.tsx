@@ -175,20 +175,30 @@ export default async function RootLayout({
       if (hexOk(parsedTheme.primaryColor)) {
         const p = (parsedTheme.primaryColor as string).trim();
         resolvedPrimary = p;
-        vars.push(`--nexora-primary:${p};--nexora-ring:${p};--nexora-selection:${p};--nexora-blue:${p};`);
+        vars.push(`--nexora-primary:${p};--nexora-ring:${p};--nexora-selection:${p};--nexora-blue:${p};--nexora-purple:${p};--nexora-emerald:${p};`);
         const rgb = hexToRgbChannels(p);
         if (rgb) {
           vars.push(`--nexora-primary-rgb:${rgb};--nexora-glow:rgba(${rgb.replace(/ /g, ",")},0.25);`);
         }
       }
       if (hexOk(parsedTheme.primaryHoverColor)) {
-        vars.push(`--nexora-primary-hover:${(parsedTheme.primaryHoverColor as string).trim()};`);
+        const ph = (parsedTheme.primaryHoverColor as string).trim();
+        vars.push(`--nexora-primary-hover:${ph};--nexora-primary-active:${ph};`);
+      } else if (resolvedPrimary) {
+        vars.push(`--nexora-primary-hover:color-mix(in srgb, ${resolvedPrimary} 88%, black);--nexora-primary-active:color-mix(in srgb, ${resolvedPrimary} 78%, black);`);
       }
       if (hexOk(parsedTheme.accentColor)) {
         const a = (parsedTheme.accentColor as string).trim();
         resolvedAccent = a;
-        vars.push(`--nexora-accent:${a};`);
+        vars.push(`--nexora-accent:${a};--nexora-cyan:${a};--nexora-teal:${a};`);
         const rgb = hexToRgbChannels(a);
+        if (rgb) {
+          vars.push(`--nexora-accent-rgb:${rgb};`);
+        }
+      } else if (resolvedPrimary) {
+        resolvedAccent = resolvedPrimary;
+        vars.push(`--nexora-accent:${resolvedPrimary};--nexora-cyan:${resolvedPrimary};--nexora-teal:${resolvedPrimary};`);
+        const rgb = hexToRgbChannels(resolvedPrimary);
         if (rgb) {
           vars.push(`--nexora-accent-rgb:${rgb};`);
         }

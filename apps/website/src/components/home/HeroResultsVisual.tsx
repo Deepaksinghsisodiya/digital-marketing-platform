@@ -138,14 +138,14 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
             <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
               {metricTitle ? (
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-slate-200">
-                  <BarChart2 className="w-3.5 h-3.5 text-blue-400" />
+                  <BarChart2 className="w-3.5 h-3.5 text-primary" />
                   <span>{metricTitle}</span>
                 </div>
               ) : (
                 <span />
               )}
               {metricBadge && (
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30 text-[10px] font-bold text-blue-300">
+                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30 text-[10px] font-bold text-white">
                   <span>{metricBadge}</span>
                 </div>
               )}
@@ -172,8 +172,8 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       {metricValue}
                     </motion.span>
                     {metricDelta && (
-                      <span className="inline-flex items-center text-[11px] font-bold text-blue-300 bg-primary/15 px-2 py-0.5 rounded-full border border-primary/25">
-                        <ArrowUpRight className="w-3 h-3 mr-0.5" />
+                      <span className="inline-flex items-center text-[11px] font-bold text-white bg-primary/20 px-2 py-0.5 rounded-full border border-primary/30">
+                        <ArrowUpRight className="w-3 h-3 mr-0.5 text-primary" />
                         {metricDelta}
                       </span>
                     )}
@@ -269,7 +269,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       {stat1Down ? (
                         <ArrowDownRight className="w-4 h-4 text-slate-400" />
                       ) : (
-                        <ArrowUpRight className="w-4 h-4 text-blue-400" />
+                        <ArrowUpRight className="w-4 h-4 text-primary" />
                       )}
                     </div>
                     {stat1Sub && (
@@ -296,7 +296,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       <span className="text-base sm:text-lg font-bold text-white font-mono">
                         {stat2Value}
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-blue-400" />
+                      <ArrowUpRight className="w-4 h-4 text-primary" />
                     </div>
                     {stat2Sub && (
                       <span className="text-[10px] text-slate-400 block truncate">
@@ -313,7 +313,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
               <div className="flex items-center justify-between pt-2 text-[11px] text-slate-400 border-t border-slate-800/80">
                 {metricSubtitle ? (
                   <div className="flex items-center gap-1.5 text-slate-300">
-                    <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                     <span>{metricSubtitle}</span>
                   </div>
                 ) : (

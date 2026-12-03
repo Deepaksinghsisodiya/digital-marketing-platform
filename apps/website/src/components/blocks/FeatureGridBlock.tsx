@@ -129,9 +129,10 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             <div key={idx} className="lg:col-span-5 lg:sticky lg:top-28">
               <Link
                 href={targetLink}
-                className="block rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-300 group relative overflow-hidden"
+                className="block rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] via-white to-white p-6 sm:p-8 shadow-sm hover:shadow-lg hover:border-primary/45 transition-all duration-300 group relative overflow-hidden"
               >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
+                <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/10 blur-2xl" />
                 <div className="flex items-center justify-between gap-3 mb-6">
                   <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
                     <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -175,8 +176,9 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               <StaggerItem key={idx} index={idx} className="h-full">
                 <Link
                   href={targetLink}
-                  className="w-full h-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
+                  className="w-full h-full rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs hover:border-primary/40 hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
                 >
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors shrink-0">

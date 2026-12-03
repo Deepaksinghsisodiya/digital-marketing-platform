@@ -2,6 +2,7 @@ import React from "react";
 import type { CmsBlock } from "../../lib/cms";
 import { TrendingUp, ShieldCheck, DollarSign, Clock, ArrowUpRight } from "lucide-react";
 import { CountUp } from "../motion/CountUp";
+import { Stagger, StaggerItem } from "../motion/Stagger";
 
 interface MetricItem {
   value: string;
@@ -12,39 +13,39 @@ interface MetricItem {
 const STAT_METADATA = [
   {
     icon: TrendingUp,
-    accentLine: "from-blue-500 to-cyan-500",
-    dot: "bg-blue-500",
-    iconBg: "bg-blue-50 text-blue-600 border-blue-100 group-hover:bg-blue-600 group-hover:text-white",
-    hoverBorder: "hover:border-blue-400",
-    hoverGlow: "bg-blue-50/70 group-hover:bg-blue-100/70",
-    hoverText: "group-hover:text-blue-600",
+    accentLine: "from-primary to-accent",
+    dot: "bg-primary",
+    iconBg: "bg-primary/10 text-primary border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground",
+    hoverBorder: "hover:border-primary/40",
+    hoverGlow: "bg-primary/5 group-hover:bg-primary/10",
+    hoverText: "group-hover:text-primary",
   },
   {
     icon: DollarSign,
-    accentLine: "from-purple-500 to-indigo-500",
-    dot: "bg-purple-500",
-    iconBg: "bg-purple-50 text-purple-600 border-purple-100 group-hover:bg-purple-600 group-hover:text-white",
-    hoverBorder: "hover:border-purple-400",
-    hoverGlow: "bg-purple-50/70 group-hover:bg-purple-100/70",
-    hoverText: "group-hover:text-purple-600",
+    accentLine: "from-accent to-primary",
+    dot: "bg-accent",
+    iconBg: "bg-accent/10 text-accent border-accent/20 group-hover:bg-accent group-hover:text-accent-foreground",
+    hoverBorder: "hover:border-accent/40",
+    hoverGlow: "bg-accent/5 group-hover:bg-accent/10",
+    hoverText: "group-hover:text-accent",
   },
   {
     icon: ShieldCheck,
-    accentLine: "from-emerald-500 to-blue-500",
-    dot: "bg-emerald-500",
-    iconBg: "bg-emerald-50 text-emerald-600 border-emerald-100 group-hover:bg-emerald-600 group-hover:text-white",
-    hoverBorder: "hover:border-emerald-400",
-    hoverGlow: "bg-emerald-50/70 group-hover:bg-emerald-100/70",
-    hoverText: "group-hover:text-emerald-600",
+    accentLine: "from-primary to-accent",
+    dot: "bg-primary",
+    iconBg: "bg-primary/10 text-primary border-primary/20 group-hover:bg-primary group-hover:text-primary-foreground",
+    hoverBorder: "hover:border-primary/40",
+    hoverGlow: "bg-primary/5 group-hover:bg-primary/10",
+    hoverText: "group-hover:text-primary",
   },
   {
     icon: Clock,
-    accentLine: "from-amber-500 to-orange-500",
-    dot: "bg-amber-500",
-    iconBg: "bg-amber-50 text-amber-600 border-amber-100 group-hover:bg-amber-600 group-hover:text-white",
-    hoverBorder: "hover:border-amber-400",
-    hoverGlow: "bg-amber-50/70 group-hover:bg-amber-100/70",
-    hoverText: "group-hover:text-amber-600",
+    accentLine: "from-accent to-primary",
+    dot: "bg-accent",
+    iconBg: "bg-accent/10 text-accent border-accent/20 group-hover:bg-accent group-hover:text-accent-foreground",
+    hoverBorder: "hover:border-accent/40",
+    hoverGlow: "bg-accent/5 group-hover:bg-accent/10",
+    hoverText: "group-hover:text-accent",
   },
 ];
 
@@ -71,51 +72,50 @@ export const StatsBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             - Laptop / Desktop (1024px+): 4 columns side by side (lg:grid-cols-4)
             All cards have equal height (h-full), distinct accent lines, and proportional padding.
         */}
-        <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 w-full">
-            {metrics.map((m, idx) => {
-              const meta = STAT_METADATA[idx % STAT_METADATA.length] ?? STAT_METADATA[0]!;
-              const Icon = meta.icon;
+        <Stagger staggerMs={90} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full">
+          {metrics.map((m, idx) => {
+            const meta = STAT_METADATA[idx % STAT_METADATA.length] ?? STAT_METADATA[0]!;
+            const Icon = meta.icon;
 
-              return (
+            return (
+              <StaggerItem key={idx} index={idx} className="h-full">
                 <div
-                  key={idx}
-                  className="w-full p-6 sm:p-7 hover:bg-slate-50/70 transition-colors flex flex-col justify-between group relative"
+                  className={`w-full h-full rounded-2xl bg-white border border-slate-200/90 ${meta.hoverBorder} p-6 sm:p-7 shadow-xs hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden`}
                 >
-                  <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${meta.accentLine} opacity-80`} />
+                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${meta.accentLine} opacity-85 group-hover:opacity-100 transition-opacity`} />
 
                   <div>
                     {/* Top: Status pill + Icon */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                         <span className={`w-1.5 h-1.5 rounded-full ${meta.dot} shrink-0`} />
                         <span className="truncate max-w-[140px] sm:max-w-none">
                           {m.change || "Growth Metric"}
                         </span>
                       </span>
-                      <div className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-all duration-300 shrink-0 ${meta.iconBg}`}>
+                      <div className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shrink-0 ${meta.iconBg}`}>
                         <Icon className="w-4 h-4" />
                       </div>
                     </div>
 
                     {/* Value with CountUp Animation */}
-                    <div className={`text-3xl sm:text-4xl font-black tracking-tight text-slate-900 ${meta.hoverText} transition-colors my-1 leading-none`}>
+                    <div className={`text-3xl sm:text-4xl font-black tracking-tight tabular-nums text-slate-900 ${meta.hoverText} transition-colors my-1 leading-none`}>
                       <CountUp value={m.value} />
                     </div>
                   </div>
 
                   {/* Bottom label + arrow */}
-                  <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                     <div className="text-xs sm:text-sm font-semibold text-slate-600 leading-snug line-clamp-2">
                       {m.label}
                     </div>
-                    <ArrowUpRight className={`w-3.5 h-3.5 text-slate-400 ${meta.hoverText} group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0`} />
+                    <ArrowUpRight className={`w-4 h-4 text-slate-400 ${meta.hoverText} group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0`} />
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              </StaggerItem>
+            );
+          })}
+        </Stagger>
       </div>
     </section>
   );

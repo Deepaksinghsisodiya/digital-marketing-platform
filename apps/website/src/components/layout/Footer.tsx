@@ -287,7 +287,7 @@ export const Footer: React.FC<{
                 {companyName.charAt(0).toUpperCase()}
               </div>
             )}
-            <span className="font-bold text-white text-base tracking-tight group-hover:text-blue-300 transition-colors">
+            <span className="font-bold text-white text-base tracking-tight group-hover:text-primary transition-colors">
               {companyName}
             </span>
           </Link>
@@ -300,7 +300,7 @@ export const Footer: React.FC<{
           <div className="text-xs text-slate-300 space-y-2 pt-1">
             {supportPhone && (
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
                 <a
                   href={`tel:${supportPhone}`}
                   className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
@@ -311,7 +311,7 @@ export const Footer: React.FC<{
             )}
             {supportEmail && (
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
                 <a
                   href={`mailto:${supportEmail}`}
                   className="hover:text-white transition-colors font-medium rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
@@ -322,7 +322,7 @@ export const Footer: React.FC<{
             )}
             {address && (
               <div className="flex items-start gap-2 text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
                 <span>{address}</span>
               </div>
             )}
@@ -485,8 +485,8 @@ export const Footer: React.FC<{
               Marketing Tips in Your Inbox
             </label>
             {subscribed ? (
-              <div className="text-[11px] text-blue-200 font-semibold flex items-center gap-1.5 bg-primary/15 border border-primary/30 rounded-lg px-2.5 py-2">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Subscribed successfully!
+              <div className="text-[11px] text-white font-semibold flex items-center gap-1.5 bg-primary/20 border border-primary/35 rounded-lg px-2.5 py-2">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-primary" /> Subscribed successfully!
               </div>
             ) : (
               <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-1.5 max-w-sm">

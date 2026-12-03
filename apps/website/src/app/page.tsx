@@ -258,6 +258,8 @@ export default async function HomePage() {
                 variant="fade-up"
                 distance="lg"
                 duration="slower"
+                threshold={0.2}
+                rootMargin="0px 0px -150px 0px"
                 as="div"
                 className="w-full"
               >

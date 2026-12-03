@@ -111,7 +111,7 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             - Tablet (640px - 1023px): 2 balanced columns (sm:grid-cols-2)
             - Desktop & Large Screen (1024px+): 3 columns (lg:grid-cols-3)
         */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch w-full">
+        <Stagger staggerMs={90} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch w-full">
           {filteredStudies.map((study, idx) => {
             const hasCustomImage =
               typeof study.imageUrl === "string" &&
@@ -119,8 +119,8 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               !study.imageUrl.startsWith("blob:");
 
             return (
+              <StaggerItem key={study.id || idx} index={idx} className="h-full">
               <div
-                key={study.id || idx}
                 className="group relative rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-card overflow-hidden shadow-xs hover:shadow-2xl hover:border-primary/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between w-full h-full"
               >
                 {/* Visual Thumbnail */}
@@ -160,7 +160,7 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
                   {/* Impact Metric Floating Badge */}
                   <div className="absolute bottom-2.5 sm:bottom-3.5 right-2.5 sm:right-3.5 z-10 bg-black/85 backdrop-blur-md text-white px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-xl border border-white/15 flex items-center gap-1.5 sm:gap-2">
-                    <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
+                    <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary shrink-0" />
                     <div>
                       <div className="text-xs sm:text-sm md:text-base font-black tracking-tight text-white leading-none">
                         <CountUp value={study.metric} />
@@ -201,9 +201,10 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                   </div>
                 </div>
               </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
 
         {/* Bottom CTA Banner */}
         <div className="mt-10 sm:mt-14 text-center">

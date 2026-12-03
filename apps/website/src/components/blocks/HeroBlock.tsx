@@ -168,6 +168,10 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
         className="absolute -top-28 left-1/4 w-[520px] h-[340px] bg-primary/10 blur-[130px] rounded-full pointer-events-none"
       />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-24 right-1/6 w-[440px] h-[300px] bg-accent/10 blur-[140px] rounded-full pointer-events-none"
+      />
 
       {/* Embla Carousel Viewport */}
       <div className="relative z-10 overflow-hidden w-full flex-1 flex items-center" ref={emblaRef}>
@@ -296,7 +300,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           transition={{ duration: 0.45, delay: 0.22 }}
                           className="w-full max-w-md pt-1"
                         >
-                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 p-2 sm:p-1.5 rounded-2xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs focus-within:border-primary/25 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 p-2 sm:p-1.5 rounded-2xl sm:rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-md shadow-slate-900/[0.04] hover:border-slate-300/90 focus-within:border-primary/35 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
                             <div className="flex items-center gap-2 flex-1 px-2 sm:pl-3">
                               <Globe className="w-4 h-4 text-slate-400 shrink-0" />
                               <input
@@ -314,7 +318,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                                   ? `/free-audit?url=${encodeURIComponent(auditDomain.trim())}`
                                   : "/free-audit"
                               }
-                              className="inline-flex items-center justify-center gap-1 rounded-xl sm:rounded-full bg-slate-900 hover:bg-primary/10 text-white px-4 py-2.5 sm:py-2 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors"
+                              className="inline-flex items-center justify-center gap-1 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover text-primary-foreground shadow-xs shadow-primary/20 px-4 py-2.5 sm:py-2 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors"
                             >
                               <span>Free Audit</span>
                               <ArrowRight className="w-3 h-3" />
@@ -415,20 +419,20 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     onClick={() => scrollTo(i)}
                     className={`relative overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                       isActive
-                        ? "bg-white text-primary border-primary/25 shadow-xs font-bold"
-                        : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-white hover:text-slate-900"
+                        ? "bg-primary/8 text-primary border-primary/30 shadow-xs font-bold"
+                        : "bg-slate-100/80 text-slate-600 border-transparent hover:bg-white hover:border-slate-200 hover:text-slate-900"
                     }`}
                   >
                     <span
                       className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
                         isActive
-                          ? "bg-primary text-white"
+                          ? "bg-primary text-primary-foreground"
                           : "bg-slate-200/80 text-slate-600"
                       }`}
                     >
                       0{i + 1}
                     </span>
-                    <span className="max-w-[180px] truncate">{shortLabel}</span>
+                    <span className="max-w-[190px] sm:max-w-[260px] lg:max-w-none truncate">{shortLabel}</span>
                     {isActive && autoplayEnabled && (
                       <motion.span
                         key={`prog-${selectedIndex}`}

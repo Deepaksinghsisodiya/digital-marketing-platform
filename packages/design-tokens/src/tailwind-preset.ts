@@ -7,6 +7,34 @@ function withOpacity(variableName: string, fallbackChannels: string) {
   return `rgb(var(${variableName}, ${fallbackChannels}) / <alpha-value>)`;
 }
 
+const primaryScale = {
+  50: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.05)",
+  100: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.1)",
+  200: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.2)",
+  300: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.3)",
+  400: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.6)",
+  500: withOpacity("--nexora-primary-rgb", "37 99 235"),
+  600: withOpacity("--nexora-primary-rgb", "37 99 235"),
+  700: "var(--nexora-primary-hover, #1D4ED8)",
+  800: "var(--nexora-primary-active, #1E40AF)",
+  900: "var(--nexora-primary-active, #1E3A8A)",
+  950: "var(--nexora-navy, #0F172A)",
+};
+
+const accentScale = {
+  50: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.05)",
+  100: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.1)",
+  200: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.2)",
+  300: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.3)",
+  400: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.6)",
+  500: withOpacity("--nexora-accent-rgb", "2 132 199"),
+  600: withOpacity("--nexora-accent-rgb", "2 132 199"),
+  700: "var(--nexora-accent, #0284C7)",
+  800: "var(--nexora-accent, #0369A1)",
+  900: "var(--nexora-accent, #075985)",
+  950: "var(--nexora-navy, #0F172A)",
+};
+
 export const nexoraTailwindPreset = {
   theme: {
     extend: {
@@ -55,15 +83,18 @@ export const nexoraTailwindPreset = {
           light: "var(--nexora-purple-light, #eff6ff)",
           DEFAULT: "var(--nexora-purple, #2563EB)",
           dark: "var(--nexora-purple-dark, #1D4ED8)",
+          ...primaryScale,
         },
         blue: {
           light: "var(--nexora-blue-light, #eff6ff)",
           DEFAULT: "var(--nexora-blue, #2563EB)",
           dark: "var(--nexora-blue-dark, #1D4ED8)",
+          ...primaryScale,
         },
         cyan: {
           light: "var(--nexora-cyan-light, #f0f9ff)",
           DEFAULT: "var(--nexora-cyan, #0284C7)",
+          ...accentScale,
         },
         pink: {
           light: "var(--nexora-pink-light, #fff1f2)",
@@ -80,47 +111,13 @@ export const nexoraTailwindPreset = {
         },
 
         // Legacy palette compatibility: the Admin dashboard and Website components
-        // use indigo/emerald/teal/slate utility classes. Binding them to active theme
+        // use indigo/emerald/teal/violet/sky utility classes. Binding them to active theme
         // tokens guarantees that every existing UI component immediately adapts.
-        indigo: {
-          50: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.05)",
-          100: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.1)",
-          200: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.2)",
-          300: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.3)",
-          400: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.6)",
-          500: withOpacity("--nexora-primary-rgb", "37 99 235"),
-          600: withOpacity("--nexora-primary-rgb", "37 99 235"),
-          700: "var(--nexora-primary-hover, #1D4ED8)",
-          800: "var(--nexora-primary-active, #1E40AF)",
-          900: "var(--nexora-primary-active, #1E3A8A)",
-          950: "var(--nexora-navy, #0f172a)",
-        },
-        emerald: {
-          50: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.05)",
-          100: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.1)",
-          200: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.2)",
-          300: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.3)",
-          400: "rgb(var(--nexora-primary-rgb, 37 99 235) / 0.6)",
-          500: withOpacity("--nexora-primary-rgb", "37 99 235"),
-          600: withOpacity("--nexora-primary-rgb", "37 99 235"),
-          700: "var(--nexora-primary-hover, #1D4ED8)",
-          800: "var(--nexora-primary-active, #1E40AF)",
-          900: "var(--nexora-primary-active, #1E3A8A)",
-          950: "var(--nexora-navy, #0F172A)",
-        },
-        teal: {
-          50: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.05)",
-          100: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.1)",
-          200: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.2)",
-          300: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.3)",
-          400: "rgb(var(--nexora-accent-rgb, 2 132 199) / 0.6)",
-          500: withOpacity("--nexora-accent-rgb", "2 132 199"),
-          600: withOpacity("--nexora-accent-rgb", "2 132 199"),
-          700: "var(--nexora-accent, #0284C7)",
-          800: "var(--nexora-accent, #0369A1)",
-          900: "var(--nexora-accent, #075985)",
-          950: "var(--nexora-navy, #0F172A)",
-        },
+        indigo: primaryScale,
+        violet: primaryScale,
+        emerald: primaryScale,
+        teal: accentScale,
+        sky: accentScale,
         slate: {
           50: "rgb(var(--nexora-surface-rgb, 248 250 252) / <alpha-value>)",
           100: "rgb(var(--nexora-surface-rgb, 248 250 252) / <alpha-value>)",

@@ -144,13 +144,13 @@ const AnnouncementCarousel: React.FC<{
             className="flex-[0_0_100%] min-w-0 flex items-center justify-center gap-2 sm:gap-2.5 text-center px-2"
           >
             {item.badge && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/5 text-primary font-extrabold border border-primary/25 text-[10px] uppercase tracking-wider shrink-0">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-extrabold border border-primary/25 text-[10px] uppercase tracking-wider shrink-0">
                 <Sparkles className="w-3 h-3 text-primary" />
                 <span>{item.badge}</span>
               </span>
             )}
 
-            <span className="text-slate-800 font-semibold text-[11px] sm:text-xs truncate min-w-0 max-w-[240px] xs:max-w-[340px] sm:max-w-xl md:max-w-2xl">
+            <span className="text-slate-700 font-medium text-[11px] sm:text-xs truncate min-w-0 max-w-[230px] xs:max-w-[340px] sm:max-w-xl md:max-w-3xl">
               {item.text}
             </span>
 
@@ -158,7 +158,7 @@ const AnnouncementCarousel: React.FC<{
               <Link
                 href={item.linkUrl}
                 tabIndex={isScrolled ? -1 : undefined}
-                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary-hover transition underline underline-offset-4 shrink-0 text-[11px] sm:text-xs group rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary-foreground hover:bg-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full transition-colors shrink-0 text-[11px] group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>{item.linkText || "Explore"}</span>
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -188,10 +188,10 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
   return (
     <div
       aria-hidden={isScrolled}
-      className={`relative z-50 w-full bg-slate-50 text-slate-800 text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
+      className={`relative z-50 w-full bg-gradient-to-r from-primary/[0.04] via-slate-50 to-accent/[0.04] text-slate-800 text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
         isScrolled
           ? "max-h-0 opacity-0 py-0 border-b-0 pointer-events-none invisible"
-          : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200"
+          : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200/80"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
