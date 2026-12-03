@@ -10,50 +10,28 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";
-import { Stagger, StaggerItem } from "../motion/Stagger";
 import { SectionHeading } from "../ui/SectionHeading";
 
 interface FeatureItem {
   title: string;
   description: string;
   icon?: string;
+  link?: string;
+  enabled?: boolean;
 }
 
-const FEATURE_METADATA = [
-  {
-    icon: Search,
-    tag: "Search Architecture",
-    badge: "Technical & Organic SEO",
-  },
-  {
-    icon: Target,
-    tag: "Paid Acquisition",
-    badge: "Search & Social Media",
-  },
-  {
-    icon: BarChart3,
-    tag: "Analytics & Attribution",
-    badge: "First-Party Measurement",
-  },
-  {
-    icon: TrendingUp,
-    tag: "Conversion Optimization",
-    badge: "Landing & Funnel CRO",
-  },
-  {
-    icon: MailCheck,
-    tag: "Lead Operations",
-    badge: "CRM & Workflow Sync",
-  },
-  {
-    icon: ShieldCheck,
-    tag: "Web Engineering",
-    badge: "Next.js Performance",
-  },
+const FEATURE_META = [
+  { icon: Search, label: "Search" },
+  { icon: Target, label: "Paid Media" },
+  { icon: BarChart3, label: "Demand" },
+  { icon: TrendingUp, label: "Conversion" },
+  { icon: MailCheck, label: "Automation" },
+  { icon: ShieldCheck, label: "Attribution" },
 ];
 
 export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const { content } = block;
+
   const sectionTitle =
     (content.sectionTitle as string) || "Full-Stack Performance Marketing Engines";
   const sectionSubtitle =
@@ -65,231 +43,189 @@ export const FeatureGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     {
       title: "Commercial & Technical SEO",
       description:
-        "Structured site architecture, Core Web Vitals optimization, schema markup, and search-led content built to capture high-intent organic demand.",
+        "Structured site architecture, schema markup, and authority content built to capture high-intent organic demand.",
     },
     {
       title: "Performance Paid Media",
       description:
-        "Targeted Google Ads and paid social campaigns with disciplined keyword filtering, creative testing, and transparent budget pacing.",
+        "Targeted Google Ads campaigns with strict keyword filtering, creative testing, and transparent ROAS pacing.",
     },
     {
       title: "Paid Social & Brand Demand",
       description:
-        "Audience-segmented creative campaigns and retargeting funnels across LinkedIn, Meta, and social channels for B2B and consumer brands.",
+        "Audience-segmented creative campaigns and retargeting funnels across LinkedIn and Meta.",
     },
     {
       title: "Landing Page & Funnel CRO",
       description:
-        "Structured A/B testing, messaging clarity, and fast mobile experiences engineered to turn existing traffic into qualified inquiries.",
+        "Structured A/B testing and fast mobile pages engineered to double conversion rates.",
     },
     {
       title: "CRM & Lead Automation",
       description:
-        "Direct integration between website forms, CRM pipelines, and automated follow-up workflows so every inquiry is routed cleanly.",
+        "Instant WhatsApp, email, and CRM routing so every qualified inquiry gets booked fast.",
     },
     {
-      title: "Analytics & Attribution Reporting",
+      title: "Analytics & Attribution",
       description:
-        "First-party conversion tracking and executive dashboards connecting campaign spend to qualified pipeline and business outcomes.",
+        "First-party conversion tracking connecting campaign spend directly to qualified pipeline.",
     },
   ];
 
   const incomingList =
     Array.isArray(content?.services) && content.services.length > 0
-      ? (content.services as Array<FeatureItem & { link?: string; enabled?: boolean }>)
+      ? (content.services as FeatureItem[])
       : Array.isArray(content?.features) && content.features.length > 0
-        ? (content.features as Array<FeatureItem & { link?: string; enabled?: boolean }>)
-        : [];
+        ? (content.features as FeatureItem[])
+        : defaultFeatures;
 
-  const features = incomingList.filter(
-    (f) => (f as { enabled?: boolean }).enabled !== false && f.title,
-  );
+  const features = incomingList.filter((f) => f && f.enabled !== false && f.title);
 
   if (features.length === 0) {
     return null;
   }
 
+  const topRow = features.slice(0, 2);
+  const bottomRow = features.slice(2);
+
   return (
-    <section className="py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-      {/* Section Header */}
+    <section className="py-12 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
       <SectionHeading
-        eyebrow="Comprehensive Growth Pillars"
+        eyebrow="Growth Capabilities"
         title={sectionTitle}
         description={sectionSubtitle}
       />
 
-      {/* Editorial Asymmetric Split: Featured Pillar Spotlight + Structured Capability Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start w-full">
-        {features.slice(0, 1).map((featured, idx) => {
-          const meta = FEATURE_METADATA[0]!;
-          const Icon = meta.icon;
-          const targetLink = (featured as { link?: string }).link || "/services";
-
-          return (
-            <div key={idx} className="lg:col-span-5 lg:sticky lg:top-28">
-              <Link
-                href={targetLink}
-                className="block rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] via-white to-white p-6 sm:p-8 shadow-sm hover:shadow-lg hover:border-primary/45 transition-all duration-300 group relative overflow-hidden"
-              >
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent" />
-                <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/10 blur-2xl" />
-                <div className="flex items-center justify-between gap-3 mb-6">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
-                    <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
-                  </div>
-                  <span className="inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-primary/5 text-primary border border-primary/25">
-                    {meta.badge}
-                  </span>
-                </div>
-
-                <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
-                  {meta.tag}
-                </div>
-
-                <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 mb-3 tracking-tight group-hover:text-primary transition-colors">
-                  {featured.title}
-                </h3>
-
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
-                  {featured.description}
-                </p>
-
-                <div className="pt-5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-primary">
-                  <span>Explore flagship capability</span>
-                  <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </div>
-              </Link>
-            </div>
-          );
-        })}
-
-        <Stagger className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6 items-stretch w-full">
-          {features.slice(1).map((feature, rawIdx) => {
-            const idx = rawIdx + 1;
-            const meta =
-              FEATURE_METADATA[idx % FEATURE_METADATA.length] ??
-              FEATURE_METADATA[0]!;
+      {/* Unified Architectural Hairline Frame (Linear / Vercel / Resend Style) */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
+        {/* Row 1: 2 Wide Flagship Pillars with Minimal Visuals */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/90">
+          {topRow.map((feature, idx) => {
+            const meta = FEATURE_META[idx] ?? FEATURE_META[0]!;
             const Icon = meta.icon;
-            const targetLink = (feature as { link?: string }).link || "/services";
+            const targetLink = feature.link || "/services";
 
             return (
-              <StaggerItem key={idx} index={idx} className="h-full">
-                <Link
-                  href={targetLink}
-                  className="w-full h-full rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs hover:border-primary/40 hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
-                >
-                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Link
+                key={feature.title + idx}
+                href={targetLink}
+                className="group relative p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-8 hover:bg-slate-50/70 transition-colors duration-200"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-primary">
+                      <Icon className="w-4 h-4" />
+                      <span className="uppercase tracking-wider">{meta.label}</span>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors shrink-0">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                        {meta.badge}
-                      </span>
-                    </div>
-
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-primary transition-colors mb-1">
-                      {meta.tag}
-                    </div>
-
-                    <h3 className="font-heading text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight group-hover:text-primary transition-colors">
+                    <h3 className="font-heading text-xl sm:text-2xl font-bold text-slate-900 tracking-tight group-hover:text-primary transition-colors">
                       {feature.title}
                     </h3>
+                    <p className="mt-2 text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-lg">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
 
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {/* Minimal Architectural Visual */}
+                {idx === 0 ? (
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 flex items-end justify-between gap-4">
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-medium text-slate-500 block">
+                        Organic Demand Trajectory
+                      </span>
+                      <span className="text-lg font-bold font-heading text-slate-900">
+                        Page #1 Visibility
+                      </span>
+                    </div>
+                    <svg
+                      viewBox="0 0 180 44"
+                      className="w-36 sm:w-44 h-11 shrink-0 overflow-visible"
+                      fill="none"
+                    >
+                      <path
+                        d="M 2 38 Q 45 34, 82 22 T 138 11 T 178 3"
+                        stroke="var(--nexora-primary)"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="178" cy="3" r="3.5" fill="var(--nexora-primary)" />
+                    </svg>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-500">
+                        Paid Spend Efficiency
+                      </span>
+                      <span className="font-heading font-bold text-primary">
+                        4.5x ROAS Target
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5 h-2">
+                      <div className="rounded-full bg-primary" />
+                      <div className="rounded-full bg-primary/80" />
+                      <div className="rounded-full bg-primary/60" />
+                      <div className="rounded-full bg-primary/25" />
+                    </div>
+                  </div>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Row 2: Clean 4-Column Hairline Cells */}
+        {bottomRow.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 border-t border-slate-200/90">
+            {bottomRow.map((feature, rawIdx) => {
+              const idx = rawIdx + 2;
+              const meta = FEATURE_META[idx % FEATURE_META.length] ?? FEATURE_META[0]!;
+              const Icon = meta.icon;
+              const targetLink = feature.link || "/services";
+
+              return (
+                <Link
+                  key={feature.title + idx}
+                  href={targetLink}
+                  className="group p-6 sm:p-7 flex flex-col justify-between gap-6 hover:bg-slate-50/70 transition-colors duration-200"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Icon className="w-4.5 h-4.5 text-primary" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                    </div>
+                    <h3 className="font-heading text-base sm:text-lg font-bold text-slate-900 tracking-tight group-hover:text-primary transition-colors leading-snug">
+                      {feature.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
                       {feature.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700 group-hover:text-primary">
-                    <span>Explore capability</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </div>
+                  <span className="text-xs font-semibold text-slate-500 group-hover:text-primary transition-colors">
+                    Learn more &rarr;
+                  </span>
                 </Link>
-              </StaggerItem>
-            );
-          })}
-        </Stagger>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* Clean Architectural 3-Stage Execution Strip */}
-      <div className="mt-10 sm:mt-14 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden w-full">
-        <div className="px-5 py-5 sm:px-8 sm:py-6 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <span className="text-[10px] sm:text-xs uppercase font-bold tracking-widest text-primary">
-              Automated Execution Pipeline
-            </span>
-            <h3 className="font-heading text-base sm:text-xl font-bold mt-0.5 text-slate-900 leading-snug">
-              How Nexora Transforms Digital Inquiries into Qualified Pipeline
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 w-full">
-          {/* Stage 1: Capture */}
-          <div className="p-5 sm:p-7 flex flex-col justify-between group hover:bg-slate-50/50 transition-colors">
-            <div>
-              <div className="flex items-center justify-between text-primary font-mono text-xs font-bold mb-2">
-                <span>01. CAPTURE</span>
-                <span className="text-[10px] text-slate-400 font-sans font-semibold">Stage 1</span>
-              </div>
-              <h4 className="font-heading text-sm sm:text-base font-bold text-slate-900">
-                Commercial Intent Discovery
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                High-intent search campaigns, targeted paid social, and conversion-focused
-                landing pages designed to capture qualified demand.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-              <span>Demand Capture</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Stage 2: Attribute */}
-          <div className="p-5 sm:p-7 flex flex-col justify-between group hover:bg-slate-50/50 transition-colors">
-            <div>
-              <div className="flex items-center justify-between text-primary font-mono text-xs font-bold mb-2">
-                <span>02. ATTRIBUTE</span>
-                <span className="text-[10px] text-slate-400 font-sans font-semibold">Stage 2</span>
-              </div>
-              <h4 className="font-heading text-sm sm:text-base font-bold text-slate-900">
-                First-Party Measurement
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Server-side event tracking and multi-touch attribution connecting
-                campaign spend directly to qualified leads and pipeline.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-              <span>Multi-Touch Attribution</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Stage 3: Convert */}
-          <div className="p-5 sm:p-7 flex flex-col justify-between group hover:bg-slate-50/50 transition-colors">
-            <div>
-              <div className="flex items-center justify-between text-primary font-mono text-xs font-bold mb-2">
-                <span>03. CONVERT</span>
-                <span className="text-[10px] text-slate-400 font-sans font-semibold">Stage 3</span>
-              </div>
-              <h4 className="font-heading text-sm sm:text-base font-bold text-slate-900">
-                CRM Sync &amp; Lead Routing
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Automated form-to-CRM integration, instant team notifications, and
-                structured follow-up workflows for every inquiry.
-              </p>
-            </div>
-            <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-              <span>CRM Workflow Automation</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </div>
-          </div>
-        </div>
+      {/* Minimal Bottom Footer Link */}
+      <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 px-1 text-xs sm:text-sm text-slate-500">
+        <span>Need a custom mix of SEO, paid acquisition, and CRO?</span>
+        <Link
+          href="/free-audit"
+          className="inline-flex items-center gap-1.5 font-bold text-primary hover:text-primary-hover transition-colors group"
+        >
+          <span>Request a Free 90-Day Growth Audit</span>
+          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        </Link>
       </div>
     </section>
   );

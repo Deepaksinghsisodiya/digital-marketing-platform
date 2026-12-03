@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CaseStudiesBlock } from "@/components/blocks/CaseStudiesBlock";
+import { Reveal } from "@/components/motion/Reveal";
 import { ArrowRight, Sparkles, TrendingUp, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -73,11 +74,15 @@ export default async function CaseStudiesPage() {
         <section className="py-20 sm:py-24 bg-white text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
           <div
             aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.055)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_55%,transparent_100%)] pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-primary/10 blur-[150px] rounded-full pointer-events-none"
           />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <Badge variant="accent">Documented Results</Badge>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 max-w-4xl mx-auto leading-tight">
+            <h1 className="font-heading text-4xl sm:text-6xl font-black tracking-tight text-slate-950 max-w-4xl mx-auto leading-tight">
               Enterprise Growth Case Studies
             </h1>
             <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
@@ -114,7 +119,7 @@ export default async function CaseStudiesPage() {
         )}
 
         {/* CTA Banner */}
-        <section className="py-16 bg-slate-50 text-slate-900 text-center border-t border-slate-200">
+        <Reveal variant="fade-up" distance="lg" duration="slower" as="section" className="py-16 bg-slate-50 text-slate-900 text-center border-t border-slate-200">
           <div className="max-w-4xl mx-auto px-4 space-y-6">
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 font-heading">
               Ready to Discuss Your Growth Goals?
@@ -132,7 +137,7 @@ export default async function CaseStudiesPage() {
               </Link>
             </div>
           </div>
-        </section>
+        </Reveal>
       </main>
 
       <Footer settings={siteSettings} menu={footerMenu} />

@@ -420,34 +420,103 @@ export const Header: React.FC<HeaderProps> = ({
                             );
                           })()}
                         </div>
-                        <div
-                          className={
-                            isMega
-                              ? "grid grid-cols-3 gap-2"
-                              : isWide
-                                ? "grid grid-cols-2 gap-2"
-                                : "space-y-1"
-                          }
-                        >
-                          {sortedChildren.map((child) => {
-                            const slot = linkSlot++;
+                        {isMega ? (
+                          (() => {
+                            const growth: PublicMenuItem[] = [];
+                            const web: PublicMenuItem[] = [];
+                            const automation: PublicMenuItem[] = [];
+                            const isWeb = (u: string, l: string) =>
+                              /web|ecommerce|software|app|design/.test(`${u} ${l}`.toLowerCase());
+                            const isAuto = (u: string, l: string) =>
+                              /ai|automation|crm|lead|analytics|reporting/.test(`${u} ${l}`.toLowerCase());
+
+                            sortedChildren.forEach((child) => {
+                              if (isAuto(child.url || "", child.label || "")) {
+                                automation.push(child);
+                              } else if (isWeb(child.url || "", child.label || "")) {
+                                web.push(child);
+                              } else {
+                                growth.push(child);
+                              }
+                            });
+
+                            const hasAllGroups =
+                              growth.length > 0 && web.length > 0 && automation.length > 0;
+                            const columns = hasAllGroups
+                              ? [
+                                  { title: "Digital Growth", items: growth },
+                                  { title: "Web & Engineering", items: web },
+                                  { title: "AI, CRM & Analytics", items: automation },
+                                ]
+                              : [
+                                  {
+                                    title: "Core",
+                                    items: sortedChildren.slice(0, Math.ceil(sortedChildren.length / 3)),
+                                  },
+                                  {
+                                    title: "Solutions",
+                                    items: sortedChildren.slice(
+                                      Math.ceil(sortedChildren.length / 3),
+                                      Math.ceil((sortedChildren.length * 2) / 3),
+                                    ),
+                                  },
+                                  {
+                                    title: "Operations",
+                                    items: sortedChildren.slice(Math.ceil((sortedChildren.length * 2) / 3)),
+                                  },
+                                ];
+
                             return (
-                              <Link
-                                ref={(el) => {
-                                  dropdownLinkRefs.current[dropdownKey]![slot] = el;
-                                }}
-                                key={child.id || child.url}
-                                href={child.url}
-                                onClick={() => setActiveDropdown(null)}
-                                className="flex items-center gap-2 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-primary transition-colors shrink-0" />
-                                <span className="leading-snug">{child.label}</span>
-                                <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
-                              </Link>
+                              <div className="grid grid-cols-3 gap-4">
+                                {columns.map((col) => (
+                                  <div key={col.title} className="space-y-1">
+                                    <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                                      {col.title}
+                                    </div>
+                                    {col.items.map((child) => {
+                                      const slot = linkSlot++;
+                                      return (
+                                        <Link
+                                          ref={(el) => {
+                                            dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                          }}
+                                          key={child.id || child.url}
+                                          href={child.url}
+                                          onClick={() => setActiveDropdown(null)}
+                                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                                        >
+                                          <span className="leading-snug">{child.label}</span>
+                                          <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                ))}
+                              </div>
                             );
-                          })}
-                        </div>
+                          })()
+                        ) : (
+                          <div className={isWide ? "grid grid-cols-2 gap-2" : "space-y-1"}>
+                            {sortedChildren.map((child) => {
+                              const slot = linkSlot++;
+                              return (
+                                <Link
+                                  ref={(el) => {
+                                    dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                  }}
+                                  key={child.id || child.url}
+                                  href={child.url}
+                                  onClick={() => setActiveDropdown(null)}
+                                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/20 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-primary transition-colors shrink-0" />
+                                  <span className="leading-snug">{child.label}</span>
+                                  <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

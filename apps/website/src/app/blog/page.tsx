@@ -70,7 +70,7 @@ export default async function BlogIndexPage() {
           <span className="text-xs font-bold text-primary uppercase tracking-widest bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
             Insights & Thought Leadership
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-4 text-slate-900">
+          <h1 className="font-heading text-4xl sm:text-5xl font-extrabold tracking-tight mt-4 text-slate-900">
             Proven Playbooks for Modern Enterprise Growth
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600">
@@ -93,8 +93,9 @@ export default async function BlogIndexPage() {
             {posts.map((post, idx) => (
               <StaggerItem key={post.id} index={idx} className="h-full">
                 <article
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 hover:border-primary/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 shadow-sm h-full"
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 shadow-xs h-full relative overflow-hidden"
                 >
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     {post.category && (

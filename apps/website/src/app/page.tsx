@@ -271,7 +271,7 @@ export default async function HomePage() {
                             <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
                             <span>Strategic Knowledge Base</span>
                           </span>
-                          <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                          <h2 className="font-heading text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
                             Latest Insights &amp; Market Intelligence
                           </h2>
                           <p className="text-xs sm:text-sm md:text-base text-slate-600 max-w-xl font-normal leading-relaxed">

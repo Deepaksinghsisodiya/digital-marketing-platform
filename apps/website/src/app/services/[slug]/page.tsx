@@ -681,7 +681,7 @@ export default async function ServiceDetailPage({
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{service.category}</span>
               </div>
-              <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
                 {service.title}
               </h1>
               <p className="text-slate-300 text-lg sm:text-xl font-normal leading-relaxed">
@@ -735,7 +735,7 @@ export default async function ServiceDetailPage({
               <span className="text-xs font-bold text-primary uppercase tracking-widest">
                 Comprehensive Execution
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                 What We Deliver
               </h2>
               <p className="text-slate-600 text-sm sm:text-base">
@@ -760,7 +760,7 @@ export default async function ServiceDetailPage({
                       {item.description}
                     </p>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-emerald-600">
+                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-primary">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Included in engagement</span>
                   </div>
@@ -777,7 +777,7 @@ export default async function ServiceDetailPage({
               <span className="text-xs font-bold text-primary uppercase tracking-widest">
                 Proven Methodology
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                 How We Drive Measurable Results
               </h2>
               <p className="text-slate-600 text-sm sm:text-base">

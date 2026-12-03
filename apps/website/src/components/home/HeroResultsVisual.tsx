@@ -112,77 +112,84 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
         transition={isReduced ? { duration: 0 } : { duration: 0.25 }}
         className="relative rounded-2xl bg-slate-950 border border-slate-800/90 ring-1 ring-white/10 shadow-[0_32px_80px_-15px_rgba(15,23,42,0.38)] text-white overflow-hidden"
       >
-        {/* Top Visual Banner Image + Live Floating Status */}
-        <div
-          className={`relative w-full overflow-hidden bg-gradient-to-br from-slate-900 via-primary/80 to-slate-900 border-b border-slate-800/80 ${
-            hasMetrics ? "h-40 sm:h-48" : "h-64 sm:h-72"
-          }`}
-        >
-          {hasValidImage ? (
-            <motion.img
-              initial={isReduced ? false : { scale: 1.06 }}
-              animate={{ scale: 1 }}
-              transition={isReduced ? { duration: 0 } : { duration: 0.9, ease: "easeOut" }}
-              src={imageUrl}
-              alt={imageAlt || metricTitle || "Hero showcase"}
-              onError={() => setImgError(true)}
-              className="w-full h-full object-cover object-center opacity-80"
+        {/* Pure SaaS Telemetry Header (Stripe / Ramp Style — no stock photo clutter when metrics are present) */}
+        {hasMetrics ? (
+          <div className="relative px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-b from-white/[0.04] to-transparent border-b border-slate-800/80 space-y-4">
+            {/* Subtle Architectural Grid */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)] [background-size:24px_24px]"
             />
-          ) : (
-            <div className="w-full h-full bg-[radial-gradient(circle_at_30%_30%,rgb(var(--nexora-primary-rgb)/0.28),transparent_60%),radial-gradient(circle_at_80%_70%,rgb(var(--nexora-accent-rgb)/0.2),transparent_55%)]" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent" />
 
-          {/* Top Bar inside Visual */}
-          {(metricTitle || metricBadge) && (
-            <div className="absolute top-3.5 inset-x-4 flex items-center justify-between gap-2">
-              {metricTitle ? (
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-slate-200">
-                  <BarChart2 className="w-3.5 h-3.5 text-primary" />
-                  <span>{metricTitle}</span>
-                </div>
-              ) : (
-                <span />
-              )}
-              {metricBadge && (
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30 text-[10px] font-bold text-white">
-                  <span>{metricBadge}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Primary Metric Overlay */}
-          {(metricLabel || metricValue) && (
-            <div className="absolute bottom-3.5 inset-x-5 flex items-end justify-between gap-3">
-              <div>
-                {metricLabel && (
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
-                    {metricLabel}
-                  </span>
+            {/* Top Window Bar */}
+            {(metricTitle || metricBadge) && (
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                {metricTitle ? (
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300">
+                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    <BarChart2 className="w-3.5 h-3.5 text-primary" />
+                    <span>{metricTitle}</span>
+                  </div>
+                ) : (
+                  <span />
                 )}
-                {metricValue && (
-                  <div className="flex items-baseline gap-2.5 mt-0.5">
-                    <motion.span
-                      initial={isReduced ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={isReduced ? { duration: 0 } : { duration: 0.4, delay: 0.1 }}
-                      className="text-3xl sm:text-4xl font-bold text-white font-mono tracking-tight"
-                    >
-                      {metricValue}
-                    </motion.span>
-                    {metricDelta && (
-                      <span className="inline-flex items-center text-[11px] font-bold text-white bg-primary/20 px-2 py-0.5 rounded-full border border-primary/30">
-                        <ArrowUpRight className="w-3 h-3 mr-0.5 text-primary" />
-                        {metricDelta}
-                      </span>
-                    )}
+                {metricBadge && (
+                  <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary/20 border border-primary/35 text-[10px] font-bold text-white">
+                    <span>{metricBadge}</span>
                   </div>
                 )}
               </div>
-            </div>
-          )}
-        </div>
+            )}
+
+            {/* Primary Metric Display */}
+            {(metricLabel || metricValue) && (
+              <div className="relative z-10 flex items-end justify-between gap-3 pt-1">
+                <div>
+                  {metricLabel && (
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
+                      {metricLabel}
+                    </span>
+                  )}
+                  {metricValue && (
+                    <div className="flex items-baseline gap-2.5 mt-1">
+                      <motion.span
+                        initial={isReduced ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={isReduced ? { duration: 0 } : { duration: 0.4, delay: 0.1 }}
+                        className="text-3xl sm:text-4xl font-bold text-white font-heading tracking-tight tabular-nums"
+                      >
+                        {metricValue}
+                      </motion.span>
+                      {metricDelta && (
+                        <span className="inline-flex items-center text-[11px] font-bold text-white bg-primary/20 px-2 py-0.5 rounded-full border border-primary/30">
+                          <ArrowUpRight className="w-3 h-3 mr-0.5 text-primary" />
+                          {metricDelta}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="relative w-full h-64 sm:h-72 overflow-hidden bg-gradient-to-br from-slate-900 via-primary/80 to-slate-900 border-b border-slate-800/80">
+            {hasValidImage ? (
+              <motion.img
+                initial={isReduced ? false : { scale: 1.06 }}
+                animate={{ scale: 1 }}
+                transition={isReduced ? { duration: 0 } : { duration: 0.9, ease: "easeOut" }}
+                src={imageUrl}
+                alt={imageAlt || metricTitle || "Hero showcase"}
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover object-center opacity-85"
+              />
+            ) : (
+              <div className="w-full h-full bg-[radial-gradient(circle_at_30%_30%,rgb(var(--nexora-primary-rgb)/0.28),transparent_60%),radial-gradient(circle_at_80%_70%,rgb(var(--nexora-accent-rgb)/0.2),transparent_55%)]" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+          </div>
+        )}
 
         {/* Lower Analytics & Outcome Body */}
         {hasMetrics && (
@@ -263,7 +270,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       </span>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-base sm:text-lg font-bold text-white font-mono">
+                      <span className="text-base sm:text-lg font-bold text-white font-heading tabular-nums">
                         {stat1Value}
                       </span>
                       {stat1Down ? (
@@ -293,7 +300,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       </span>
                     )}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-base sm:text-lg font-bold text-white font-mono">
+                      <span className="text-base sm:text-lg font-bold text-white font-heading tabular-nums">
                         {stat2Value}
                       </span>
                       <ArrowUpRight className="w-4 h-4 text-primary" />

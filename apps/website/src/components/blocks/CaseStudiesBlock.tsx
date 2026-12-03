@@ -78,7 +78,7 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             <Sparkles className="w-3.5 h-3.5 text-primary" />
             <span>Verifiable Track Record</span>
           </div>
-          <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className="font-heading text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
             {sectionTitle}
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-slate-600 font-normal leading-relaxed max-w-2xl mx-auto">
@@ -181,7 +181,7 @@ export const CaseStudiesBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                       {study.client}
                     </div>
 
-                    <h3 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 tracking-tight leading-snug group-hover:text-primary transition-colors">
+                    <h3 className="font-heading text-base sm:text-lg lg:text-xl font-bold text-slate-900 tracking-tight leading-snug group-hover:text-primary transition-colors">
                       {study.title}
                     </h3>
 

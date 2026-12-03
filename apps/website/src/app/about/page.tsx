@@ -5,6 +5,8 @@ import { Footer } from "@/components/layout/Footer";
 import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/motion/Reveal";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { ShieldCheck, Target, Zap, Users, Globe2, Award, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -114,10 +116,14 @@ export default async function AboutPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="py-16 sm:py-20 bg-white text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
+        <section className="py-16 sm:py-22 bg-white text-slate-900 border-b border-slate-200/80 relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[300px] bg-primary/8 blur-[140px] rounded-full pointer-events-none"
+            className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.055)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_55%,transparent_100%)] pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[300px] bg-primary/10 blur-[140px] rounded-full pointer-events-none"
           />
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
             <Badge variant="accent">About {siteSettings?.companyName || "Nexora"}</Badge>
@@ -156,27 +162,29 @@ export default async function AboutPage() {
               description="How we approach client growth with clear methodology and verifiable execution."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-              {VALUES.map((val) => {
+            <Stagger staggerMs={80} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+              {VALUES.map((val, idx) => {
                 const Icon = val.icon;
                 return (
-                  <div
-                    key={val.title}
-                    className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md transition-shadow"
-                  >
-                    <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                      <Icon className="w-5 h-5" />
+                  <StaggerItem key={val.title} index={idx} className="h-full">
+                    <div
+                      className="h-full p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-primary/40 hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group"
+                    >
+                      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-heading text-lg font-bold text-slate-900 mb-2 group-hover:text-primary transition-colors">
+                        {val.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {val.description}
+                      </p>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">
-                      {val.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {val.description}
-                    </p>
-                  </div>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </Stagger>
           </div>
         </section>
 
@@ -190,24 +198,25 @@ export default async function AboutPage() {
               description="Cross-functional specialists working across acquisition, web engineering, and marketing operations."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-              {CAPABILITIES.map((item) => (
-                <div
-                  key={item.name}
-                  className="p-7 rounded-2xl bg-slate-50 border border-slate-200 hover:border-primary/40 transition-colors"
-                >
-                  <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4">
-                    {item.role}
+            <Stagger staggerMs={90} className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+              {CAPABILITIES.map((item, idx) => (
+                <StaggerItem key={item.name} index={idx} className="h-full">
+                  <div
+                    className="h-full p-7 rounded-2xl bg-slate-50/80 border border-slate-200/90 hover:bg-white hover:border-primary/40 hover:shadow-xl hover:shadow-primary/[0.06] hover:-translate-y-1 transition-all duration-300 group"
+                  >
+                    <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-4">
+                      {item.role}
+                    </div>
+                    <h3 className="font-heading text-xl font-bold text-slate-900 mb-2 group-hover:text-primary transition-colors">
+                      {item.name}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {item.bio}
+                    </p>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">
-                    {item.name}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.bio}
-                  </p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
 

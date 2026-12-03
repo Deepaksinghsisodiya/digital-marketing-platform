@@ -7,6 +7,7 @@ import { CookieBanner } from "../components/layout/CookieBanner";
 import { TrackingScripts } from "../components/layout/TrackingScripts";
 import { MobileStickyBar } from "../components/layout/MobileStickyBar";
 import { FloatingWhatsApp } from "../components/layout/FloatingWhatsApp";
+import { BackToTop } from "../components/layout/BackToTop";
 import { ToastProvider } from "../components/ui/ToastProvider";
 import { ScrollProgressBar } from "../components/motion/ScrollProgressBar";
 import { getPublicSiteSettings } from "../lib/cms";
@@ -361,6 +362,7 @@ export default async function RootLayout({
               companyName={settings?.companyName}
             />
           )}
+          <BackToTop />
           {siteControls.showMobileStickyBar !== false && (
             <MobileStickyBar
               supportPhone={settings?.supportPhone}

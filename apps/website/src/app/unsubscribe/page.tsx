@@ -106,7 +106,7 @@ function UnsubscribeFormContent() {
                   if (fieldError) setFieldError(null);
                 }}
                 placeholder="name@company.com"
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white focus:outline-hidden ${
+                className={`w-full rounded-lg border px-3.5 py-2.5 text-xs bg-white focus:outline-none ${
                   fieldError
                     ? "border-rose-400 focus:border-rose-500"
                     : "border-slate-200 focus:border-primary"

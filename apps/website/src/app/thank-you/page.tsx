@@ -34,14 +34,18 @@ export default async function ThankYouPage() {
     <div className="min-h-screen flex flex-col justify-between bg-white text-slate-900">
       <Header settings={siteSettings} menu={headerMenu} />
 
-      <main className="flex-1 flex items-center justify-center py-16 sm:py-24 px-4">
-        <div className="max-w-xl w-full text-center p-8 sm:p-12 rounded-3xl bg-slate-50 border border-slate-200 shadow-xl space-y-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
+      <main className="flex-1 flex items-center justify-center py-16 sm:py-24 px-4 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(rgba(15,23,42,0.045)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_65%_60%_at_50%_50%,#000_55%,transparent_100%)] pointer-events-none"
+        />
+        <div className="relative z-10 max-w-xl w-full text-center p-8 sm:p-12 rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-900/[0.04] space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h1 className="font-heading text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Inquiry Received!
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
@@ -50,24 +54,24 @@ export default async function ThankYouPage() {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-600 text-left space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 text-xs text-slate-600 text-left space-y-2.5">
             <div className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
               What happens next?
             </div>
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[11px] shrink-0">
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold flex items-center justify-center text-[11px] shrink-0">
                 1
               </span>
               <span>We audit your domain and current market presence</span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[11px] shrink-0">
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold flex items-center justify-center text-[11px] shrink-0">
                 2
               </span>
               <span>We prepare initial growth observations and ideas</span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[11px] shrink-0">
+            <div className="flex items-center gap-2.5">
+              <span className="w-5 h-5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold flex items-center justify-center text-[11px] shrink-0">
                 3
               </span>
               <span>We contact you via phone or email within 4 business hours</span>
@@ -80,7 +84,7 @@ export default async function ThankYouPage() {
                 href={`https://wa.me/${whatsapp}?text=Hi%20Nexora,%20I%20just%20submitted%20a%20form%20on%20your%20website.`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-sm w-full justify-center"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition shadow-sm shadow-primary/25 w-full justify-center"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Need Urgent Answer? Message on WhatsApp</span>
