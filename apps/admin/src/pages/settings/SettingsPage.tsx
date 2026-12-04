@@ -2810,9 +2810,13 @@ export const SettingsPage: React.FC = () => {
               <div className="space-y-3 text-xs">
                 {[
                   { key: "showHero", label: "Hero Section" },
+                  { key: "showHeroUrgency", label: "Hero Live Strategy Slot Badge" },
                   { key: "showMetricsBar", label: "Stats & Metrics Bar" },
                   { key: "showCapabilitiesGrid", label: "Capabilities & Services Grid" },
+                  { key: "showProcess", label: "4-Phase Execution Process" },
+                  { key: "showIndustries", label: "Industry Filter Tabs (Results For Your Business)" },
                   { key: "showBlogInsights", label: "Blog & Insights Section" },
+                  { key: "showWeeklyBrief", label: "Weekly Growth Brief Subscribe Card" },
                   { key: "showCtaBanner", label: "Bottom CTA Banner" },
                   { key: "showFaq", label: "FAQ Accordion" },
                 ].map((item) => (
@@ -2852,6 +2856,8 @@ export const SettingsPage: React.FC = () => {
                 {[
                   { key: "showWhatsAppWidget", label: "Floating WhatsApp Button (Desktop)" },
                   { key: "showMobileStickyBar", label: "Mobile Sticky Action Bar (Call / WhatsApp / Book)" },
+                  { key: "showExitIntentOffer", label: "Exit-Intent & Scroll Audit Slide-In" },
+                  { key: "showInstantAuditModal", label: "Hero Instant Website Audit Preview Modal" },
                   { key: "showCookieBanner", label: "GDPR / DPDP Cookie Consent Banner" },
                 ].map((item) => (
                   <label

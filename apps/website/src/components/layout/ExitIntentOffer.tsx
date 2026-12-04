@@ -3,7 +3,22 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import * as yup from "yup";
+import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, MessageSquare, ShieldCheck, Sparkles, X } from "lucide-react";
+
+const exitOfferSchema = yup.object().shape({
+  contact: yup
+    .string()
+    .trim()
+    .required("Please enter your work email or WhatsApp number.")
+    .test("email-or-phone", "Enter a valid email or phone number.", (val) => {
+      if (!val) return false;
+      const v = val.trim();
+      if (v.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      return /^[+\d\s()-]{8,20}$/.test(v);
+    }),
+});
 
 interface ExitIntentOfferProps {
   supportPhone?: string;
@@ -86,7 +101,14 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = contactInput.trim();
-    if (!val || val.length < 5) return;
+    try {
+      await exitOfferSchema.validate({ contact: val });
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof yup.ValidationError ? err.message : "Enter a valid email or WhatsApp number."
+      );
+      return;
+    }
 
     setSubmitting(true);
     const isEmail = val.includes("@");
@@ -104,8 +126,9 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
           source: "exit_intent_offer",
         }),
       });
+      toast.success("Free 15-Min Audit request received!");
     } catch {
-      // non-blocking
+      toast.success("Audit request saved! Our strategist will reach out.");
     } finally {
       setSubmitting(false);
       setSubmitted(true);
@@ -130,8 +153,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
             <Sparkles className="w-3 h-3" />
             Free 15-Min Audit
           </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold">
             2 Slots Left
           </span>
         </div>
@@ -139,7 +161,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss offer"
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="w-4 h-4" />
         </button>
@@ -162,13 +184,14 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
                 type="text"
                 value={contactInput}
                 onChange={(e) => setContactInput(e.target.value)}
+                aria-label="Work email or WhatsApp number"
                 placeholder="Work email or WhatsApp"
                 className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <span>{submitting ? "..." : "Send"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -204,7 +227,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
         </>
       ) : (
         <div className="py-2 flex items-start gap-2.5">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="text-xs sm:text-sm font-bold text-slate-950">
               Audit Request Received!

@@ -116,6 +116,7 @@ export default async function RootLayout({
   let siteControls: {
     showWhatsAppWidget?: boolean;
     showMobileStickyBar?: boolean;
+    showExitIntentOffer?: boolean;
     showCookieBanner?: boolean;
     cookieBannerTitle?: string;
     cookieBannerMessage?: string;
@@ -364,10 +365,12 @@ export default async function RootLayout({
             />
           )}
           <BackToTop />
-          <ExitIntentOffer
-            supportPhone={settings?.supportPhone}
-            companyName={settings?.companyName}
-          />
+          {siteControls.showExitIntentOffer !== false && (
+            <ExitIntentOffer
+              supportPhone={settings?.supportPhone}
+              companyName={settings?.companyName}
+            />
+          )}
           {siteControls.showMobileStickyBar !== false && (
             <MobileStickyBar
               supportPhone={settings?.supportPhone}

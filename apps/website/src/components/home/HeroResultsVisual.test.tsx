@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { HeroResultsVisual } from "./HeroResultsVisual";
+import { InstantAuditModal } from "./InstantAuditModal";
+import { KnowledgeBaseSection } from "./KnowledgeBaseSection";
 
 describe("HeroResultsVisual", () => {
   it("returns null when neither imageUrl nor metric fields are provided", () => {
@@ -9,7 +11,7 @@ describe("HeroResultsVisual", () => {
     expect(html).toBe("");
   });
 
-  it("generates unique SVG gradient IDs across multiple instances and avoids raw hex colors", () => {
+  it("generates unique SVG gradient IDs across multiple instances and avoids raw hex colors or animate-pulse", () => {
     const html = renderToString(
       <>
         <HeroResultsVisual
@@ -41,5 +43,29 @@ describe("HeroResultsVisual", () => {
     expect(html).toContain("var(--nexora-primary)");
     expect(html).toContain("var(--nexora-accent)");
     expect(html).not.toMatch(/stop-color="#|fill="#/);
+    expect(html).not.toContain("animate-pulse");
+  });
+
+  it("renders InstantAuditModal and KnowledgeBaseSection without emerald- or animate-pulse", () => {
+    const modalHtml = renderToString(
+      <InstantAuditModal open domain="nexora.digital" onClose={() => {}} />,
+    );
+    expect(modalHtml).toContain("nexora.digital");
+    expect(modalHtml).not.toMatch(/emerald-|animate-pulse/);
+
+    const kbHtml = renderToString(
+      <KnowledgeBaseSection
+        posts={[
+          {
+            id: "p1",
+            title: "B2B Attribution Playbook",
+            slug: "b2b-attribution-playbook",
+            category: "Analytics",
+          },
+        ]}
+      />,
+    );
+    expect(kbHtml).toContain("B2B Attribution Playbook");
+    expect(kbHtml).not.toMatch(/emerald-|animate-pulse/);
   });
 });

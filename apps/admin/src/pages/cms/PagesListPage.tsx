@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import * as yup from "yup";
 import { toast } from "../../utils/toast";
 import { Portal } from "../../components/ui/Portal";
 import {
@@ -581,21 +582,43 @@ export const PagesListPage: React.FC = () => {
     }
   };
 
+const createPageSchema = yup.object().shape({
+  title: yup
+    .string()
+    .trim()
+    .required("Page title is required.")
+    .min(2, "Title must be at least 2 characters.")
+    .max(120, "Title cannot exceed 120 characters."),
+  slug: yup
+    .string()
+    .trim()
+    .required("URL slug is required.")
+    .matches(/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/i, "Slug can only contain letters, numbers, hyphens, and slashes."),
+});
+
   const handleCreatePage = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreateError("");
-    if (!newSlug.trim() || !newTitle.trim()) {
-      setCreateError("Title and URL slug are required.");
+    const cleanedSlug = newSlug.trim().replace(/^\//, "");
+    try {
+      await createPageSchema.validate({ title: newTitle.trim(), slug: cleanedSlug });
+    } catch (validationErr: unknown) {
+      const msg =
+        validationErr instanceof yup.ValidationError
+          ? validationErr.message
+          : "Title and valid URL slug are required.";
+      setCreateError(msg);
       return;
     }
 
     try {
       const res = await createPage({
-        slug: newSlug.trim().replace(/^\//, ""),
+        slug: cleanedSlug,
         title: newTitle.trim(),
         locale: newLocale || "en",
       }).unwrap();
 
+      toast.success(`Page "/${cleanedSlug}" created!`);
       setShowCreateModal(false);
       setNewSlug("");
       setNewTitle("");
@@ -604,7 +627,9 @@ export const PagesListPage: React.FC = () => {
       setViewMode("visual");
     } catch (err: unknown) {
       const errorObj = err as { data?: { error?: string } };
-      setCreateError(errorObj?.data?.error || "Failed to create page.");
+      const errMsg = errorObj?.data?.error || "Failed to create page.";
+      setCreateError(errMsg);
+      toast.error(errMsg);
     }
   };
 

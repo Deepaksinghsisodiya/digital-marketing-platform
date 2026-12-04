@@ -112,6 +112,8 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const showHeroUrgency = block.settings?.showHeroUrgency !== false;
+  const showInstantAuditModal = block.settings?.showInstantAuditModal !== false;
 
   const isMultiSlide = rawSlides.length > 1;
   const autoplayEnabled = content?.autoplay !== false && isMultiSlide && !isReduced && !isPaused;
@@ -233,7 +235,14 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  setAuditModalOpen(true);
+                  if (showInstantAuditModal) {
+                    setAuditModalOpen(true);
+                  } else if (typeof window !== "undefined") {
+                    const targetUrl = auditDomain.trim()
+                      ? `/free-audit?url=${encodeURIComponent(auditDomain.trim())}`
+                      : "/free-audit";
+                    window.location.href = targetUrl;
+                  }
                 }}
                 className="w-full max-w-md pt-0.5"
               >
@@ -278,11 +287,15 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                   <span className="text-slate-300">&bull;</span>
                 )}
                 {slide.socialProofText && <span>{slide.socialProofText}</span>}
-                <span className="text-slate-300 hidden sm:inline">&bull;</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  2 Strategy Slots Left This Week
-                </span>
+                {showHeroUrgency && (
+                  <>
+                    <span className="text-slate-300 hidden sm:inline">&bull;</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                      2 Strategy Slots Left This Week
+                    </span>
+                  </>
+                )}
               </div>
             )}
           </motion.div>

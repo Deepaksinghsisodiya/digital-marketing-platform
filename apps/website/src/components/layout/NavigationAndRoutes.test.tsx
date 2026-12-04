@@ -73,18 +73,17 @@ describe("Global Layout & Navigation Suite", () => {
     expect(html).toContain('id="nav-trigger-services-menu"');
   });
 
-  it("renders AnnouncementBar when configured via JSON", () => {
+  it("renders AnnouncementBar when configured via JSON using valid CSS Color 4 syntax", () => {
     const json = JSON.stringify({
       enabled: true,
       text: "Global B2B Performance Engine 2.0 Live",
       badge: "New Release",
       link: "/services",
     });
-    // In server environment, it returns null initially because of dismissal check in useEffect,
-    // which safely guarantees SSR consistency.
-    expect(() =>
-      renderToString(<AnnouncementBar announcementBarJson={json} />),
-    ).not.toThrow();
+    const html = renderToString(<AnnouncementBar announcementBarJson={json} />);
+    expect(html).toContain("Global B2B Performance Engine 2.0 Live");
+    expect(html).not.toContain("rgba(var(");
+    expect(html).not.toContain("#f8fafc");
   });
 
   it("renders Footer with zero broken links and essential legal compliance links", () => {
@@ -107,6 +106,8 @@ describe("Global Layout & Navigation Suite", () => {
     expect(html).toContain("Cookie Settings");
     expect(html).toContain("bg-[var(--nexora-footer-bg)]");
     expect(html).toContain('for="footer-newsletter-email"');
+    expect(html).toContain("text-slate-300");
+    expect(html).not.toContain("text-slate-400");
     expect(html).not.toContain("#101828");
     expect(html).not.toMatch(/emerald-/);
   });

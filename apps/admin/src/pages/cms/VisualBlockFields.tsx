@@ -206,10 +206,211 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
     );
   }
 
-  if (t === "ProcessSteps" || t === "BookingEmbed" || t === "ChannelsGrowth" || t === "TechEcosystem" || t === "CaseStudyShowcase" || t === "ProcessTimeline") {
-    const titleKey = t === "ProcessSteps" || t === "BookingEmbed" ? "sectionTitle" : "title";
+  if (t === "ProcessSteps") {
+    const steps = (c.steps as Array<{
+      number: string;
+      shortLabel?: string;
+      title: string;
+      timeline: string;
+      outcome?: string;
+      clientEffort?: string;
+      description: string;
+      deliverables?: string[];
+    }>) || [];
+    return (
+      <div className="space-y-3 bg-slate-50/70 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div>
+          <label className={labelCls}>Title</label>
+          <input
+            type="text"
+            value={(c.sectionTitle as string) || ""}
+            onChange={(e) => updateContent("sectionTitle", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Subtitle / Description</label>
+          <textarea
+            rows={2}
+            value={(c.sectionSubtitle as string) || ""}
+            onChange={(e) => updateContent("sectionSubtitle", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className={labelCls}>CTA Button Text</label>
+            <input
+              type="text"
+              value={(c.ctaText as string) || ""}
+              onChange={(e) => updateContent("ctaText", e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>CTA Link</label>
+            <input
+              type="text"
+              value={(c.ctaLink as string) || ""}
+              onChange={(e) => updateContent("ctaLink", e.target.value)}
+              className={inputCls}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">
+            Execution Phases ({steps.length})
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              updateContent("steps", [
+                ...steps,
+                {
+                  number: String(steps.length + 1).padStart(2, "0"),
+                  shortLabel: `Phase ${steps.length + 1}`,
+                  title: "New Execution Phase",
+                  timeline: "Days 1–7",
+                  outcome: "Measurable Outcome",
+                  clientEffort: "Your Effort: 30-min Sync",
+                  description: "",
+                  deliverables: [],
+                },
+              ])
+            }
+            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Phase
+          </button>
+        </div>
+
+        {steps.map((step, idx) => (
+          <div
+            key={idx}
+            className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase text-primary">
+                Phase {step.number || String(idx + 1).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={() => updateContent("steps", steps.filter((_, i) => i !== idx))}
+                className="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
+                title="Remove Phase"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-12 gap-2">
+              <input
+                type="text"
+                value={step.number || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, number: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="01"
+                className={`${inputCls} col-span-2 font-mono`}
+              />
+              <input
+                type="text"
+                value={step.shortLabel || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, shortLabel: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="Short Tab (e.g. Audit)"
+                className={`${inputCls} col-span-4`}
+              />
+              <input
+                type="text"
+                value={step.timeline || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, timeline: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="Timeline (Days 1–7)"
+                className={`${inputCls} col-span-6`}
+              />
+            </div>
+            <input
+              type="text"
+              value={step.title || ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = { ...step, title: e.target.value };
+                updateContent("steps", next);
+              }}
+              placeholder="Phase Title"
+              className={inputCls}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={step.outcome || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, outcome: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="Outcome Badge (e.g. Stop 25–35% Ad Waste)"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={step.clientEffort || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, clientEffort: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="Client Effort (e.g. Your Effort: 45-min Kickoff)"
+                className={inputCls}
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={step.description || ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = { ...step, description: e.target.value };
+                updateContent("steps", next);
+              }}
+              placeholder="Phase description..."
+              className={inputCls}
+            />
+            <input
+              type="text"
+              value={Array.isArray(step.deliverables) ? step.deliverables.join(", ") : ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = {
+                  ...step,
+                  deliverables: e.target.value
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                };
+                updateContent("steps", next);
+              }}
+              placeholder="Deliverables (comma separated)"
+              className={inputCls}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (t === "BookingEmbed" || t === "ChannelsGrowth" || t === "TechEcosystem" || t === "CaseStudyShowcase" || t === "ProcessTimeline") {
+    const titleKey = t === "BookingEmbed" ? "sectionTitle" : "title";
     const subKey =
-      t === "ProcessSteps" || t === "BookingEmbed"
+      t === "BookingEmbed"
         ? "sectionSubtitle"
         : t === "ChannelsGrowth" || t === "TechEcosystem"
           ? "description"
@@ -246,7 +447,7 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
             className={inputCls}
           />
         </div>
-        {(t === "ProcessSteps" || t === "BookingEmbed") && (
+        {t === "BookingEmbed" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>CTA Button Text</label>
@@ -258,15 +459,11 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
               />
             </div>
             <div>
-              <label className={labelCls}>
-                {t === "BookingEmbed" ? "Calendar Booking URL" : "CTA Link"}
-              </label>
+              <label className={labelCls}>Calendar Booking URL</label>
               <input
                 type="text"
-                value={(c[t === "BookingEmbed" ? "bookingUrl" : "ctaLink"] as string) || ""}
-                onChange={(e) =>
-                  updateContent(t === "BookingEmbed" ? "bookingUrl" : "ctaLink", e.target.value)
-                }
+                value={(c.bookingUrl as string) || ""}
+                onChange={(e) => updateContent("bookingUrl", e.target.value)}
                 className={inputCls}
               />
             </div>
@@ -277,7 +474,17 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
   }
 
   if (t === "Industry") {
-    const items = (c.industries as Array<{ name: string; slug: string; description: string; metric?: string }>) || [];
+    const items = (c.industries as Array<{
+      name: string;
+      slug: string;
+      description: string;
+      metric?: string;
+      timeline?: string;
+      beforeMetric?: string;
+      afterMetric?: string;
+      caseStudyTitle?: string;
+      highlights?: string[];
+    }>) || [];
     return (
       <div className="space-y-3 bg-slate-50/70 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -316,7 +523,17 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
             onClick={() =>
               updateContent("industries", [
                 ...items,
-                { name: "New Sector", slug: "sector", description: "", metric: "" },
+                {
+                  name: "New Sector",
+                  slug: "sector",
+                  description: "",
+                  metric: "3.8x ROI",
+                  timeline: "14–30 Days",
+                  beforeMetric: "1.8x",
+                  afterMetric: "3.8x",
+                  caseStudyTitle: "",
+                  highlights: [],
+                },
               ])
             }
             className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
@@ -357,7 +574,7 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
                   next[idx] = { ...item, metric: e.target.value };
                   updateContent("industries", next);
                 }}
-                placeholder="Metric (e.g. 3.8x)"
+                placeholder="Metric (e.g. 4.4x ROAS)"
                 className={`${inputCls} col-span-3`}
               />
               <button
@@ -368,6 +585,52 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input
+                type="text"
+                value={item.timeline || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, timeline: e.target.value };
+                  updateContent("industries", next);
+                }}
+                placeholder="Timeline (e.g. 14–30 Days)"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={item.beforeMetric || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, beforeMetric: e.target.value };
+                  updateContent("industries", next);
+                }}
+                placeholder="Before (e.g. 1.9x ROAS)"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={item.afterMetric || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, afterMetric: e.target.value };
+                  updateContent("industries", next);
+                }}
+                placeholder="After (e.g. 4.4x ROAS)"
+                className={inputCls}
+              />
+            </div>
+            <input
+              type="text"
+              value={item.caseStudyTitle || ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, caseStudyTitle: e.target.value };
+                updateContent("industries", next);
+              }}
+              placeholder="Client Snapshot / Case Study Headline..."
+              className={inputCls}
+            />
             <input
               type="text"
               value={item.description || ""}
@@ -376,7 +639,24 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
                 next[idx] = { ...item, description: e.target.value };
                 updateContent("industries", next);
               }}
-              placeholder="Sector description..."
+              placeholder="Sector strategy description..."
+              className={inputCls}
+            />
+            <input
+              type="text"
+              value={Array.isArray(item.highlights) ? item.highlights.join(", ") : ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = {
+                  ...item,
+                  highlights: e.target.value
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                };
+                updateContent("industries", next);
+              }}
+              placeholder="Highlights (comma separated)"
               className={inputCls}
             />
           </div>

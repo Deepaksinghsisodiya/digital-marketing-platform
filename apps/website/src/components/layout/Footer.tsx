@@ -278,7 +278,7 @@ export const Footer: React.FC<{
                     href={url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-8 h-8 rounded-lg bg-white/5 hover:bg-primary text-slate-300 hover:text-primary-foreground flex items-center justify-center border border-white/10 hover:border-primary transition-all text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-9 h-9 rounded-lg bg-white/5 hover:bg-primary text-slate-300 hover:text-primary-foreground flex items-center justify-center border border-white/10 hover:border-primary transition-all text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={platform}
                   >
                     {SOCIAL_ICONS[platform.toLowerCase()] || platform.charAt(0).toUpperCase()}
@@ -288,7 +288,7 @@ export const Footer: React.FC<{
             )}
           </div>
 
-          <p className="text-slate-400 text-xs leading-relaxed max-w-sm">
+          <p className="text-slate-300 text-xs leading-relaxed max-w-sm">
             {footerDescription}
           </p>
 
@@ -314,13 +314,13 @@ export const Footer: React.FC<{
                 </a>
               )}
               {address && (
-                <span className="inline-flex items-center gap-1.5 text-slate-400">
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
                   <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span>{address}</span>
                 </span>
               )}
               {workingHours && (
-                <span className="inline-flex items-center gap-1.5 text-slate-400">
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
                   <Clock className="w-3.5 h-3.5 shrink-0" />
                   <span>{workingHours}</span>
                 </span>
@@ -354,7 +354,7 @@ export const Footer: React.FC<{
                     aria-invalid={Boolean(newsletterError)}
                     aria-describedby={newsletterError ? "footer-newsletter-error" : undefined}
                     placeholder="name@company.com"
-                    className={`w-full bg-white/5 border rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/40 ${
+                    className={`w-full bg-white/5 border rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-300/70 focus:outline-none focus:ring-2 focus:ring-primary/40 ${
                       newsletterError
                         ? "border-rose-400 focus:ring-rose-400"
                         : "border-white/15 focus:border-primary"
@@ -425,7 +425,7 @@ export const Footer: React.FC<{
                 <li>
                   <Link
                     href="/services"
-                    className="inline-flex items-center gap-1 text-primary hover:underline font-semibold"
+                    className="inline-flex items-center gap-1 text-primary hover:underline font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span>All Services</span>
                     <ArrowRight className="w-3 h-3" />

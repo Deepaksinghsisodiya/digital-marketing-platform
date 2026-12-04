@@ -240,7 +240,7 @@ export const HeroBannersPage: React.FC = () => {
           secondaryCtaLink: (s.secondaryCtaLink as string) || "",
           imageUrl:
             typeof s.imageUrl === "string" && s.imageUrl.startsWith("blob:")
-              ? "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2600&q=85"
+              ? "/images/hero/paid-ads-studio.jpg"
               : (s.imageUrl as string) || "",
           imageAlt: (s.imageAlt as string) || "",
           overlayOpacity:
@@ -398,7 +398,7 @@ export const HeroBannersPage: React.FC = () => {
     setFormSecondaryLink(slide.secondaryCtaLink);
     setFormImageUrl(
       slide.imageUrl.startsWith("blob:")
-        ? "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2600&q=85"
+        ? "/images/hero/paid-ads-studio.jpg"
         : slide.imageUrl,
     );
     setFormImageAlt(slide.imageAlt);
@@ -933,7 +933,7 @@ export const HeroBannersPage: React.FC = () => {
                             className="w-full h-full object-cover filter brightness-[0.55] group-hover:scale-105 transition-transform duration-300"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
-                                "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80";
+                                "/images/hero/paid-ads-studio.jpg";
                             }}
                           />
                         ) : (
@@ -1254,7 +1254,7 @@ export const HeroBannersPage: React.FC = () => {
                         alt={formImageAlt || "Preview"}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
-                            "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80";
+                            "/images/hero/paid-ads-studio.jpg";
                         }}
                         className="w-full h-full object-cover object-center filter brightness-[0.75] contrast-[1.05] transition-all duration-300"
                       />

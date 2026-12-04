@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import * as yup from "yup";
+import { toast } from "sonner";
 import {
   AlertTriangle,
   ArrowRight,
@@ -34,6 +36,20 @@ function deterministicScore(domain: string, salt: number, min: number, max: numb
   }
   return min + (hash % (max - min + 1));
 }
+
+const auditUnlockSchema = yup.object().shape({
+  contact: yup
+    .string()
+    .trim()
+    .required("Please enter your work email or WhatsApp number.")
+    .min(5, "Please enter a valid work email or WhatsApp number.")
+    .test("email-or-phone", "Enter a valid email address or phone number.", (val) => {
+      if (!val) return false;
+      const v = val.trim();
+      if (v.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      return /^[+\d\s()-]{8,20}$/.test(v);
+    }),
+});
 
 export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
   open,
@@ -95,8 +111,11 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = contactValue.trim();
-    if (!val || val.length < 5) {
-      setErrorMsg("Please enter a valid work email or WhatsApp number.");
+    try {
+      await auditUnlockSchema.validate({ contact: val });
+    } catch (err: unknown) {
+      const msg = err instanceof yup.ValidationError ? err.message : "Please enter a valid email or WhatsApp number.";
+      setErrorMsg(msg);
       return;
     }
     setErrorMsg("");
@@ -118,8 +137,9 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
           source: "hero_instant_audit",
         }),
       });
+      toast.success(`90-Day Audit Roadmap queued for ${cleanDomain}!`);
     } catch {
-      // Non-blocking fallback so user still receives their unlocked preview
+      toast.success(`Audit preview unlocked for ${cleanDomain}!`);
     } finally {
       setSubmitting(false);
       setUnlocked(true);
@@ -161,7 +181,7 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close audit preview"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-4 h-4" />
           </button>
@@ -171,7 +191,7 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
           {scanning ? (
             <div className="py-10 text-center space-y-5">
               <div className="relative w-14 h-14 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                <Sparkles className="w-7 h-7 animate-pulse" />
+                <Sparkles className="w-7 h-7" />
               </div>
               <div className="space-y-1.5">
                 <p className="font-heading text-base font-bold text-slate-950">
@@ -286,13 +306,14 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
                       type="text"
                       value={contactValue}
                       onChange={(e) => setContactValue(e.target.value)}
+                      aria-label="Work email or WhatsApp number"
                       placeholder="Work email or WhatsApp (+91...)"
                       className="flex-1 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                     />
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <span>{submitting ? "Sending..." : "Unlock Full Report"}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -303,14 +324,14 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
                   )}
                 </form>
               ) : (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-xs sm:text-sm font-bold text-emerald-950">
+                      <p className="text-xs sm:text-sm font-bold text-slate-950">
                         Report Queued for {cleanDomain}!
                       </p>
-                      <p className="text-[11px] text-emerald-800">
+                      <p className="text-[11px] text-slate-600">
                         Our senior strategist is preparing your custom Loom teardown &amp; 90-day plan.
                       </p>
                     </div>
@@ -318,7 +339,7 @@ export const InstantAuditModal: React.FC<InstantAuditModalProps> = ({
                   <Link
                     href={`/free-audit?url=${encodeURIComponent(cleanDomain)}`}
                     onClick={onClose}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <span>Full Audit Page</span>
                     <ArrowRight className="w-3.5 h-3.5" />

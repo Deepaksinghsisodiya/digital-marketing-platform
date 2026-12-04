@@ -191,7 +191,7 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
       className={`relative z-50 w-full bg-white text-slate-800 text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
         isScrolled
           ? "max-h-0 opacity-0 py-0 border-b-0 pointer-events-none invisible"
-          : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200/80 bg-[linear-gradient(90deg,rgba(var(--nexora-primary-rgb),0.05)_0%,#f8fafc_50%,rgba(var(--nexora-accent-rgb),0.05)_100%)]"
+          : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200/80 bg-[linear-gradient(90deg,rgb(var(--nexora-primary-rgb)/0.05)_0%,var(--nexora-surface)_50%,rgb(var(--nexora-accent-rgb)/0.05)_100%)]"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">

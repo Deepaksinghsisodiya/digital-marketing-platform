@@ -242,6 +242,12 @@ export default async function HomePage() {
       return false;
     }
     if (type === "processsteps" && (sectionVisibility as Record<string, boolean>).showProcess === false) return false;
+    if (
+      ["industry", "industryblock", "industries"].includes(type) &&
+      (sectionVisibility as Record<string, boolean>).showIndustries === false
+    ) {
+      return false;
+    }
     if (type === "logostrip" && (sectionVisibility as Record<string, boolean>).showLogos === false) return false;
     return true;
   });
@@ -253,7 +259,7 @@ export default async function HomePage() {
     ["industry", "industryblock", "industries"].includes((b.type || "").toLowerCase())
   );
 
-  const blocksToRender =
+  const rawBlocksToRender =
     !hasIndustryBlock && (sectionVisibility as Record<string, boolean>).showIndustries !== false
       ? (() => {
           const idx = baseBlocks.findIndex((b) =>
@@ -267,6 +273,20 @@ export default async function HomePage() {
           ];
         })()
       : baseBlocks;
+
+  const blocksToRender = rawBlocksToRender.map((b) =>
+    (b.type || "").toLowerCase() === "hero"
+      ? {
+          ...b,
+          settings: {
+            ...(b.settings || {}),
+            showHeroUrgency: (sectionVisibility as Record<string, boolean>).showHeroUrgency !== false,
+            showInstantAuditModal:
+              (sectionVisibility as Record<string, boolean>).showInstantAuditModal !== false,
+          },
+        }
+      : b
+  );
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-background text-foreground">
@@ -292,7 +312,10 @@ export default async function HomePage() {
                 as="div"
                 className="w-full"
               >
-                <KnowledgeBaseSection posts={latestPosts} />
+                <KnowledgeBaseSection
+                  posts={latestPosts}
+                  showWeeklyBrief={sectionVisibility.showWeeklyBrief !== false}
+                />
               </Reveal>
             )}
         </div>

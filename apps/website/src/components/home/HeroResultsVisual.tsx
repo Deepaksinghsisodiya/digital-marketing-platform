@@ -126,7 +126,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
               <div className="relative z-10 flex items-center justify-between gap-2">
                 {metricTitle ? (
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
                     <BarChart2 className="w-3.5 h-3.5 text-primary" />
                     <span>{metricTitle}</span>
                   </div>

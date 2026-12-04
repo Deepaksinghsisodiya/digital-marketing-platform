@@ -34,6 +34,9 @@ export interface CaseStudyItem {
   category: string;
   metric: string;
   metricLabel?: string;
+  beforeValue?: string;
+  afterValue?: string;
+  comparisonLabel?: string;
   summary: string;
   imageUrl?: string;
   clientLogoUrl?: string;
@@ -70,6 +73,9 @@ export const caseStudySchema = yup.object().shape({
     .trim()
     .max(60, "Metric label cannot exceed 60 characters.")
     .optional(),
+  beforeValue: yup.string().trim().max(40, "Max 40 characters.").optional(),
+  afterValue: yup.string().trim().max(40, "Max 40 characters.").optional(),
+  comparisonLabel: yup.string().trim().max(60, "Max 60 characters.").optional(),
   summary: yup
     .string()
     .trim()
@@ -159,6 +165,9 @@ export const CaseStudiesPage: React.FC = () => {
   const [formCategory, setFormCategory] = useState<string>("B2B SaaS");
   const [formMetric, setFormMetric] = useState<string>("");
   const [formMetricLabel, setFormMetricLabel] = useState<string>("");
+  const [formBeforeValue, setFormBeforeValue] = useState<string>("");
+  const [formAfterValue, setFormAfterValue] = useState<string>("");
+  const [formComparisonLabel, setFormComparisonLabel] = useState<string>("");
   const [formSummary, setFormSummary] = useState<string>("");
   const [formImageUrl, setFormImageUrl] = useState<string>("");
   const [formCaseStudyUrl, setFormCaseStudyUrl] = useState<string>("");
@@ -194,6 +203,9 @@ export const CaseStudiesPage: React.FC = () => {
             category: (item.category as string) || "B2B Technology",
             metric: (item.metric as string) || "+300%",
             metricLabel: (item.metricLabel as string) || "Pipeline Velocity",
+            beforeValue: (item.beforeValue as string) || "",
+            afterValue: (item.afterValue as string) || "",
+            comparisonLabel: (item.comparisonLabel as string) || "",
             summary: (item.summary as string) || "",
             imageUrl: (item.imageUrl as string) || "",
             clientLogoUrl: (item.clientLogoUrl as string) || "",
@@ -275,6 +287,9 @@ export const CaseStudiesPage: React.FC = () => {
     setFormCategory("B2B SaaS");
     setFormMetric("");
     setFormMetricLabel("");
+    setFormBeforeValue("");
+    setFormAfterValue("");
+    setFormComparisonLabel("");
     setFormSummary("");
     setFormImageUrl("");
     setFormCaseStudyUrl("");
@@ -292,6 +307,9 @@ export const CaseStudiesPage: React.FC = () => {
     setFormCategory(item.category);
     setFormMetric(item.metric);
     setFormMetricLabel(item.metricLabel || "");
+    setFormBeforeValue(item.beforeValue || "");
+    setFormAfterValue(item.afterValue || "");
+    setFormComparisonLabel(item.comparisonLabel || "");
     setFormSummary(item.summary);
     setFormImageUrl(item.imageUrl || "");
     setFormCaseStudyUrl(item.caseStudyUrl || "");
@@ -312,6 +330,9 @@ export const CaseStudiesPage: React.FC = () => {
       category: formCategory.trim(),
       metric: formMetric.trim(),
       metricLabel: formMetricLabel.trim() || undefined,
+      beforeValue: formBeforeValue.trim() || undefined,
+      afterValue: formAfterValue.trim() || undefined,
+      comparisonLabel: formComparisonLabel.trim() || undefined,
       summary: formSummary.trim(),
       imageUrl: formImageUrl.trim() || undefined,
       caseStudyUrl: formCaseStudyUrl.trim() || undefined,
@@ -941,6 +962,46 @@ export const CaseStudiesPage: React.FC = () => {
                     onChange={(e) => setFormMetricLabel(e.target.value)}
                     placeholder="e.g. Pipeline Velocity, Organic Search Growth"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-blue-500"
+                  />
+                </div>
+              </div>
+
+              {/* Row 3b: Before vs After Proof Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Comparison Label
+                  </label>
+                  <input
+                    type="text"
+                    value={formComparisonLabel}
+                    onChange={(e) => setFormComparisonLabel(e.target.value)}
+                    placeholder="e.g. Blended ROAS"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Before Nexora
+                  </label>
+                  <input
+                    type="text"
+                    value={formBeforeValue}
+                    onChange={(e) => setFormBeforeValue(e.target.value)}
+                    placeholder="e.g. 1.8x"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    After 60 Days
+                  </label>
+                  <input
+                    type="text"
+                    value={formAfterValue}
+                    onChange={(e) => setFormAfterValue(e.target.value)}
+                    placeholder="e.g. 4.6x"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-blue-500 font-mono"
                   />
                 </div>
               </div>

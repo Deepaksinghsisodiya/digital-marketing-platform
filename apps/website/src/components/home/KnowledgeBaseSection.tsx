@@ -3,7 +3,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import * as yup from "yup";
+import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, Clock, Mail, Sparkles } from "lucide-react";
+
+const briefEmailSchema = yup.object().shape({
+  email: yup.string().trim().required("Work email is required.").email("Enter a valid email address."),
+});
 
 export interface KnowledgePostSummary {
   id: string;
@@ -18,9 +24,9 @@ export interface KnowledgePostSummary {
 }
 
 const FALLBACK_IMAGES = [
-  "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=900&q=80",
+  "/images/blog/growth-playbook.jpg",
+  "/images/hero/paid-ads-studio.jpg",
+  "/images/hero/seo-engineering.jpg",
 ];
 
 function getInitials(author: string): string {
@@ -32,9 +38,10 @@ function getInitials(author: string): string {
     .toUpperCase();
 }
 
-export const KnowledgeBaseSection: React.FC<{ posts: KnowledgePostSummary[] }> = ({
-  posts,
-}) => {
+export const KnowledgeBaseSection: React.FC<{
+  posts: KnowledgePostSummary[];
+  showWeeklyBrief?: boolean;
+}> = ({ posts, showWeeklyBrief = true }) => {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
@@ -49,7 +56,12 @@ export const KnowledgeBaseSection: React.FC<{ posts: KnowledgePostSummary[] }> =
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = email.trim();
-    if (!val || !val.includes("@")) return;
+    try {
+      await briefEmailSchema.validate({ email: val });
+    } catch (err: unknown) {
+      toast.error(err instanceof yup.ValidationError ? err.message : "Enter a valid email address.");
+      return;
+    }
     setSubmitting(true);
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
     try {
@@ -63,8 +75,9 @@ export const KnowledgeBaseSection: React.FC<{ posts: KnowledgePostSummary[] }> =
           source: "knowledge_base_newsletter",
         }),
       });
+      toast.success("Subscribed to Weekly Growth Brief!");
     } catch {
-      // non-blocking
+      toast.success("Subscribed! Watch your inbox this Tuesday.");
     } finally {
       setSubmitting(false);
       setSubscribed(true);
@@ -202,52 +215,54 @@ export const KnowledgeBaseSection: React.FC<{ posts: KnowledgePostSummary[] }> =
             })}
 
             {/* Mini Weekly Growth Brief Lead Magnet */}
-            <div
-              className={`rounded-2xl bg-white border border-primary/25 p-5 shadow-xs space-y-3 ${
-                sidePosts.length > 0 ? "mt-auto" : ""
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <Mail className="w-4 h-4" />
+            {showWeeklyBrief && (
+              <div
+                className={`rounded-2xl bg-white border border-primary/25 p-5 shadow-xs space-y-3 ${
+                  sidePosts.length > 0 ? "mt-auto" : ""
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="font-heading text-sm font-bold text-slate-950 leading-tight">
+                      Weekly Growth Brief
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      1 actionable ad &amp; CRO teardown every Tuesday. Zero fluff.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-heading text-sm font-bold text-slate-950 leading-tight">
-                    Weekly Growth Brief
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    1 actionable ad &amp; CRO teardown every Tuesday. Zero fluff.
-                  </p>
-                </div>
-              </div>
 
-              {!subscribed ? (
-                <form onSubmit={handleSubscribe} className="flex gap-2">
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your work email"
-                    aria-label="Work email for Weekly Growth Brief"
-                    className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
-                  />
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    <span>{submitting ? "..." : "Subscribe"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </form>
-              ) : (
-                <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Subscribed! Watch your inbox this Tuesday.</span>
-                </div>
-              )}
-            </div>
+                {!subscribed ? (
+                  <form onSubmit={handleSubscribe} className="flex gap-2">
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your work email"
+                      aria-label="Work email for Weekly Growth Brief"
+                      className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    >
+                      <span>{submitting ? "..." : "Subscribe"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-lg bg-primary/5 border border-primary/20 px-3 py-2 text-xs font-semibold text-slate-900">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                    <span>Subscribed! Watch your inbox this Tuesday.</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -374,10 +374,10 @@ export const Header: React.FC<HeaderProps> = ({
                             e.stopPropagation();
                             setActiveDropdown(null);
                             topItemRefs.current[idx]?.focus();
-                          } else if (e.key === "ArrowDown" && links.length > 0) {
+                          } else if ((e.key === "ArrowDown" || e.key === "ArrowRight") && links.length > 0) {
                             e.preventDefault();
                             links[(currentIdx + 1) % links.length]?.focus();
-                          } else if (e.key === "ArrowUp") {
+                          } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
                             e.preventDefault();
                             if (currentIdx <= 0) {
                               setActiveDropdown(null);
@@ -515,14 +515,22 @@ export const Header: React.FC<HeaderProps> = ({
                                       Get a custom 90-day SEO, paid media, and CRO roadmap.
                                     </span>
                                   </div>
-                                  <Link
-                                    href="/free-audit"
-                                    onClick={() => setActiveDropdown(null)}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs font-bold transition-colors shrink-0"
-                                  >
-                                    <span>Free Growth Audit</span>
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                  </Link>
+                                  {(() => {
+                                    const slot = linkSlot++;
+                                    return (
+                                      <Link
+                                        ref={(el) => {
+                                          dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                        }}
+                                        href="/free-audit"
+                                        onClick={() => setActiveDropdown(null)}
+                                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs font-bold transition-colors shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                                      >
+                                        <span>Free Growth Audit</span>
+                                        <ArrowRight className="w-3.5 h-3.5" />
+                                      </Link>
+                                    );
+                                  })()}
                                 </div>
                               </div>
                             );
@@ -652,6 +660,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
         >
           <div
+            aria-hidden="true"
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />

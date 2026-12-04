@@ -1140,7 +1140,7 @@ export const PageEditorPage: React.FC = () => {
                                           "/services",
                                         imageUrl:
                                           (b.content.imageUrl as string) ||
-                                          "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2600&q=85",
+                                          "/images/hero/paid-ads-studio.jpg",
                                         imageAlt:
                                           (b.content.imageAlt as string) ||
                                           "Digital Growth & Analytics Infrastructure",
@@ -1157,7 +1157,7 @@ export const PageEditorPage: React.FC = () => {
                                         secondaryCtaText: "Schedule Technical Call",
                                         secondaryCtaLink: "/book-a-call",
                                         imageUrl:
-                                          "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2600&q=85",
+                                          "/images/hero/seo-engineering.jpg",
                                         imageAlt: "Next.js 15 Enterprise Engineering Architecture",
                                       },
                                       {
@@ -1172,7 +1172,7 @@ export const PageEditorPage: React.FC = () => {
                                         secondaryCtaText: "AI Solutions Catalog",
                                         secondaryCtaLink: "/services",
                                         imageUrl:
-                                          "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=2600&q=85",
+                                          "/images/hero/conversion-studio.jpg",
                                         imageAlt: "Intelligent Neural AI Automation Systems",
                                       },
                                     ];
@@ -1224,7 +1224,7 @@ export const PageEditorPage: React.FC = () => {
                                   secondaryCtaText: "Our Solutions",
                                   secondaryCtaLink: "/services",
                                   imageUrl:
-                                    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=2000&q=85",
+                                    "/images/hero-bg.jpg",
                                   imageAlt: "Enterprise Growth Strategy",
                                 };
                                 const newSlides = [...rawSlides, newSlide];
@@ -1880,27 +1880,27 @@ export const PageEditorPage: React.FC = () => {
                                           {[
                                             {
                                               name: "Cyber Analytics & Growth",
-                                              url: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/hero/paid-ads-studio.jpg",
                                             },
                                             {
                                               name: "Enterprise Architecture",
-                                              url: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/hero/seo-engineering.jpg",
                                             },
                                             {
                                               name: "Neural AI Network",
-                                              url: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/hero/conversion-studio.jpg",
                                             },
                                             {
                                               name: "Global Pipeline Streams",
-                                              url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/hero/paid-ads-studio.jpg",
                                             },
                                             {
                                               name: "Luxury Dark Fluid",
-                                              url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/hero/seo-engineering.jpg",
                                             },
                                             {
                                               name: "Command Center Data",
-                                              url: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=2600&q=85",
+                                              url: "/images/blog/growth-playbook.jpg",
                                             },
                                           ].map((preset) => (
                                             <button
@@ -2327,6 +2327,27 @@ export const PageEditorPage: React.FC = () => {
                                         }}
                                         placeholder="Question"
                                         className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-white"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={faqItem.category || ""}
+                                        onChange={(e) => {
+                                          const currentItems = [
+                                            ...(Array.isArray(b.content.items)
+                                              ? b.content.items
+                                              : []),
+                                          ];
+                                          currentItems[fIdx] = {
+                                            ...currentItems[fIdx],
+                                            category: e.target.value,
+                                          };
+                                          updateSelectedBlockContent(
+                                            "items",
+                                            currentItems,
+                                          );
+                                        }}
+                                        placeholder="Category (e.g. Pricing & Contracts, Results & Timeline)"
+                                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300"
                                       />
                                       <textarea
                                         rows={2}
@@ -2999,9 +3020,9 @@ export const PageEditorPage: React.FC = () => {
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[10px] text-slate-400 font-medium">Quick Presets:</span>
                   {[
-                    { label: "Cyber Modern", url: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80" },
-                    { label: "Data Pipeline", url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80" },
-                    { label: "AI Tech Grid", url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80" },
+                    { label: "Paid Ads Studio", url: "/images/hero/paid-ads-studio.jpg" },
+                    { label: "SEO Engineering", url: "/images/hero/seo-engineering.jpg" },
+                    { label: "Conversion Studio", url: "/images/hero/conversion-studio.jpg" },
                   ].map((p) => (
                     <button
                       key={p.label}

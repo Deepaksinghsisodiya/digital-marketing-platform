@@ -453,7 +453,7 @@ public static class StartupSeeder
                 contentHtml: "<h2>The New Reality of B2B Pipeline Growth</h2><p>In modern performance marketing, vanity metrics like impressions and unfocused clicks no longer justify ad budgets. High-growth enterprises demand full-funnel attribution, strict CAC-to-LTV discipline, and multi-touch tracking across LinkedIn, Google Ads, and account-based retargeting.</p><h3>Key Pillars of Modern Lead Acquisition</h3><ul><li><strong>High-Intent Search Architecture:</strong> Targeting commercial search queries with bespoke landing experiences.</li><li><strong>Hyper-Targeted ABM:</strong> Aligning sales outreach directly with real-time website engagement.</li><li><strong>Rigorous Conversion Rate Optimization:</strong> Reducing friction in contact forms while capturing full consent and compliance signals.</li></ul><p>Partner with Nexora to transform your digital customer acquisition engine.</p>",
                 category: "Growth Strategy",
                 tags: "B2B,Growth,Performance Marketing,CRO",
-                coverImageUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
+                coverImageUrl: "/images/blog/growth-playbook.jpg",
                 authorName: "Aarav Sharma, Chief Growth Strategist",
                 status: BlogPostStatus.Published,
                 metaTitle: "Scaling Enterprise B2B Growth in 2026 | Nexora Growth Insights",
@@ -499,7 +499,7 @@ public static class StartupSeeder
                       "primaryCtaLink": "/contact",
                       "secondaryCtaText": "Explore Paid Ads Strategy",
                       "secondaryCtaLink": "/services",
-                      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=85",
+                      "imageUrl": "/images/hero/paid-ads-studio.jpg",
                       "imageAlt": "Paid Ads Performance & Sales Dashboard",
                       "imageBadge": "4.5x+ Average Client ROAS",
                       "overlayOpacity": 0.65,
@@ -531,7 +531,7 @@ public static class StartupSeeder
                       "primaryCtaLink": "/contact",
                       "secondaryCtaText": "Explore Search Strategy",
                       "secondaryCtaLink": "/services",
-                      "imageUrl": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=85",
+                      "imageUrl": "/images/hero/seo-engineering.jpg",
                       "imageAlt": "Google Search Rankings and Organic Traffic Growth",
                       "imageBadge": "Page #1 Commercial Rankings",
                       "overlayOpacity": 0.65,
@@ -563,7 +563,7 @@ public static class StartupSeeder
                       "primaryCtaLink": "/book-a-call",
                       "secondaryCtaText": "Explore Conversion Systems",
                       "secondaryCtaLink": "/services",
-                      "imageUrl": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=2000&q=85",
+                      "imageUrl": "/images/hero/conversion-studio.jpg",
                       "imageAlt": "Lead Conversion and WhatsApp Automation",
                       "imageBadge": "Sub-60s Instant Lead Routing",
                       "overlayOpacity": 0.65,
@@ -674,8 +674,11 @@ public static class StartupSeeder
                   "steps": [
                     {
                       "number": "01",
+                      "shortLabel": "Audit",
                       "title": "Ad Spend & Funnel Audit",
                       "timeline": "Days 1 — 7",
+                      "outcome": "Stop 25–35% Ad Waste",
+                      "clientEffort": "Your Effort: 45-min Kickoff",
                       "description": "We analyze your existing ad accounts, competitor campaigns, and website drop-offs to immediately stop wasted marketing spend.",
                       "deliverables": [
                         "Ad budget waste & leakage breakdown",
@@ -685,8 +688,11 @@ public static class StartupSeeder
                     },
                     {
                       "number": "02",
+                      "shortLabel": "Build",
                       "title": "High-Converting Creatives & Landing Pages",
                       "timeline": "Days 8 — 14",
+                      "outcome": "2x–3x Higher Page CVR",
+                      "clientEffort": "Your Effort: Creative Approval Only",
                       "description": "Our creative team designs scroll-stopping ad creatives and writes persuasive copy that hooks buyers and compels them to take action.",
                       "deliverables": [
                         "High-converting ad video & image variants",
@@ -696,8 +702,11 @@ public static class StartupSeeder
                     },
                     {
                       "number": "03",
+                      "shortLabel": "Launch",
                       "title": "Multi-Channel Campaign Launch",
                       "timeline": "Days 15 — 30",
+                      "outcome": "Live Revenue Attribution",
+                      "clientEffort": "Your Effort: 15-min Weekly Sync",
                       "description": "We launch targeted campaigns across Google, Meta, and LinkedIn with continuous budget optimization towards your highest-profit ads.",
                       "deliverables": [
                         "Targeted Google & Meta campaign rollout",
@@ -707,8 +716,11 @@ public static class StartupSeeder
                     },
                     {
                       "number": "04",
+                      "shortLabel": "Scale",
                       "title": "Scale, Optimize & Compound Profits",
                       "timeline": "Day 31 Onward",
+                      "outcome": "Compounding ROAS",
+                      "clientEffort": "Your Effort: Executive Review Only",
                       "description": "We double down on winning audiences, test fresh creative hooks, and optimize conversion rates so customer acquisition gets cheaper over time.",
                       "deliverables": [
                         "Weekly creative refreshes & split testing",
@@ -734,8 +746,11 @@ public static class StartupSeeder
                       "category": "B2B SaaS & Cloud",
                       "metric": "312%",
                       "metricLabel": "Qualified Inbound Pipeline",
+                      "comparisonLabel": "Monthly Qualified Leads",
+                      "beforeValue": "35/mo",
+                      "afterValue": "144/mo",
                       "summary": "Re-engineered commercial search architecture and deterministic multi-touch attribution, driving 4.85x pipeline velocity.",
-                      "imageUrl": "/images/demo/case-study-saas.svg",
+                      "imageUrl": "/images/hero/seo-engineering.jpg",
                       "caseStudyUrl": "/case-studies",
                       "featured": true,
                       "enabled": true
@@ -746,11 +761,87 @@ public static class StartupSeeder
                       "category": "E-Commerce & D2C",
                       "metric": "4.6x",
                       "metricLabel": "Blended Return on Ad Spend",
+                      "comparisonLabel": "Blended ROAS",
+                      "beforeValue": "1.8x",
+                      "afterValue": "4.6x",
                       "summary": "Deployed sub-second Next.js storefront with server-side Meta CAPI and Google Shopping optimization across 14 markets.",
-                      "imageUrl": "/images/demo/case-study-ecommerce.svg",
+                      "imageUrl": "/images/hero/paid-ads-studio.jpg",
                       "caseStudyUrl": "/case-studies",
                       "featured": true,
                       "enabled": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "blk_industry_1",
+                "type": "Industry",
+                "schemaVersion": 1,
+                "enabled": true,
+                "content": {
+                  "eyebrow": "Results For Your Business",
+                  "title": "Tailored Growth Playbooks For Your Industry",
+                  "subtitle": "Select your business model to preview the exact acquisition strategy, expected timeline, and real client outcomes.",
+                  "industries": [
+                    {
+                      "name": "D2C & E-Commerce",
+                      "slug": "ecommerce-d2c",
+                      "metric": "4.4x Blended ROAS",
+                      "timeline": "14–30 Days to Scale",
+                      "caseStudyTitle": "Scaled D2C skincare brand from ₹12L to ₹48L/mo in 75 days",
+                      "beforeMetric": "1.9x ROAS",
+                      "afterMetric": "4.4x ROAS",
+                      "description": "Scroll-stopping UGC video hooks, high-converting product bundle landers, and server-side Meta CAPI + Klaviyo retention flows.",
+                      "highlights": [
+                        "UGC + Meta Advantage+ creative testing matrix",
+                        "Sub-second checkout & bundle upsell landing pages",
+                        "Automated WhatsApp & email cart recovery flows"
+                      ]
+                    },
+                    {
+                      "name": "SaaS & B2B Tech",
+                      "slug": "saas-b2b",
+                      "metric": "-41% Cost / Demo",
+                      "timeline": "21–45 Days to Pipeline",
+                      "caseStudyTitle": "Cut enterprise demo CAC by 41% while doubling SQL volume",
+                      "beforeMetric": "28 Demos/mo",
+                      "afterMetric": "74 SQLs/mo",
+                      "description": "High-intent Google Search capture, LinkedIn ABM retargeting, and frictionless demo-booking funnels synced directly to HubSpot.",
+                      "highlights": [
+                        "High-intent BOFU Google Search & comparison pages",
+                        "LinkedIn decision-maker ABM & retargeting sequences",
+                        "Instant CRM lead scoring & calendar routing"
+                      ]
+                    },
+                    {
+                      "name": "Clinics & Real Estate",
+                      "slug": "clinics-real-estate",
+                      "metric": "3.2x Qualified Bookings",
+                      "timeline": "7–21 Days to Live Leads",
+                      "caseStudyTitle": "Generated 190+ verified consultations/mo with <60s WhatsApp follow-up",
+                      "beforeMetric": "18% Show-Up",
+                      "afterMetric": "64% Show-Up",
+                      "description": "Hyper-local Meta & Google Ads paired with instant WhatsApp qualification bots so high-ticket inquiries book appointments fast.",
+                      "highlights": [
+                        "Geo-fenced high-intent Search & Google Maps dominance",
+                        "Instant WhatsApp qualification & calendar confirmation",
+                        "Automated reminder drips that 3x appointment show-ups"
+                      ]
+                    },
+                    {
+                      "name": "Local & Multi-Location",
+                      "slug": "local-services",
+                      "metric": "+260% Inbound Calls",
+                      "timeline": "14–30 Days to Top 3 Pack",
+                      "caseStudyTitle": "Ranked 12 service locations in Google Top 3 Map Pack in 45 days",
+                      "beforeMetric": "42 Calls/mo",
+                      "afterMetric": "150+ Calls/mo",
+                      "description": "Local SEO, Google Business Profile optimization, review velocity automation, and high-converting service-area pages.",
+                      "highlights": [
+                        "Google Business Profile & Map Pack optimization",
+                        "Automated 5-star Google review generation engine",
+                        "Location-specific landing pages with call tracking"
+                      ]
                     }
                   ]
                 }
@@ -867,7 +958,7 @@ public static class StartupSeeder
             if (existingHome != null && existingHome.PublishedVersion != null)
             {
                 var content = existingHome.PublishedVersion.ContentJson ?? string.Empty;
-                if (!content.Contains("CaseStudies") || content.Contains("RoiCalculator") || content.Contains("ComparisonTable") || content.Contains("Pricing") || !content.Contains("LogoStrip") || content.Contains("\"slides\": []") || !content.Contains("Turn Your Ad Spend Into Predictable Sales"))
+                if (!content.Contains("CaseStudies") || !content.Contains("Industry") || !content.Contains("shortLabel") || content.Contains("RoiCalculator") || content.Contains("ComparisonTable") || content.Contains("Pricing") || !content.Contains("LogoStrip") || content.Contains("\"slides\": []") || !content.Contains("Turn Your Ad Spend Into Predictable Sales"))
                 {
                     var updatedBlocksJson = """
                     [
@@ -891,7 +982,7 @@ public static class StartupSeeder
                               "primaryCtaLink": "/contact",
                               "secondaryCtaText": "Explore Paid Ads Strategy",
                               "secondaryCtaLink": "/services",
-                              "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=85",
+                              "imageUrl": "/images/hero/paid-ads-studio.jpg",
                               "imageAlt": "Paid Ads Performance & Sales Dashboard",
                               "imageBadge": "4.5x+ Average Client ROAS",
                               "overlayOpacity": 0.65,
@@ -923,7 +1014,7 @@ public static class StartupSeeder
                               "primaryCtaLink": "/contact",
                               "secondaryCtaText": "Explore Search Strategy",
                               "secondaryCtaLink": "/services",
-                              "imageUrl": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=85",
+                              "imageUrl": "/images/hero/seo-engineering.jpg",
                               "imageAlt": "Google Search Rankings and Organic Traffic Growth",
                               "imageBadge": "Page #1 Commercial Rankings",
                               "overlayOpacity": 0.65,
@@ -955,7 +1046,7 @@ public static class StartupSeeder
                               "primaryCtaLink": "/book-a-call",
                               "secondaryCtaText": "Explore Conversion Systems",
                               "secondaryCtaLink": "/services",
-                              "imageUrl": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=2000&q=85",
+                              "imageUrl": "/images/hero/conversion-studio.jpg",
                               "imageAlt": "Lead Conversion and WhatsApp Automation",
                               "imageBadge": "Sub-60s Instant Lead Routing",
                               "overlayOpacity": 0.65,
@@ -1066,8 +1157,11 @@ public static class StartupSeeder
                           "steps": [
                             {
                               "number": "01",
+                              "shortLabel": "Audit",
                               "title": "Ad Spend & Funnel Audit",
                               "timeline": "Days 1 — 7",
+                              "outcome": "Stop 25–35% Ad Waste",
+                              "clientEffort": "Your Effort: 45-min Kickoff",
                               "description": "We analyze your existing ad accounts, competitor campaigns, and website drop-offs to immediately stop wasted marketing spend.",
                               "deliverables": [
                                 "Ad budget waste & leakage breakdown",
@@ -1077,8 +1171,11 @@ public static class StartupSeeder
                             },
                             {
                               "number": "02",
+                              "shortLabel": "Build",
                               "title": "High-Converting Creatives & Landing Pages",
                               "timeline": "Days 8 — 14",
+                              "outcome": "2x–3x Higher Page CVR",
+                              "clientEffort": "Your Effort: Creative Approval Only",
                               "description": "Our creative team designs scroll-stopping ad creatives and writes persuasive copy that hooks buyers and compels them to take action.",
                               "deliverables": [
                                 "High-converting ad video & image variants",
@@ -1088,8 +1185,11 @@ public static class StartupSeeder
                             },
                             {
                               "number": "03",
+                              "shortLabel": "Launch",
                               "title": "Multi-Channel Campaign Launch",
                               "timeline": "Days 15 — 30",
+                              "outcome": "Live Revenue Attribution",
+                              "clientEffort": "Your Effort: 15-min Weekly Sync",
                               "description": "We launch targeted campaigns across Google, Meta, and LinkedIn with continuous budget optimization towards your highest-profit ads.",
                               "deliverables": [
                                 "Targeted Google & Meta campaign rollout",
@@ -1099,8 +1199,11 @@ public static class StartupSeeder
                             },
                             {
                               "number": "04",
+                              "shortLabel": "Scale",
                               "title": "Scale, Optimize & Compound Profits",
                               "timeline": "Day 31 Onward",
+                              "outcome": "Compounding ROAS",
+                              "clientEffort": "Your Effort: Executive Review Only",
                               "description": "We double down on winning audiences, test fresh creative hooks, and optimize conversion rates so customer acquisition gets cheaper over time.",
                               "deliverables": [
                                 "Weekly creative refreshes & split testing",
@@ -1126,8 +1229,11 @@ public static class StartupSeeder
                               "category": "B2B SaaS & Cloud",
                               "metric": "312%",
                               "metricLabel": "Qualified Inbound Pipeline",
+                              "comparisonLabel": "Monthly Qualified Leads",
+                              "beforeValue": "35/mo",
+                              "afterValue": "144/mo",
                               "summary": "Re-engineered commercial search architecture and deterministic multi-touch attribution, driving 4.85x pipeline velocity.",
-                              "imageUrl": "/images/demo/case-study-saas.svg",
+                              "imageUrl": "/images/hero/seo-engineering.jpg",
                               "caseStudyUrl": "/case-studies",
                               "featured": true,
                               "enabled": true
@@ -1138,11 +1244,87 @@ public static class StartupSeeder
                               "category": "E-Commerce & D2C",
                               "metric": "4.6x",
                               "metricLabel": "Blended Return on Ad Spend",
+                              "comparisonLabel": "Blended ROAS",
+                              "beforeValue": "1.8x",
+                              "afterValue": "4.6x",
                               "summary": "Deployed sub-second Next.js storefront with server-side Meta CAPI and Google Shopping optimization across 14 markets.",
-                              "imageUrl": "/images/demo/case-study-ecommerce.svg",
+                              "imageUrl": "/images/hero/paid-ads-studio.jpg",
                               "caseStudyUrl": "/case-studies",
                               "featured": true,
                               "enabled": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "blk_industry_1",
+                        "type": "Industry",
+                        "schemaVersion": 1,
+                        "enabled": true,
+                        "content": {
+                          "eyebrow": "Results For Your Business",
+                          "title": "Tailored Growth Playbooks For Your Industry",
+                          "subtitle": "Select your business model to preview the exact acquisition strategy, expected timeline, and real client outcomes.",
+                          "industries": [
+                            {
+                              "name": "D2C & E-Commerce",
+                              "slug": "ecommerce-d2c",
+                              "metric": "4.4x Blended ROAS",
+                              "timeline": "14–30 Days to Scale",
+                              "caseStudyTitle": "Scaled D2C skincare brand from ₹12L to ₹48L/mo in 75 days",
+                              "beforeMetric": "1.9x ROAS",
+                              "afterMetric": "4.4x ROAS",
+                              "description": "Scroll-stopping UGC video hooks, high-converting product bundle landers, and server-side Meta CAPI + Klaviyo retention flows.",
+                              "highlights": [
+                                "UGC + Meta Advantage+ creative testing matrix",
+                                "Sub-second checkout & bundle upsell landing pages",
+                                "Automated WhatsApp & email cart recovery flows"
+                              ]
+                            },
+                            {
+                              "name": "SaaS & B2B Tech",
+                              "slug": "saas-b2b",
+                              "metric": "-41% Cost / Demo",
+                              "timeline": "21–45 Days to Pipeline",
+                              "caseStudyTitle": "Cut enterprise demo CAC by 41% while doubling SQL volume",
+                              "beforeMetric": "28 Demos/mo",
+                              "afterMetric": "74 SQLs/mo",
+                              "description": "High-intent Google Search capture, LinkedIn ABM retargeting, and frictionless demo-booking funnels synced directly to HubSpot.",
+                              "highlights": [
+                                "High-intent BOFU Google Search & comparison pages",
+                                "LinkedIn decision-maker ABM & retargeting sequences",
+                                "Instant CRM lead scoring & calendar routing"
+                              ]
+                            },
+                            {
+                              "name": "Clinics & Real Estate",
+                              "slug": "clinics-real-estate",
+                              "metric": "3.2x Qualified Bookings",
+                              "timeline": "7–21 Days to Live Leads",
+                              "caseStudyTitle": "Generated 190+ verified consultations/mo with <60s WhatsApp follow-up",
+                              "beforeMetric": "18% Show-Up",
+                              "afterMetric": "64% Show-Up",
+                              "description": "Hyper-local Meta & Google Ads paired with instant WhatsApp qualification bots so high-ticket inquiries book appointments fast.",
+                              "highlights": [
+                                "Geo-fenced high-intent Search & Google Maps dominance",
+                                "Instant WhatsApp qualification & calendar confirmation",
+                                "Automated reminder drips that 3x appointment show-ups"
+                              ]
+                            },
+                            {
+                              "name": "Local & Multi-Location",
+                              "slug": "local-services",
+                              "metric": "+260% Inbound Calls",
+                              "timeline": "14–30 Days to Top 3 Pack",
+                              "caseStudyTitle": "Ranked 12 service locations in Google Top 3 Map Pack in 45 days",
+                              "beforeMetric": "42 Calls/mo",
+                              "afterMetric": "150+ Calls/mo",
+                              "description": "Local SEO, Google Business Profile optimization, review velocity automation, and high-converting service-area pages.",
+                              "highlights": [
+                                "Google Business Profile & Map Pack optimization",
+                                "Automated 5-star Google review generation engine",
+                                "Location-specific landing pages with call tracking"
+                              ]
                             }
                           ]
                         }
