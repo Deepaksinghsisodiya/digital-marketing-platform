@@ -258,7 +258,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                       <>
                         <div className="lg:col-span-12 max-w-3xl mx-auto text-center">
                           {tagText && (
-                            <span className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-6 ${
+                            <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full text-[10px] font-semibold tracking-wider border mb-8 ${
                               isDarkTheme
                                 ? "text-accent bg-accent/10 border-accent/20"
                                 : "text-primary bg-primary/5 border-primary/10"
@@ -267,7 +267,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             </span>
                           )}
 
-                          <h1 className={`font-heading text-4xl sm:text-5xl md:text-[56px] lg:text-[64px] xl:text-[72px] font-bold tracking-[-0.025em] leading-[1.1] mb-6 ${
+                          <h1 className={`font-heading text-4xl sm:text-5xl md:text-[56px] lg:text-[64px] xl:text-[72px] font-bold tracking-[-0.025em] leading-[1.1] mb-8 ${
                             isDarkTheme ? "text-white" : "text-slate-950"
                           }`}>
                             {renderHighlightedHeadline(
@@ -277,7 +277,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           </h1>
 
                           {s.subheadline && (
-                            <p className={`text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-[1.75] font-normal mb-10 ${
+                            <p className={`text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-[1.75] font-normal mb-12 ${
                               isDarkTheme ? "text-slate-300" : "text-slate-600"
                             }`}>
                               {s.subheadline}
@@ -285,7 +285,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           )}
 
                           {(s.primaryCtaText || s.secondaryCtaText) && (
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-6 mt-4">
                               {s.primaryCtaText && (
                                 <MagneticButton>
                                   <Link
@@ -317,7 +317,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             <button
                               type="button"
                               onClick={() => setAuditModalOpen(true)}
-                              className={`mt-6 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
+                              className={`mt-8 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
                                 isDarkTheme
                                   ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
                                   : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
@@ -350,9 +350,9 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     ) : (
                       <>
                         {/* Left: Editorial Copy */}
-                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-8 lg:space-y-10">
+                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-10 lg:space-y-12">
                           {tagText && (
-                            <span className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-4 ${
+                            <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full text-[10px] font-semibold tracking-wider border mb-6 ${
                               isDarkTheme
                                 ? "text-accent bg-accent/10 border-accent/20"
                                 : "text-primary bg-primary/5 border-primary/10"
@@ -361,7 +361,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             </span>
                           )}
 
-                          <h1 className={`font-heading text-3xl sm:text-4xl md:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.025em] leading-[1.1] ${
+                          <h1 className={`font-heading text-3xl sm:text-4xl md:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.025em] leading-[1.1] mb-8 ${
                             isDarkTheme ? "text-white" : "text-slate-950"
                           }`}>
                             {renderHighlightedHeadline(
@@ -371,7 +371,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           </h1>
 
                           {s.subheadline && (
-                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal mb-8 ${
+                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal mb-10 ${
                               isDarkTheme ? "text-slate-300" : "text-slate-600"
                             }`}>
                               {s.subheadline}
@@ -379,7 +379,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           )}
 
                           {(s.primaryCtaText || s.secondaryCtaText) && (
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 mt-4">
                               {s.primaryCtaText && (
                                 <MagneticButton>
                                   <Link
@@ -411,7 +411,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                             <button
                               type="button"
                               onClick={() => setAuditModalOpen(true)}
-                              className={`mt-5 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
+                              className={`mt-8 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
                                 isDarkTheme
                                   ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
                                   : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
