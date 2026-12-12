@@ -258,7 +258,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                       <>
                         <div className="lg:col-span-12 max-w-3xl mx-auto text-center">
                           {tagText && (
-                            <span className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-4 ${
+                            <span className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-6 ${
                               isDarkTheme
                                 ? "text-accent bg-accent/10 border-accent/20"
                                 : "text-primary bg-primary/5 border-primary/10"
@@ -350,9 +350,9 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                     ) : (
                       <>
                         {/* Left: Editorial Copy */}
-                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-6 lg:space-y-7">
+                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-8 lg:space-y-10">
                           {tagText && (
-                            <span className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-wider border ${
+                            <span className={`inline-flex items-center gap-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-4 ${
                               isDarkTheme
                                 ? "text-accent bg-accent/10 border-accent/20"
                                 : "text-primary bg-primary/5 border-primary/10"
@@ -371,7 +371,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                           </h1>
 
                           {s.subheadline && (
-                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal ${
+                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal mb-8 ${
                               isDarkTheme ? "text-slate-300" : "text-slate-600"
                             }`}>
                               {s.subheadline}
