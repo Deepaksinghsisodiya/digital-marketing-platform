@@ -25,8 +25,6 @@ export interface KnowledgePostSummary {
 
 const FALLBACK_IMAGES = [
   "/images/blog/growth-playbook.jpg",
-  "/images/hero/paid-ads-studio.jpg",
-  "/images/hero/seo-engineering.jpg",
 ];
 
 function getInitials(author: string): string {

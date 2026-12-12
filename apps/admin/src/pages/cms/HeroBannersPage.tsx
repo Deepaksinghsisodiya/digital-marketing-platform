@@ -276,7 +276,7 @@ export const HeroBannersPage: React.FC = () => {
           secondaryCtaLink: (s.secondaryCtaLink as string) || "",
           imageUrl:
             typeof s.imageUrl === "string" && s.imageUrl.startsWith("blob:")
-              ? "/images/hero/paid-ads-studio.jpg"
+              ? ""
               : (s.imageUrl as string) || "",
           imageAlt: (s.imageAlt as string) || "",
           overlayOpacity:
@@ -452,10 +452,10 @@ export const HeroBannersPage: React.FC = () => {
     setFormHeadline("");
     setFormHighlightWords(2);
     setFormSubheadline("");
-    setFormPrimaryText("Get Started");
-    setFormPrimaryLink("/contact");
-    setFormSecondaryText("Explore Services");
-    setFormSecondaryLink("/services");
+    setFormPrimaryText("");
+    setFormPrimaryLink("");
+    setFormSecondaryText("");
+    setFormSecondaryLink("");
     setFormImageUrl("");
     setFormImageAlt("");
     setFormOverlayOpacity(0.65);
@@ -502,7 +502,7 @@ export const HeroBannersPage: React.FC = () => {
     setFormSecondaryLink(slide.secondaryCtaLink);
     setFormImageUrl(
       slide.imageUrl.startsWith("blob:")
-        ? "/images/hero/paid-ads-studio.jpg"
+        ? ""
         : slide.imageUrl,
     );
     setFormImageAlt(slide.imageAlt);
@@ -1088,15 +1088,15 @@ export const HeroBannersPage: React.FC = () => {
                     <td className="px-4 py-4">
                       <div className="relative w-36 h-20 rounded-xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-700 shadow-xs group">
                         {slide.imageUrl ? (
-                          <img
-                            src={slide.imageUrl}
-                            alt={slide.imageAlt || slide.headline}
-                            className="w-full h-full object-cover filter brightness-[0.55] group-hover:scale-105 transition-transform duration-300"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src =
-                                "/images/hero/paid-ads-studio.jpg";
-                            }}
-                          />
+                            <img
+                              src={slide.imageUrl}
+                              alt={slide.imageAlt || slide.headline}
+                              className="w-full h-full object-cover filter brightness-[0.55] group-hover:scale-105 transition-transform duration-300"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display =
+                                  "none";
+                              }}
+                            />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 text-[10px]">
                             <ImageIcon className="w-5 h-5 mb-1" />
@@ -1297,7 +1297,7 @@ export const HeroBannersPage: React.FC = () => {
                       if (formErrors.headline)
                         setFormErrors((prev) => ({ ...prev, headline: "" }));
                     }}
-                    placeholder="e.g. Data-Driven Marketing at Enterprise Scale"
+                    placeholder="Your headline here"
                     className={`w-full px-3 py-2 rounded-lg border text-xs text-slate-900 dark:text-white font-medium focus:outline-hidden focus:ring-2 ${
                       formErrors.headline
                         ? "border-rose-500 focus:ring-rose-500 bg-rose-50/20"
@@ -1407,7 +1407,7 @@ export const HeroBannersPage: React.FC = () => {
                       type="text"
                       value={formUrgencyText}
                       onChange={(e) => setFormUrgencyText(e.target.value)}
-                      placeholder="2 Strategy Slots Left This Week"
+                      placeholder="Optional urgency note"
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
@@ -1497,9 +1497,9 @@ export const HeroBannersPage: React.FC = () => {
                       <img
                         src={formImageUrl}
                         alt={formImageAlt || "Preview"}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            "/images/hero/paid-ads-studio.jpg";
+                        onError={() => {
+                          (e.target as HTMLImageElement).style.display =
+                            "none";
                         }}
                         className="w-full h-full object-cover object-center filter brightness-[0.75] contrast-[1.05] transition-all duration-300"
                       />

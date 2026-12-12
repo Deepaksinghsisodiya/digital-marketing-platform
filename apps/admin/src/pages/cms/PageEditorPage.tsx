@@ -1250,7 +1250,7 @@ export const PageEditorPage: React.FC = () => {
                                           "/services",
                                         imageUrl:
                                           (b.content.imageUrl as string) ||
-                                          "/images/hero/paid-ads-studio.jpg",
+                                          "",
                                         imageAlt:
                                           (b.content.imageAlt as string) ||
                                           "Digital Growth & Analytics Infrastructure",
@@ -1267,7 +1267,7 @@ export const PageEditorPage: React.FC = () => {
                                         secondaryCtaText: "Schedule Technical Call",
                                         secondaryCtaLink: "/book-a-call",
                                         imageUrl:
-                                          "/images/hero/seo-engineering.jpg",
+                                          "",
                                         imageAlt: "Next.js 15 Enterprise Engineering Architecture",
                                       },
                                       {
@@ -1282,7 +1282,7 @@ export const PageEditorPage: React.FC = () => {
                                         secondaryCtaText: "AI Solutions Catalog",
                                         secondaryCtaLink: "/services",
                                         imageUrl:
-                                          "/images/hero/conversion-studio.jpg",
+                                          "",
                                         imageAlt: "Intelligent Neural AI Automation Systems",
                                       },
                                     ];
@@ -1334,7 +1334,7 @@ export const PageEditorPage: React.FC = () => {
                                   secondaryCtaText: "Our Solutions",
                                   secondaryCtaLink: "/services",
                                   imageUrl:
-                                    "/images/hero-bg.jpg",
+                                      "",
                                   imageAlt: "Enterprise Growth Strategy",
                                 };
                                 const newSlides = [...rawSlides, newSlide];
@@ -1990,23 +1990,23 @@ export const PageEditorPage: React.FC = () => {
                                           {[
                                             {
                                               name: "Cyber Analytics & Growth",
-                                              url: "/images/hero/paid-ads-studio.jpg",
+                                              url: "",
                                             },
                                             {
                                               name: "Enterprise Architecture",
-                                              url: "/images/hero/seo-engineering.jpg",
+                                              url: "",
                                             },
                                             {
                                               name: "Neural AI Network",
-                                              url: "/images/hero/conversion-studio.jpg",
+                                              url: "",
                                             },
                                             {
                                               name: "Global Pipeline Streams",
-                                              url: "/images/hero/paid-ads-studio.jpg",
+                                              url: "",
                                             },
                                             {
                                               name: "Luxury Dark Fluid",
-                                              url: "/images/hero/seo-engineering.jpg",
+                                              url: "",
                                             },
                                             {
                                               name: "Command Center Data",
@@ -3130,9 +3130,9 @@ export const PageEditorPage: React.FC = () => {
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[10px] text-slate-400 font-medium">Quick Presets:</span>
                   {[
-                    { label: "Paid Ads Studio", url: "/images/hero/paid-ads-studio.jpg" },
-                    { label: "SEO Engineering", url: "/images/hero/seo-engineering.jpg" },
-                    { label: "Conversion Studio", url: "/images/hero/conversion-studio.jpg" },
+                    { label: "Paid Ads Studio", url: "" },
+                    { label: "SEO Engineering", url: "" },
+                    { label: "Conversion Studio", url: "" },
                   ].map((p) => (
                     <button
                       key={p.label}
