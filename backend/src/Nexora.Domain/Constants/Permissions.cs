@@ -17,6 +17,7 @@ public static class Permissions
     public const string UsersView = "users.view";
     public const string UsersManage = "users.manage";
     public const string RolesView = "roles.view";
+    public const string RolesManage = "roles.manage";
 
     // CMS Pages
     public const string PagesView = "pages.view";
@@ -42,6 +43,7 @@ public static class Permissions
         UsersView,
         UsersManage,
         RolesView,
+        RolesManage,
         PagesView,
         PagesEdit,
         PagesPublish,

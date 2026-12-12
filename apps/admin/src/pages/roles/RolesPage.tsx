@@ -68,6 +68,18 @@ const PERMISSION_METADATA: Record<
       "Update company branding, custom SMTP mail gateway, and global visibility",
     category: "System Settings",
   },
+  "themes.view": {
+    label: "View Theme Presets",
+    description:
+      "Inspect active color palettes, typography tokens, and theme presets",
+    category: "System Settings",
+  },
+  "themes.manage": {
+    label: "Manage Theme Presets",
+    description:
+      "Create, edit, activate, and configure website design system themes",
+    category: "System Settings",
+  },
   "pages.view": {
     label: "View CMS Pages",
     description:

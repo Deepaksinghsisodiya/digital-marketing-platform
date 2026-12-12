@@ -231,7 +231,11 @@ public static class CmsEndpoints
             CancellationToken ct) =>
         {
             var pages = await db.Pages.AsNoTracking()
-                .Where(p => p.Status == PageStatus.Published && p.IsEnabled && !p.NoIndex)
+                .Where(p => p.Status == PageStatus.Published && p.IsEnabled && !p.NoIndex &&
+                            p.PublishedVersion != null &&
+                            p.PublishedVersion.ContentJson != null &&
+                            p.PublishedVersion.ContentJson != "[]" &&
+                            p.PublishedVersion.ContentJson != "")
                 .Select(p => new
                 {
                     p.Slug,
@@ -245,13 +249,13 @@ public static class CmsEndpoints
         .WithName("GetPublishedPagesForSitemap")
         .WithSummary("Retrieve all published pages with slugs and timestamps for dynamic XML sitemap generation.");
 
-        publicGroup.MapGet("/pages/{slug}", async (
+        publicGroup.MapGet("/pages/{**slug}", async (
             string slug,
             [FromQuery] string? locale,
             ICmsService cmsService,
             CancellationToken ct) =>
         {
-            var page = await cmsService.GetPublishedPageBySlugAsync(slug, locale ?? "en", ct);
+            var page = await cmsService.GetPublishedPageBySlugAsync(Uri.UnescapeDataString(slug), locale ?? "en", ct);
             if (page == null) return Results.NotFound(new { error = "Page not found." });
             return Results.Ok(page);
         })

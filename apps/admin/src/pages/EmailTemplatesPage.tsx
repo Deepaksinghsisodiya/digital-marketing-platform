@@ -530,6 +530,7 @@ export const EmailTemplatesPage: React.FC = () => {
                       Sample Data for Live Preview
                     </span>
                     <button
+                      type="button"
                       onClick={() => setMockVars(DEFAULT_MOCK_VARIABLES)}
                       className="text-[10px] text-slate-500 hover:text-primary underline cursor-pointer"
                     >
@@ -1000,9 +1001,9 @@ export const EmailTemplatesPage: React.FC = () => {
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold focus:ring-1 focus:ring-primary focus:outline-none"
               >
                 <option value="all">All Statuses</option>
-                <option value={2}>Sent (Success)</option>
-                <option value={3}>Failed (Error)</option>
-                <option value={1}>Pending (In Outbox)</option>
+                <option value={1}>Sent (Success)</option>
+                <option value={2}>Failed (Error)</option>
+                <option value={0}>Pending (In Outbox)</option>
               </select>
 
               <button
@@ -1054,26 +1055,26 @@ export const EmailTemplatesPage: React.FC = () => {
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            l.status === 2
+                            l.status === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
-                              : l.status === 3
+                              : l.status === 2
                                 ? "bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60"
                                 : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              l.status === 2
+                              l.status === 1
                                 ? "bg-emerald-500"
-                                : l.status === 3
+                                : l.status === 2
                                   ? "bg-red-500"
                                   : "bg-amber-500"
                             }`}
                           />
                           <span>
-                            {l.status === 2
+                            {l.status === 1
                               ? "Dispatched"
-                              : l.status === 3
+                              : l.status === 2
                                 ? "Failed"
                                 : "Queued"}
                           </span>

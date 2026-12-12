@@ -1,9 +1,12 @@
 import { describe, it, expect } from "vitest";
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { renderToString } from "react-dom/server";
 import { MobileStickyBar } from "./MobileStickyBar";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { CookieBanner } from "./CookieBanner";
+import { ExitIntentOffer } from "./ExitIntentOffer";
 
 describe("Mobile and Accessibility Suite", () => {
   it("renders MobileStickyBar with tap targets and action links", () => {
@@ -33,10 +36,35 @@ describe("Mobile and Accessibility Suite", () => {
     expect(html).not.toMatch(/emerald-|animate-ping/);
   });
 
-  it("safely handles CookieBanner SSR mounting without hydration mismatches", () => {
+  it("safely handles CookieBanner SSR mounting and always registers preferences event listener", () => {
     // In server rendering environment, CookieBanner intentionally returns null
     // until client hydration checks localStorage consent status.
     const html = renderToString(<CookieBanner />);
     expect(html).toBe("");
+
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "./CookieBanner.tsx"),
+      "utf-8",
+    );
+    const effectBlock = source.slice(
+      source.indexOf("useEffect(() => {"),
+      source.indexOf("const handleAcceptAll"),
+    );
+    expect(effectBlock).toContain("nexora_open_cookie_preferences");
+    expect(effectBlock).not.toMatch(/if\s*\(!existing\)\s*\{[^}]*return\s+\(\)/);
+    expect(source).not.toMatch(/emerald-/);
+  });
+
+  it("renders ExitIntentOffer cleanly without unverified scarcity or SLA claims", () => {
+    const html = renderToString(<ExitIntentOffer supportPhone="+1 800 555 0199" />);
+    expect(html).toBe("");
+
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "./ExitIntentOffer.tsx"),
+      "utf-8",
+    );
+    expect(source).not.toContain("2 Slots Left");
+    expect(source).not.toContain("within 24 hours");
+    expect(source).toContain("if (!res.ok)");
   });
 });

@@ -118,6 +118,39 @@ html.dark body {
   content: '';
 }
 
+/* =========================================================================
+   GLOBAL ADMIN LAYOUT & PAGE SPACING
+   Consistent, compact padding across every Admin page and screen size.
+   ========================================================================= */
+.admin-main {
+  padding: 0.75rem 1rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .admin-main {
+    padding: 1rem 1.25rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .admin-main {
+    padding: 1.25rem 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .admin-main {
+    padding: 1.5rem 2rem 2.5rem;
+  }
+}
+
+.admin-container {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .dark .animate-shimmer::after {
   background-image: linear-gradient(
     90deg,

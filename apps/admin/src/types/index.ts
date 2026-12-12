@@ -152,6 +152,11 @@ export interface SiteSectionVisibility {
   showFaq?: boolean;
   showCtaBanner?: boolean;
   showBlogInsights?: boolean;
+  showIndustries?: boolean;
+  showHeroUrgency?: boolean;
+  showWeeklyBrief?: boolean;
+  showInstantAuditModal?: boolean;
+  showExitIntentOffer?: boolean;
   // Alias / PROJECT.md IC #2 section flags
   showStats?: boolean;
   showServices?: boolean;
@@ -282,7 +287,7 @@ export interface PageSummary {
   slug: string;
   locale: string;
   title: string;
-  status: number; // 0 = Draft, 1 = Published, 2 = Archived
+  status: number; // 1 = Draft, 2 = Published, 3 = Archived
   isEnabled: boolean;
   versionNumber: number;
   publishedAtUtc?: string | null;

@@ -329,8 +329,19 @@ const BLOCK_TEMPLATES: Record<
   ProcessTimeline: {
     label: "Execution Process Timeline",
     defaultContent: {
-      title: "90-Day Growth Roadmap",
-      subtitle: "Structured sprint milestones from audit to scaled acquisition.",
+      title: "Execution Roadmap",
+      subtitle: "",
+      steps: [
+        {
+          id: "step-1",
+          phase: "01",
+          title: "",
+          duration: "",
+          description: "",
+          icon: "search",
+          deliverables: [],
+        },
+      ],
     },
     defaultSettings: {},
   },
@@ -371,7 +382,99 @@ const BLOCK_TEMPLATES: Record<
     },
     defaultSettings: {},
   },
+  LogoStrip: {
+    label: "Client / Partner Logo Strip",
+    defaultContent: {
+      title: "",
+      brands: [],
+    },
+    defaultSettings: {},
+  },
+  BentoGrid: {
+    label: "Bento Performance Grid",
+    defaultContent: {
+      sectionTitle: "",
+      sectionSubtitle: "",
+      caseStudies: [],
+    },
+    defaultSettings: {},
+  },
+  CaseStudies: {
+    label: "Case Studies Grid",
+    defaultContent: {
+      sectionTitle: "",
+      sectionSubtitle: "",
+      caseStudies: [],
+    },
+    defaultSettings: {},
+  },
 };
+
+function validatePageBlocks(blocks: CmsBlock[], title: string): string | null {
+  if (!title.trim()) {
+    return "Page title is required before saving.";
+  }
+
+  const requiredLists: Record<string, string> = {
+    FeatureGrid: "features or services",
+    FAQ: "FAQ items",
+    Stats: "metrics",
+    Pricing: "plans",
+    Testimonials: "testimonials",
+    ProcessSteps: "steps",
+    ProcessTimeline: "timeline steps",
+    CaseStudies: "case studies",
+    BentoGrid: "case studies",
+    LogoStrip: "brands",
+    Team: "team members",
+    Industry: "industries",
+  };
+
+  for (const block of blocks) {
+    if (block.enabled === false) continue;
+
+    if (block.type === "Hero") {
+      const slides = Array.isArray(block.content?.slides)
+        ? (block.content.slides as Array<{ headline?: string }>)
+        : [];
+      const hasHeadline =
+        Boolean(block.content?.headline) ||
+        slides.some((slide) => Boolean(slide?.headline));
+      if (!hasHeadline) {
+        return "Every enabled Hero block needs a headline or at least one slide headline.";
+      }
+    }
+
+    if (block.type === "RichText") {
+      if (!String(block.content?.body || "").trim()) {
+        return "Every enabled Rich Text block needs body content.";
+      }
+    }
+
+    const listKey = requiredLists[block.type];
+    if (listKey) {
+      const list =
+        (block.content?.caseStudies as unknown[]) ||
+        (block.content?.features as unknown[]) ||
+        (block.content?.services as unknown[]) ||
+        (block.content?.items as unknown[]) ||
+        (block.content?.stats as unknown[]) ||
+        (block.content?.metrics as unknown[]) ||
+        (block.content?.plans as unknown[]) ||
+        (block.content?.testimonials as unknown[]) ||
+        (block.content?.steps as unknown[]) ||
+        (block.content?.brands as unknown[]) ||
+        (block.content?.members as unknown[]) ||
+        (block.content?.team as unknown[]) ||
+        (block.content?.industries as unknown[]);
+      if (!Array.isArray(list) || list.length === 0) {
+        return `The ${block.type} block needs ${listKey} before saving.`;
+      }
+    }
+  }
+
+  return null;
+}
 
 export const PageEditorPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -523,6 +626,13 @@ export const PageEditorPage: React.FC = () => {
   const handleSaveDraft = async () => {
     if (!id) return;
     setSaveMessage(null);
+
+    const validationError = validatePageBlocks(blocks, title);
+    if (validationError) {
+      setSaveMessage({ text: validationError, type: "error" });
+      return;
+    }
+
     try {
       const payload: SaveDraftRequest = {
         title,

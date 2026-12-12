@@ -12,6 +12,7 @@ import { ExitIntentOffer } from "../components/layout/ExitIntentOffer";
 import { ToastProvider } from "../components/ui/ToastProvider";
 import { ScrollProgressBar } from "../components/motion/ScrollProgressBar";
 import { getPublicSiteSettings } from "../lib/cms";
+import { getSiteUrl } from "../lib/site-url";
 import {
   sanitizeGscToken,
   sanitizeGtmId,
@@ -56,7 +57,7 @@ const dmSans = DM_Sans({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSiteSettings();
   const company = settings?.companyName || "Nexora";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
   let defaultOgImageUrl: string | undefined;
   if (settings?.sectionVisibilityJson) {
     try {
@@ -285,7 +286,7 @@ export default async function RootLayout({
     "@type": "MarketingAgency",
     name: settings?.companyName || "Nexora",
     legalName: settings?.legalName || undefined,
-    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    url: getSiteUrl(),
     logo: settings?.logoUrl || undefined,
     contactPoint: settings?.supportPhone
       ? {

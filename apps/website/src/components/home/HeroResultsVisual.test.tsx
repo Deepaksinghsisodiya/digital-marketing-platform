@@ -44,14 +44,18 @@ describe("HeroResultsVisual", () => {
     expect(html).toContain("var(--nexora-accent)");
     expect(html).not.toMatch(/stop-color="#|fill="#/);
     expect(html).not.toContain("animate-pulse");
+    expect(html).not.toContain("text-slate-400");
+    expect(html).toContain("text-slate-300");
   });
 
-  it("renders InstantAuditModal and KnowledgeBaseSection without emerald- or animate-pulse", () => {
+  it("renders InstantAuditModal and KnowledgeBaseSection without fake metrics, emerald-, or animate-pulse", () => {
     const modalHtml = renderToString(
       <InstantAuditModal open domain="nexora.digital" onClose={() => {}} />,
     );
     expect(modalHtml).toContain("nexora.digital");
-    expect(modalHtml).not.toMatch(/emerald-|animate-pulse/);
+    expect(modalHtml).not.toMatch(/emerald-|animate-pulse|amber-/);
+    expect(modalHtml).not.toContain("Recoverable");
+    expect(modalHtml).not.toContain("/100");
 
     const kbHtml = renderToString(
       <KnowledgeBaseSection
@@ -67,5 +71,7 @@ describe("HeroResultsVisual", () => {
     );
     expect(kbHtml).toContain("B2B Attribution Playbook");
     expect(kbHtml).not.toMatch(/emerald-|animate-pulse/);
+    expect(kbHtml).not.toContain("5 min read");
+    expect(kbHtml).not.toContain("every Tuesday");
   });
 });

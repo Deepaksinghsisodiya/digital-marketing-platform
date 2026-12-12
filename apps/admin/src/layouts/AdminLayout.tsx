@@ -236,7 +236,7 @@ export const AdminLayout: React.FC = () => {
           name: "URL Redirects",
           path: "/redirects",
           icon: ArrowLeftRight,
-          show: hasPerm("pages.view") || hasPerm("settings.view"),
+          show: hasPerm("pages.view"),
         },
         {
           name: "Navigation Menus",
@@ -283,7 +283,7 @@ export const AdminLayout: React.FC = () => {
           name: "Announcement Bar",
           path: "/cms/announcements",
           icon: Megaphone,
-          show: hasPerm("pages.view") || hasPerm("settings.view"),
+          show: hasPerm("pages.view"),
         },
       ],
     },
@@ -920,8 +920,8 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Page Content Outlet */}
-        <main className="flex-1 overflow-y-auto w-full p-3.5 sm:p-6 lg:p-8">
-          <div className="w-full max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto w-full admin-main">
+          <div className="admin-container">
             <Outlet />
           </div>
         </main>

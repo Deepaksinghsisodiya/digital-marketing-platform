@@ -146,7 +146,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
               <div className="relative z-10 flex items-end justify-between gap-3 pt-1">
                 <div>
                   {metricLabel && (
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-300 block">
                       {metricLabel}
                     </span>
                   )}
@@ -265,7 +265,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                     className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat1Label && (
-                      <span className="text-[10.5px] text-slate-400 block font-medium">
+                      <span className="text-[10.5px] text-slate-300 block font-medium">
                         {stat1Label}
                       </span>
                     )}
@@ -274,13 +274,13 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                         {stat1Value}
                       </span>
                       {stat1Down ? (
-                        <ArrowDownRight className="w-4 h-4 text-slate-400" />
+                        <ArrowDownRight className="w-4 h-4 text-slate-300" />
                       ) : (
                         <ArrowUpRight className="w-4 h-4 text-primary" />
                       )}
                     </div>
                     {stat1Sub && (
-                      <span className="text-[10px] text-slate-400 block truncate">
+                      <span className="text-[10px] text-slate-300 block truncate">
                         {stat1Sub}
                       </span>
                     )}
@@ -295,7 +295,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                     className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-0.5 hover:border-primary/40 transition-colors"
                   >
                     {stat2Label && (
-                      <span className="text-[10.5px] text-slate-400 block font-medium">
+                      <span className="text-[10.5px] text-slate-300 block font-medium">
                         {stat2Label}
                       </span>
                     )}
@@ -306,7 +306,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                       <ArrowUpRight className="w-4 h-4 text-primary" />
                     </div>
                     {stat2Sub && (
-                      <span className="text-[10px] text-slate-400 block truncate">
+                      <span className="text-[10px] text-slate-300 block truncate">
                         {stat2Sub}
                       </span>
                     )}
@@ -317,7 +317,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
 
             {/* Bottom Trust Line (Only rendered when provided by Admin) */}
             {(metricSubtitle || metricFooterNote) && (
-              <div className="flex items-center justify-between pt-2 text-[11px] text-slate-400 border-t border-slate-800/80">
+              <div className="flex items-center justify-between pt-2 text-[11px] text-slate-300 border-t border-slate-800/80">
                 {metricSubtitle ? (
                   <div className="flex items-center gap-1.5 text-slate-300">
                     <ShieldCheck className="w-3.5 h-3.5 text-primary" />
@@ -327,7 +327,7 @@ export const HeroResultsVisual: React.FC<HeroResultsVisualProps> = ({
                   <span />
                 )}
                 {metricFooterNote && (
-                  <span className="text-slate-400 font-mono text-[10px]">
+                  <span className="text-slate-300 font-mono text-[10px]">
                     {metricFooterNote}
                   </span>
                 )}

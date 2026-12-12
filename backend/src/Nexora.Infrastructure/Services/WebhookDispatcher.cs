@@ -29,7 +29,8 @@ public class WebhookDispatcher : IWebhookDispatcher
         string targetUrl,
         string? secret,
         object payload,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string eventName = "lead.created")
     {
         if (string.IsNullOrWhiteSpace(targetUrl))
         {
@@ -88,7 +89,7 @@ public class WebhookDispatcher : IWebhookDispatcher
         request.Content = new ByteArrayContent(payloadBytes);
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         request.Headers.Add("X-Nexora-Signature", $"sha256={signatureHash}");
-        request.Headers.Add("X-Nexora-Event", "lead.created");
+        request.Headers.Add("X-Nexora-Event", string.IsNullOrWhiteSpace(eventName) ? "lead.created" : eventName);
         request.Headers.UserAgent.ParseAdd("Nexora-Marketing-Webhook/2.0");
 
         try

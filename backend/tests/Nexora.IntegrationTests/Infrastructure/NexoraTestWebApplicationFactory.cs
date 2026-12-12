@@ -109,7 +109,8 @@ public class NexoraTestWebApplicationFactory : WebApplicationFactory<Program>
                 ["SEED_ADMIN_PASSWORD"] = seedPassword,
                 ["SkipTimeTrapMinAge"] = "true",
                 ["SkipTurnstileVerification"] = "true",
-                ["SkipTimeTrapVerification"] = "false"
+                ["SkipTimeTrapVerification"] = "false",
+                ["Seed:Demo"] = "true"
             });
         });
     }

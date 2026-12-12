@@ -2,27 +2,25 @@
 //  NEXORA — SITE CONFIGURATION  (Single Source of Truth)
 // ============================================================
 //
-//  This file holds ALL real business data for the Nexora website.
-//  Every field is typed, documented, and either filled or marked
-//  with TODO_REAL_VALUE.
+//  This file holds non-content site constants only. Business identity,
+//  contact details, social links and navigation are managed in the CMS.
+//  Missing values are intentionally undefined so the website hides them.
 //
 //  RULES:
-//  1. Replace every TODO_REAL_VALUE with actual business data.
-//  2. Sections with no real data hide automatically on the site.
-//  3. Run  pnpm check:content  to find unfilled fields.
-//  4. NEVER invent stats, testimonials, or client names.
+//  1. Never invent stats, testimonials, client names, or legal copy.
+//  2. Content comes from the Admin CMS/API, not from this file.
 //
 // ============================================================
 
 // ─── Sentinel & Helpers ────────────────────────────────────
 
-/** Marker for fields that still need real business data. */
-export const TODO_REAL_VALUE = '__TODO_REAL_VALUE__' as const;
-type Todo = typeof TODO_REAL_VALUE;
+/** Explicitly unset value. Content must come from CMS/settings. */
+export const UNSET_VALUE: undefined = undefined;
+type Unset = typeof UNSET_VALUE;
 
-/** Type-safe guard: returns true only when the value is real (not a placeholder). */
-export function isRealValue<T>(value: T | Todo): value is T {
-  if ((value as unknown) === TODO_REAL_VALUE) return false;
+/** Type-safe guard: returns true only when the value is real (not unset/empty). */
+export function isRealValue<T>(value: T | Unset): value is T {
+  if ((value as unknown) === UNSET_VALUE) return false;
   if (value === null || value === undefined || value === '') return false;
   return true;
 }
@@ -33,13 +31,13 @@ export function hasItems<T>(arr: T[]): boolean {
 }
 
 /** Use a value only when it's real; otherwise return the fallback. */
-export function realOr<T>(value: T | Todo, fallback: T): T {
+export function realOr<T>(value: T | Unset, fallback: T): T {
   return isRealValue(value) ? value : fallback;
 }
 
 // ─── Shared Types ──────────────────────────────────────────
 
-type MaybeProvided<T> = T | Todo;
+type MaybeProvided<T> = T | Unset;
 
 export interface TeamMember {
   name: string;
@@ -158,37 +156,37 @@ export const siteConfig = {
   company: {
     brandName: 'Nexora',
     /** Full legal entity name, e.g. "Nexora Digital Marketing LLP" */
-    legalName: TODO_REAL_VALUE as MaybeProvided<string>,
+    legalName: UNSET_VALUE as MaybeProvided<string>,
     tagline: 'Digital marketing that actually grows your business',
     description:
       'Nexora is a digital marketing agency that helps businesses get more leads, more sales, and a stronger online presence through SEO, Google & Meta ads, social media, and high-converting websites.',
     /** Year the business was founded, e.g. 2019 */
-    yearFounded: TODO_REAL_VALUE as MaybeProvided<number>,
+    yearFounded: UNSET_VALUE as MaybeProvided<number>,
   },
 
   // ── Contact ─────────────────────────────────────────────
   contact: {
     /** Primary phone with country code, e.g. "+91 98765 43210" */
-    phone: TODO_REAL_VALUE as MaybeProvided<string>,
+    phone: UNSET_VALUE as MaybeProvided<string>,
     /** WhatsApp number with country code (no spaces), e.g. "+919876543210" */
-    whatsapp: TODO_REAL_VALUE as MaybeProvided<string>,
+    whatsapp: UNSET_VALUE as MaybeProvided<string>,
     /** Business email, e.g. "hello@nexora.in" */
-    email: TODO_REAL_VALUE as MaybeProvided<string>,
+    email: UNSET_VALUE as MaybeProvided<string>,
     address: {
       /** Street address, e.g. "123, ABC Tower, MG Road" */
-      street: TODO_REAL_VALUE as MaybeProvided<string>,
+      street: UNSET_VALUE as MaybeProvided<string>,
       /** City, e.g. "Indore" */
-      city: TODO_REAL_VALUE as MaybeProvided<string>,
+      city: UNSET_VALUE as MaybeProvided<string>,
       /** State, e.g. "Madhya Pradesh" */
-      state: TODO_REAL_VALUE as MaybeProvided<string>,
+      state: UNSET_VALUE as MaybeProvided<string>,
       /** PIN / ZIP code, e.g. "452001" */
-      zip: TODO_REAL_VALUE as MaybeProvided<string>,
+      zip: UNSET_VALUE as MaybeProvided<string>,
       country: 'India',
     },
     /** Displayed on the contact page */
     workingHours: 'Mon–Fri, 10:00 AM – 7:00 PM IST',
     /** Google Maps embed URL (the iframe src attribute) */
-    mapEmbedUrl: TODO_REAL_VALUE as MaybeProvided<string>,
+    mapEmbedUrl: UNSET_VALUE as MaybeProvided<string>,
     /** Promise shown near the contact form */
     responseTime: 'We respond within 4 hours during business hours',
   },
@@ -196,23 +194,23 @@ export const siteConfig = {
   // ── Founder ─────────────────────────────────────────────
   founder: {
     /** Full name, e.g. "Rahul Sharma" */
-    name: TODO_REAL_VALUE as MaybeProvided<string>,
+    name: UNSET_VALUE as MaybeProvided<string>,
     /** Title, e.g. "Founder & CEO" */
-    title: TODO_REAL_VALUE as MaybeProvided<string>,
+    title: UNSET_VALUE as MaybeProvided<string>,
     /**
      * Short bio for the homepage spotlight (2–3 sentences).
      * Example: "After 8 years leading digital campaigns for brands
      * across India and the US, I started Nexora with one goal:
      * help businesses grow without the BS."
      */
-    shortBio: TODO_REAL_VALUE as MaybeProvided<string>,
+    shortBio: UNSET_VALUE as MaybeProvided<string>,
     /** Longer bio for the about page (3–5 sentences). */
-    fullBio: TODO_REAL_VALUE as MaybeProvided<string>,
+    fullBio: UNSET_VALUE as MaybeProvided<string>,
     /** Portrait photo, 4:5 ratio, min 1200 × 1500 px */
-    photoPath: TODO_REAL_VALUE as MaybeProvided<string>,
+    photoPath: UNSET_VALUE as MaybeProvided<string>,
     socialLinks: {
-      linkedin: TODO_REAL_VALUE,
-      twitter: TODO_REAL_VALUE,
+      linkedin: UNSET_VALUE,
+      twitter: UNSET_VALUE,
     } as SocialLinks,
   },
 
@@ -359,11 +357,11 @@ export const siteConfig = {
   // ── Social Links ────────────────────────────────────────
   /** Only include links to profiles that actually exist. */
   social: {
-    linkedin: TODO_REAL_VALUE,
-    instagram: TODO_REAL_VALUE,
-    twitter: TODO_REAL_VALUE,
-    facebook: TODO_REAL_VALUE,
-    youtube: TODO_REAL_VALUE,
+    linkedin: UNSET_VALUE,
+    instagram: UNSET_VALUE,
+    twitter: UNSET_VALUE,
+    facebook: UNSET_VALUE,
+    youtube: UNSET_VALUE,
   } as SocialLinks,
 
   // ── FAQ ─────────────────────────────────────────────────
@@ -564,7 +562,7 @@ export const siteConfig = {
     /** Default OG image path (1200 × 630 px) */
     ogImage: '/images/og/default.jpg',
     /** Twitter handle, e.g. "@nexora_in" */
-    twitterHandle: TODO_REAL_VALUE as MaybeProvided<string>,
+    twitterHandle: UNSET_VALUE as MaybeProvided<string>,
   },
 
   // ── Analytics (env-var driven, off by default) ──────────

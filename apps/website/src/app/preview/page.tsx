@@ -27,7 +27,7 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-center">
+      <main id="main-content" className="min-h-screen flex items-center justify-center p-6 text-center">
         <div className="max-w-md rounded-2xl border border-red-200 bg-red-50 p-8">
           <h2 className="text-lg font-bold text-red-900">
             Missing Preview Token
@@ -37,7 +37,7 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
             pages. Please generate a new preview link from the Admin CMS.
           </p>
         </div>
-      </div>
+      </main>
     );
   }
 

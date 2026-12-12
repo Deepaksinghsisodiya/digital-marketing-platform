@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import * as yup from "yup";
 import { toast } from "sonner";
-import { ArrowRight, CheckCircle2, Clock, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, Sparkles } from "lucide-react";
 
 const briefEmailSchema = yup.object().shape({
   email: yup.string().trim().required("Work email is required.").email("Enter a valid email address."),
@@ -45,13 +45,33 @@ export const KnowledgeBaseSection: React.FC<{
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeError, setSubscribeError] = useState("");
+  const [timeTrapToken, setTimeTrapToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
+    fetch(`${apiBase}/api/v1/public/forms/contact`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mounted && data?.timeTrapToken) {
+          setTimeTrapToken(data.timeTrapToken);
+        }
+      })
+      .catch(() => {
+        // Silent; submit handler handles missing token/network errors
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   if (!posts || posts.length === 0) return null;
 
   const leadPost = posts[0]!;
   const sidePosts = posts.slice(1, 3);
   const leadCover = leadPost.coverImageUrl || FALLBACK_IMAGES[0]!;
-  const leadAuthor = leadPost.authorName || "Chief Growth Strategist";
+  const leadAuthor = leadPost.authorName || "Nexora Growth Team";
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,28 +79,47 @@ export const KnowledgeBaseSection: React.FC<{
     try {
       await briefEmailSchema.validate({ email: val });
     } catch (err: unknown) {
-      toast.error(err instanceof yup.ValidationError ? err.message : "Enter a valid email address.");
+      const msg = err instanceof yup.ValidationError ? err.message : "Enter a valid email address.";
+      setSubscribeError(msg);
+      toast.error(msg);
       return;
     }
+    setSubscribeError("");
     setSubmitting(true);
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
     try {
-      await fetch(`${apiBase}/api/v1/public/forms/contact/submissions`, {
+      const res = await fetch(`${apiBase}/api/v1/public/forms/contact/submissions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: "Weekly Growth Brief Subscriber",
+          fullName: "Growth Brief Subscriber",
           email: val,
-          message: "Subscribed to Weekly Growth Brief from Strategic Knowledge Base.",
-          source: "knowledge_base_newsletter",
+          consentGiven: true,
+          consentWordingVersion: "v1.0-newsletter",
+          customFields: {
+            inquiryType: "knowledge_base_newsletter",
+            source: "knowledge_base_newsletter",
+            message: "Subscribed to Growth Brief from Knowledge Base.",
+          },
+          timeTrapToken: timeTrapToken || undefined,
         }),
       });
-      toast.success("Subscribed to Weekly Growth Brief!");
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        const errMessage = data?.error || "Unable to subscribe right now. Please try again.";
+        setSubscribeError(errMessage);
+        toast.error(errMessage);
+        return;
+      }
+      setSubscribed(true);
+      setEmail("");
+      toast.success("Subscribed to the Growth Brief!");
     } catch {
-      toast.success("Subscribed! Watch your inbox this Tuesday.");
+      const netErr = "Network error while subscribing. Please try again.";
+      setSubscribeError(netErr);
+      toast.error(netErr);
     } finally {
       setSubmitting(false);
-      setSubscribed(true);
     }
   };
 
@@ -131,10 +170,6 @@ export const KnowledgeBaseSection: React.FC<{
                 <div className="flex flex-wrap items-center gap-2.5 text-xs">
                   <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold text-[11px]">
                     {leadPost.category || "Featured Playbook"}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    5 min read
                   </span>
                 </div>
 
@@ -194,8 +229,6 @@ export const KnowledgeBaseSection: React.FC<{
                       <span className="font-bold text-primary truncate">
                         {post.category || "Growth Strategy"}
                       </span>
-                      <span className="text-slate-300">&bull;</span>
-                      <span className="text-slate-500 shrink-0">4 min read</span>
                     </div>
 
                     <h3 className="font-heading text-sm sm:text-base font-bold text-slate-950 group-hover:text-primary transition-colors leading-snug line-clamp-2">
@@ -227,38 +260,50 @@ export const KnowledgeBaseSection: React.FC<{
                   </div>
                   <div>
                     <h4 className="font-heading text-sm font-bold text-slate-950 leading-tight">
-                      Weekly Growth Brief
+                      Growth Brief
                     </h4>
                     <p className="text-[11px] text-slate-500">
-                      1 actionable ad &amp; CRO teardown every Tuesday. Zero fluff.
+                      Get our latest growth playbooks and campaign insights in your inbox.
                     </p>
                   </div>
                 </div>
 
                 {!subscribed ? (
-                  <form onSubmit={handleSubscribe} className="flex gap-2">
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your work email"
-                      aria-label="Work email for Weekly Growth Brief"
-                      className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
-                    />
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                    >
-                      <span>{submitting ? "..." : "Subscribe"}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                  <form onSubmit={handleSubscribe} noValidate className="space-y-1.5">
+                    <div className="flex gap-2">
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (subscribeError) setSubscribeError("");
+                        }}
+                        placeholder="Enter your work email"
+                        aria-label="Work email for Growth Brief"
+                        aria-invalid={Boolean(subscribeError)}
+                        aria-describedby={subscribeError ? "kb-brief-error" : undefined}
+                        className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      >
+                        <span>{submitting ? "..." : "Subscribe"}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    {subscribeError && (
+                      <p id="kb-brief-error" role="alert" className="text-[11px] font-medium text-rose-600">
+                        {subscribeError}
+                      </p>
+                    )}
                   </form>
                 ) : (
                   <div className="flex items-center gap-2 rounded-lg bg-primary/5 border border-primary/20 px-3 py-2 text-xs font-semibold text-slate-900">
                     <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                    <span>Subscribed! Watch your inbox this Tuesday.</span>
+                    <span>Subscribed! Watch your inbox for our next growth brief.</span>
                   </div>
                 )}
               </div>

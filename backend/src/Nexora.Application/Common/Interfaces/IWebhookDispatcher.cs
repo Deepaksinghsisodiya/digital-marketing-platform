@@ -6,6 +6,6 @@ public interface IWebhookDispatcher
         string targetUrl,
         string? secret,
         object payload,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        string eventName = "lead.created");
 }
-

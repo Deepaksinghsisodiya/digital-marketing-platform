@@ -6,6 +6,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit --skipLibCheck false",
     "generate:types": "node scripts/generate-types.mjs"
   },
   "devDependencies": {

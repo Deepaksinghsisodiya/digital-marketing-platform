@@ -29,10 +29,16 @@ import {
 } from "../../store/api/adminApi";
 import type { CmsBlock } from "../../types";
 
+export type HeroLayoutVariant = "split-dashboard" | "split-clean-media" | "centered-editorial";
+export type HeroHeightMode = "screen" | "compact";
+export type HeroSurfaceTheme = "light" | "tinted" | "dark";
+
 export interface HeroSlideItem {
   id: string;
   tag: string;
+  tabLabel?: string;
   headline: string;
+  headlineHighlightWords?: number;
   subheadline: string;
   primaryCtaText: string;
   primaryCtaLink: string;
@@ -43,6 +49,9 @@ export interface HeroSlideItem {
   overlayOpacity: number;
   enabled: boolean;
   showQuickAudit?: boolean;
+  auditPlaceholder?: string;
+  auditButtonText?: string;
+  urgencyText?: string;
   ratingText?: string;
   socialProofText?: string;
   trustBadges?: string[];
@@ -171,7 +180,11 @@ export const HeroBannersPage: React.FC = () => {
   const [slides, setSlides] = useState<HeroSlideItem[]>([]);
   const [heroEnabled, setHeroEnabled] = useState<boolean>(true);
   const [autoplay, setAutoplay] = useState<boolean>(true);
-  const [interval, setInterval] = useState<number>(5000);
+  const [interval, setInterval] = useState<number>(3000);
+  const [layoutVariant, setLayoutVariant] = useState<HeroLayoutVariant>("split-dashboard");
+  const [heightMode, setHeightMode] = useState<HeroHeightMode>("screen");
+  const [surfaceTheme, setSurfaceTheme] = useState<HeroSurfaceTheme>("light");
+  const [showGridBackdrop, setShowGridBackdrop] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [slideToDelete, setSlideToDelete] = useState<string | null>(null);
@@ -184,7 +197,9 @@ export const HeroBannersPage: React.FC = () => {
 
   // Modal Form Fields
   const [formTag, setFormTag] = useState<string>("");
+  const [formTabLabel, setFormTabLabel] = useState<string>("");
   const [formHeadline, setFormHeadline] = useState<string>("");
+  const [formHighlightWords, setFormHighlightWords] = useState<number>(2);
   const [formSubheadline, setFormSubheadline] = useState<string>("");
   const [formPrimaryText, setFormPrimaryText] = useState<string>("");
   const [formPrimaryLink, setFormPrimaryLink] = useState<string>("");
@@ -195,6 +210,9 @@ export const HeroBannersPage: React.FC = () => {
   const [formOverlayOpacity, setFormOverlayOpacity] = useState<number>(0.65);
   const [formEnabled, setFormEnabled] = useState<boolean>(true);
   const [formShowQuickAudit, setFormShowQuickAudit] = useState<boolean>(true);
+  const [formAuditPlaceholder, setFormAuditPlaceholder] = useState<string>("");
+  const [formAuditButtonText, setFormAuditButtonText] = useState<string>("");
+  const [formUrgencyText, setFormUrgencyText] = useState<string>("");
   const [formRatingText, setFormRatingText] = useState<string>("");
   const [formSocialProofText, setFormSocialProofText] = useState<string>("");
   const [formTrustBadges, setFormTrustBadges] = useState<string>("");
@@ -222,9 +240,22 @@ export const HeroBannersPage: React.FC = () => {
     if (foundHero) {
       setHeroEnabled(foundHero.enabled !== false);
       const content = foundHero.content || {};
+      const settings = foundHero.settings || {};
       setAutoplay(content.autoplay !== false);
       setInterval(
-        typeof content.interval === "number" ? content.interval : 5000,
+        typeof content.interval === "number" ? content.interval : 3000,
+      );
+      setLayoutVariant(
+        ((settings.layoutVariant || content.layoutVariant || "split-dashboard") as HeroLayoutVariant),
+      );
+      setHeightMode(
+        ((settings.heightMode || content.heightMode || "screen") as HeroHeightMode),
+      );
+      setSurfaceTheme(
+        ((settings.surfaceTheme || content.surfaceTheme || "light") as HeroSurfaceTheme),
+      );
+      setShowGridBackdrop(
+        settings.showGridBackdrop !== false && content.showGridBackdrop !== false,
       );
 
       const rawSlides = Array.isArray(content.slides) ? content.slides : [];
@@ -232,7 +263,12 @@ export const HeroBannersPage: React.FC = () => {
         rawSlides.map((s, idx) => ({
           id: (s.id as string) || `slide-${Date.now()}-${idx + 1}`,
           tag: (s.tag as string) || (s.eyebrow as string) || "",
+          tabLabel: (s.tabLabel as string) || "",
           headline: (s.headline as string) || "",
+          headlineHighlightWords:
+            typeof s.headlineHighlightWords === "number"
+              ? s.headlineHighlightWords
+              : 2,
           subheadline: (s.subheadline as string) || "",
           primaryCtaText: (s.primaryCtaText as string) || "",
           primaryCtaLink: (s.primaryCtaLink as string) || "",
@@ -246,6 +282,28 @@ export const HeroBannersPage: React.FC = () => {
           overlayOpacity:
             typeof s.overlayOpacity === "number" ? s.overlayOpacity : 0.65,
           enabled: s.enabled !== false,
+          showQuickAudit: s.showQuickAudit !== false,
+          auditPlaceholder: (s.auditPlaceholder as string) || "",
+          auditButtonText: (s.auditButtonText as string) || "",
+          urgencyText: (s.urgencyText as string) || "",
+          ratingText: (s.ratingText as string) || "",
+          socialProofText: (s.socialProofText as string) || "",
+          trustBadges: Array.isArray(s.trustBadges)
+            ? (s.trustBadges as string[])
+            : undefined,
+          metricTitle: (s.metricTitle as string) || "",
+          metricBadge: (s.metricBadge as string) || "",
+          metricLabel: (s.metricLabel as string) || "",
+          metricValue: (s.metricValue as string) || "",
+          metricDelta: (s.metricDelta as string) || "",
+          metricSubtitle: (s.metricSubtitle as string) || "",
+          metricFooterNote: (s.metricFooterNote as string) || "",
+          stat1Label: (s.stat1Label as string) || "",
+          stat1Value: (s.stat1Value as string) || "",
+          stat1Sub: (s.stat1Sub as string) || "",
+          stat2Label: (s.stat2Label as string) || "",
+          stat2Value: (s.stat2Value as string) || "",
+          stat2Sub: (s.stat2Sub as string) || "",
         })),
       );
       setHasUnsavedChanges(false);
@@ -259,10 +317,21 @@ export const HeroBannersPage: React.FC = () => {
     targetAutoplay: boolean,
     targetInterval: number,
     successMessage?: string,
+    overrides?: {
+      layoutVariant?: HeroLayoutVariant;
+      heightMode?: HeroHeightMode;
+      surfaceTheme?: HeroSurfaceTheme;
+      showGridBackdrop?: boolean;
+    },
   ) => {
     if (!homePageId || !pageDetail) {
       return;
     }
+
+    const nextLayoutVariant = overrides?.layoutVariant ?? layoutVariant;
+    const nextHeightMode = overrides?.heightMode ?? heightMode;
+    const nextSurfaceTheme = overrides?.surfaceTheme ?? surfaceTheme;
+    const nextShowGridBackdrop = overrides?.showGridBackdrop ?? showGridBackdrop;
 
     try {
       const updatedBlocks: CmsBlock[] = pageDetail.blocks.map((b) => {
@@ -275,6 +344,10 @@ export const HeroBannersPage: React.FC = () => {
               isSlider: targetSlides.length > 1,
               autoplay: targetAutoplay,
               interval: targetInterval,
+              layoutVariant: nextLayoutVariant,
+              heightMode: nextHeightMode,
+              surfaceTheme: nextSurfaceTheme,
+              showGridBackdrop: nextShowGridBackdrop,
               headline: targetSlides[0]?.headline || "",
               subheadline: targetSlides[0]?.subheadline || "",
               primaryCtaText: targetSlides[0]?.primaryCtaText || "",
@@ -285,7 +358,9 @@ export const HeroBannersPage: React.FC = () => {
               slides: targetSlides.map((s) => ({
                 id: s.id,
                 tag: s.tag,
+                tabLabel: s.tabLabel,
                 headline: s.headline,
+                headlineHighlightWords: s.headlineHighlightWords,
                 subheadline: s.subheadline,
                 primaryCtaText: s.primaryCtaText,
                 primaryCtaLink: s.primaryCtaLink,
@@ -295,11 +370,35 @@ export const HeroBannersPage: React.FC = () => {
                 imageAlt: s.imageAlt,
                 overlayOpacity: s.overlayOpacity,
                 enabled: s.enabled,
+                showQuickAudit: s.showQuickAudit,
+                auditPlaceholder: s.auditPlaceholder,
+                auditButtonText: s.auditButtonText,
+                urgencyText: s.urgencyText,
+                ratingText: s.ratingText,
+                socialProofText: s.socialProofText,
+                trustBadges: s.trustBadges,
+                metricTitle: s.metricTitle,
+                metricBadge: s.metricBadge,
+                metricLabel: s.metricLabel,
+                metricValue: s.metricValue,
+                metricDelta: s.metricDelta,
+                metricSubtitle: s.metricSubtitle,
+                metricFooterNote: s.metricFooterNote,
+                stat1Label: s.stat1Label,
+                stat1Value: s.stat1Value,
+                stat1Sub: s.stat1Sub,
+                stat2Label: s.stat2Label,
+                stat2Value: s.stat2Value,
+                stat2Sub: s.stat2Sub,
               })),
             },
             settings: {
               ...b.settings,
               overlayOpacity: targetSlides[0]?.overlayOpacity ?? 0.65,
+              layoutVariant: nextLayoutVariant,
+              heightMode: nextHeightMode,
+              surfaceTheme: nextSurfaceTheme,
+              showGridBackdrop: nextShowGridBackdrop,
             },
           };
         }
@@ -338,24 +437,20 @@ export const HeroBannersPage: React.FC = () => {
     }
   };
 
-  // Toggle Entire Hero Section Visibility (Persists directly to API)
-  const handleToggleHeroSection = async () => {
+  // Toggle Entire Hero Section Visibility (Local state only — user clicks Save Changes)
+  const handleToggleHeroSection = () => {
     const nextState = !heroEnabled;
     setHeroEnabled(nextState);
-    await persistChangesToApi(
-      slides,
-      nextState,
-      autoplay,
-      interval,
-      nextState ? "Hero Section activated and published live!" : "Hero Section deactivated and published live!",
-    );
+    setHasUnsavedChanges(true);
   };
 
   // Open Form for "Create New Slide" (Clean empty fields for user input)
   const handleOpenCreateModal = () => {
     setEditingSlideId(null);
     setFormTag("");
+    setFormTabLabel("");
     setFormHeadline("");
+    setFormHighlightWords(2);
     setFormSubheadline("");
     setFormPrimaryText("Get Started");
     setFormPrimaryLink("/contact");
@@ -366,6 +461,9 @@ export const HeroBannersPage: React.FC = () => {
     setFormOverlayOpacity(0.65);
     setFormEnabled(true);
     setFormShowQuickAudit(true);
+    setFormAuditPlaceholder("");
+    setFormAuditButtonText("");
+    setFormUrgencyText("");
     setFormRatingText("");
     setFormSocialProofText("");
     setFormTrustBadges("");
@@ -390,7 +488,13 @@ export const HeroBannersPage: React.FC = () => {
   const handleOpenEditModal = (slide: HeroSlideItem) => {
     setEditingSlideId(slide.id);
     setFormTag(slide.tag);
+    setFormTabLabel(slide.tabLabel || "");
     setFormHeadline(slide.headline);
+    setFormHighlightWords(
+      typeof slide.headlineHighlightWords === "number"
+        ? slide.headlineHighlightWords
+        : 2,
+    );
     setFormSubheadline(slide.subheadline);
     setFormPrimaryText(slide.primaryCtaText);
     setFormPrimaryLink(slide.primaryCtaLink);
@@ -405,6 +509,9 @@ export const HeroBannersPage: React.FC = () => {
     setFormOverlayOpacity(slide.overlayOpacity ?? 0.65);
     setFormEnabled(slide.enabled !== false);
     setFormShowQuickAudit(slide.showQuickAudit !== false);
+    setFormAuditPlaceholder(slide.auditPlaceholder || "");
+    setFormAuditButtonText(slide.auditButtonText || "");
+    setFormUrgencyText(slide.urgencyText || "");
     setFormRatingText(slide.ratingText || "");
     setFormSocialProofText(slide.socialProofText || "");
     setFormTrustBadges(
@@ -516,7 +623,9 @@ export const HeroBannersPage: React.FC = () => {
           ? {
               ...s,
               tag: formTag,
+              tabLabel: formTabLabel.trim() || undefined,
               headline: formHeadline,
+              headlineHighlightWords: formHighlightWords,
               subheadline: formSubheadline,
               primaryCtaText: formPrimaryText,
               primaryCtaLink: formPrimaryLink,
@@ -527,6 +636,9 @@ export const HeroBannersPage: React.FC = () => {
               overlayOpacity: formOverlayOpacity,
               enabled: formEnabled,
               showQuickAudit: formShowQuickAudit,
+              auditPlaceholder: formAuditPlaceholder.trim() || undefined,
+              auditButtonText: formAuditButtonText.trim() || undefined,
+              urgencyText: formUrgencyText.trim() || undefined,
               ratingText: formRatingText.trim() || undefined,
               socialProofText: formSocialProofText.trim() || undefined,
               trustBadges: formTrustBadges
@@ -553,7 +665,9 @@ export const HeroBannersPage: React.FC = () => {
       const newSlide: HeroSlideItem = {
         id: `slide-${Date.now()}`,
         tag: formTag,
+        tabLabel: formTabLabel.trim() || undefined,
         headline: formHeadline,
+        headlineHighlightWords: formHighlightWords,
         subheadline: formSubheadline,
         primaryCtaText: formPrimaryText,
         primaryCtaLink: formPrimaryLink,
@@ -564,6 +678,9 @@ export const HeroBannersPage: React.FC = () => {
         overlayOpacity: formOverlayOpacity,
         enabled: formEnabled,
         showQuickAudit: formShowQuickAudit,
+        auditPlaceholder: formAuditPlaceholder.trim() || undefined,
+        auditButtonText: formAuditButtonText.trim() || undefined,
+        urgencyText: formUrgencyText.trim() || undefined,
         ratingText: formRatingText.trim() || undefined,
         socialProofText: formSocialProofText.trim() || undefined,
         trustBadges: formTrustBadges
@@ -589,41 +706,30 @@ export const HeroBannersPage: React.FC = () => {
 
     setSlides(updated);
     setIsFormOpen(false);
-
-    // Persist directly to backend database so refresh never loses data
-    await persistChangesToApi(
-      updated,
-      heroEnabled,
-      autoplay,
-      interval,
+    setHasUnsavedChanges(true);
+    toast.success(
       editingSlideId
-        ? "Banner slide updated and saved directly to database!"
-        : "New banner slide created and saved directly to database!",
+        ? "Slide updated locally. Click 'Save Changes' to publish."
+        : "Slide added locally. Click 'Save Changes' to publish.",
     );
   };
 
-  // Delete Slide (Persists directly to backend)
+  // Delete Slide (Local state only — user clicks Save Changes)
   const handleDeleteSlide = (id: string) => {
     setSlideToDelete(id);
   };
 
-  const confirmDeleteSlide = async () => {
+  const confirmDeleteSlide = () => {
     if (!slideToDelete) return;
     const updated = slides.filter((s) => s.id !== slideToDelete);
     setSlides(updated);
     setSlideToDelete(null);
-
-    await persistChangesToApi(
-      updated,
-      heroEnabled,
-      autoplay,
-      interval,
-      "Banner slide removed and updated in database!",
-    );
+    setHasUnsavedChanges(true);
+    toast.success("Slide removed locally. Click 'Save Changes' to publish.");
   };
 
-  // Reorder Slide Up / Down (Persists directly to backend)
-  const handleReorder = async (idx: number, direction: "up" | "down") => {
+  // Reorder Slide Up / Down (Local state only — user clicks Save Changes)
+  const handleReorder = (idx: number, direction: "up" | "down") => {
     const targetIdx = direction === "up" ? idx - 1 : idx + 1;
     if (targetIdx < 0 || targetIdx >= slides.length) return;
     const copy = [...slides];
@@ -631,45 +737,22 @@ export const HeroBannersPage: React.FC = () => {
     copy.splice(idx, 1);
     copy.splice(targetIdx, 0, item);
     setSlides(copy);
-
-    await persistChangesToApi(
-      copy,
-      heroEnabled,
-      autoplay,
-      interval,
-      "Slide display order updated and saved live!",
-    );
+    setHasUnsavedChanges(true);
   };
 
-  // Toggle Visibility of Individual Slide (Persists directly to backend)
-  const handleToggleSlideVisibility = async (id: string) => {
+  // Toggle Visibility of Individual Slide (Local state only — user clicks Save Changes)
+  const handleToggleSlideVisibility = (id: string) => {
     const updated = slides.map((s) =>
       s.id === id ? { ...s, enabled: !s.enabled } : s,
     );
     setSlides(updated);
-    const target = updated.find((s) => s.id === id);
-
-    await persistChangesToApi(
-      updated,
-      heroEnabled,
-      autoplay,
-      interval,
-      target?.enabled
-        ? "Banner slide activated and published live!"
-        : "Banner slide deactivated and published live!",
-    );
+    setHasUnsavedChanges(true);
   };
 
-  // Autoplay delay change (Persists directly to backend)
-  const handleIntervalChange = async (newInterval: number) => {
+  // Autoplay delay change (Local state only — user clicks Save Changes)
+  const handleIntervalChange = (newInterval: number) => {
     setInterval(newInterval);
-    await persistChangesToApi(
-      slides,
-      heroEnabled,
-      autoplay,
-      newInterval,
-      `Autoplay rotation interval set to ${newInterval / 1000}s and saved!`,
-    );
+    setHasUnsavedChanges(true);
   };
 
   // Explicit Save Changes Button (PERSISTS ALL CHANGES ON CLICK)
@@ -692,28 +775,70 @@ export const HeroBannersPage: React.FC = () => {
   const isLoading = isLoadingPages || isLoadingDetail;
 
   return (
-    <div className="w-full space-y-6 pb-16 px-2 sm:px-4 lg:px-6">
-      {/* 1. Header Toolbar (Full Width) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-            <Sparkles className="w-5 h-5" />
+    <div className="w-full space-y-5">
+      {/* 1. Header Toolbar (Clean 2-Row Layout) */}
+      <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        {/* Row 1: Title + Primary Actions */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-black text-slate-900 dark:text-white">
+                Hero Banners Management
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Customize homepage hero slides, layout, theme, and rotation timing.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white">
-              Hero Banners Management
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Full-width table management for home page hero banners. All
-              changes persist directly to backend APIs.
-            </p>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Add New Slide Button */}
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-md shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Banner Slide</span>
+            </button>
+
+            {/* SAVE CHANGES BUTTON (Only persists to API on explicit click) */}
+            <button
+              type="button"
+              onClick={handleManualSave}
+              disabled={isSaving || isPublishing}
+              className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-50 ${
+                hasUnsavedChanges
+                  ? "bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/35 ring-2 ring-emerald-500/50 hover:scale-[1.03] active:scale-[0.98]"
+                  : "bg-emerald-600/90 hover:bg-emerald-600 shadow-md shadow-emerald-500/20"
+              }`}
+            >
+              {isSaving || isPublishing ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <span>
+                {isSaving || isPublishing
+                  ? "Saving Changes..."
+                  : hasUnsavedChanges
+                    ? "Save Changes *"
+                    : "Save Changes"}
+              </span>
+              {hasUnsavedChanges && (
+                <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse ml-0.5" />
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Global Controls */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Row 2: Global Hero Settings Bar */}
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2.5">
           {/* Section Active / Deactivated TOGGLE SWITCH */}
-          <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
+          <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
             <span className="text-slate-600 dark:text-slate-300">
               Hero Section
             </span>
@@ -739,70 +864,105 @@ export const HeroBannersPage: React.FC = () => {
               />
             </button>
             <span
-              className={`text-[11px] font-semibold min-w-16 ${
+              className={`text-[11px] font-semibold min-w-14 ${
                 heroEnabled
                   ? "text-emerald-600 dark:text-emerald-400"
                   : "text-slate-400 dark:text-slate-500"
               }`}
             >
-              {heroEnabled ? "Active" : "Deactivated"}
+              {heroEnabled ? "Active" : "Hidden"}
             </span>
           </div>
 
-          {/* Autoplay Selector */}
-          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-            <span className="text-slate-500">Rotate:</span>
+          {/* Autoplay Toggle + Custom Slide Duration (Seconds) */}
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoplay}
+                onChange={(e) => {
+                  setAutoplay(e.target.checked);
+                  setHasUnsavedChanges(true);
+                }}
+                disabled={isSaving || isPublishing}
+                className="rounded accent-primary cursor-pointer"
+              />
+              <span className="text-slate-600 dark:text-slate-300">Auto-Slide</span>
+            </label>
+            <div className="flex items-center gap-1 pl-2 border-l border-slate-200 dark:border-slate-700">
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={Math.max(1, Math.round(interval / 1000))}
+                onChange={(e) => {
+                  const sec = Math.min(60, Math.max(1, Number(e.target.value) || 3));
+                  handleIntervalChange(sec * 1000);
+                }}
+                disabled={!autoplay || isSaving || isPublishing}
+                aria-label="Slide interval in seconds"
+                className="w-12 px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-center text-slate-900 dark:text-white font-mono font-bold outline-hidden focus:ring-1 focus:ring-primary disabled:opacity-50"
+              />
+              <span className="text-slate-500">sec</span>
+            </div>
+          </div>
+
+          {/* Layout Variant Selector */}
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            <span className="text-slate-500 dark:text-slate-400">Layout:</span>
             <select
-              value={interval}
-              onChange={(e) => handleIntervalChange(Number(e.target.value))}
+              value={layoutVariant}
+              onChange={(e) => {
+                setLayoutVariant(e.target.value as HeroLayoutVariant);
+                setHasUnsavedChanges(true);
+              }}
               disabled={isSaving || isPublishing}
-              className="bg-transparent text-slate-900 dark:text-white font-bold outline-hidden cursor-pointer"
+              className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-md px-1.5 py-0.5 border border-slate-200/80 dark:border-slate-700 font-bold outline-hidden cursor-pointer"
             >
-              <option value={3000}>3 sec</option>
-              <option value={5000}>5 sec</option>
-              <option value={7000}>7 sec</option>
-              <option value={10000}>10 sec</option>
+              <option value="split-dashboard">Split + Metrics</option>
+              <option value="split-clean-media">Split + Clean Image</option>
+              <option value="centered-editorial">Centered Editorial</option>
             </select>
           </div>
 
-          {/* Add New Slide Button */}
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-md shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Banner Slide</span>
-          </button>
+          {/* Height & Theme Selectors */}
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            <span className="text-slate-500 dark:text-slate-400">Theme:</span>
+            <select
+              value={surfaceTheme}
+              onChange={(e) => {
+                setSurfaceTheme(e.target.value as HeroSurfaceTheme);
+                setHasUnsavedChanges(true);
+              }}
+              disabled={isSaving || isPublishing}
+              className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-md px-1.5 py-0.5 border border-slate-200/80 dark:border-slate-700 font-bold outline-hidden cursor-pointer"
+            >
+              <option value="light">Light</option>
+              <option value="tinted">Tinted</option>
+              <option value="dark">Dark Navy</option>
+            </select>
+            <span className="text-slate-300 dark:text-slate-600">|</span>
+            <select
+              value={heightMode}
+              onChange={(e) => {
+                setHeightMode(e.target.value as HeroHeightMode);
+                setHasUnsavedChanges(true);
+              }}
+              disabled={isSaving || isPublishing}
+              className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-md px-1.5 py-0.5 border border-slate-200/80 dark:border-slate-700 font-bold outline-hidden cursor-pointer"
+            >
+              <option value="screen">Full Screen</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
 
-          {/* SAVE CHANGES BUTTON (Only persists to API on explicit click) */}
-          <button
-            type="button"
-            onClick={handleManualSave}
-            disabled={isSaving || isPublishing}
-            className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-50 ${
-              hasUnsavedChanges
-                ? "bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/35 ring-2 ring-emerald-500/50 hover:scale-[1.03] active:scale-[0.98]"
-                : "bg-emerald-600/90 hover:bg-emerald-600 shadow-md shadow-emerald-500/20"
-            }`}
-          >
-            {isSaving || isPublishing ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            <span>
-              {isSaving || isPublishing
-                ? "Saving Changes..."
-                : hasUnsavedChanges
-                  ? "Save Changes *"
-                  : "Save Changes"}
+          {hasUnsavedChanges && (
+            <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              Unsaved changes — click &ldquo;Save Changes&rdquo; to publish
             </span>
-            {hasUnsavedChanges && (
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse ml-0.5" />
-            )}
-          </button>
+          )}
         </div>
       </div>
 
@@ -879,7 +1039,7 @@ export const HeroBannersPage: React.FC = () => {
                   <th className="px-4 py-3.5 text-left w-40">Banner Visual</th>
                   <th className="px-4 py-3.5 text-left">Slide Content</th>
                   <th className="px-4 py-3.5 text-left w-56">CTA Buttons</th>
-                  <th className="px-4 py-3.5 text-center w-28">Theme</th>
+                  <th className="px-4 py-3.5 text-center w-32">Features / KPI</th>
                   <th className="px-4 py-3.5 text-center w-36">Status</th>
                   <th className="px-4 py-3.5 text-right w-32">Actions</th>
                 </tr>
@@ -889,7 +1049,7 @@ export const HeroBannersPage: React.FC = () => {
                   <tr
                     key={slide.id}
                     className={`hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition ${
-                      slide.enabled === false ? "opacity-60 bg-slate-50/30" : ""
+                      slide.enabled === false ? "opacity-60 bg-slate-50/30 dark:bg-slate-800/30" : ""
                     }`}
                   >
                     {/* 1. Order & Reorder Arrows */}
@@ -897,7 +1057,7 @@ export const HeroBannersPage: React.FC = () => {
                       <div className="flex flex-col items-center justify-center gap-0.5">
                         <button
                           type="button"
-                          disabled={idx === 0 || isSaving || isPublishing}
+                          disabled={Boolean(searchQuery.trim()) || idx === 0 || isSaving || isPublishing}
                           onClick={() => handleReorder(idx, "up")}
                           className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-20 disabled:pointer-events-none transition cursor-pointer"
                           title="Move up"
@@ -910,6 +1070,7 @@ export const HeroBannersPage: React.FC = () => {
                         <button
                           type="button"
                           disabled={
+                            Boolean(searchQuery.trim()) ||
                             idx === slides.length - 1 ||
                             isSaving ||
                             isPublishing
@@ -995,12 +1156,24 @@ export const HeroBannersPage: React.FC = () => {
                       </div>
                     </td>
 
-                    {/* 5. Theme Status */}
+                    {/* 5. Slide Features / KPIs */}
                     <td className="px-4 py-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>Active Theme</span>
-                      </span>
+                      <div className="flex flex-col items-center gap-1">
+                        {slide.metricValue ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
+                            KPI: {slide.metricValue}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                            Visual Only
+                          </span>
+                        )}
+                        {slide.showQuickAudit !== false && (
+                          <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                            + Quick Audit
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     {/* 6. Active / Hidden TOGGLE SWITCH */}
@@ -1026,7 +1199,7 @@ export const HeroBannersPage: React.FC = () => {
                           <span
                             className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
                               slide.enabled !== false
-                                ? "translate-x-4.5"
+                                ? "translate-x-4"
                                 : "translate-x-0.5"
                             }`}
                           />
@@ -1196,6 +1369,78 @@ export const HeroBannersPage: React.FC = () => {
                     )}
                   </div>
                 </div>
+
+                {/* Dynamic Tab Label, Highlight Words & Urgency Text */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Switcher Tab Label
+                    </label>
+                    <input
+                      type="text"
+                      value={formTabLabel}
+                      onChange={(e) => setFormTabLabel(e.target.value)}
+                      placeholder="Short tab (e.g. Paid Media)"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Highlight Trailing Words
+                    </label>
+                    <select
+                      value={formHighlightWords}
+                      onChange={(e) => setFormHighlightWords(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+                    >
+                      <option value={0}>None (0 words)</option>
+                      <option value={1}>Last 1 word</option>
+                      <option value={2}>Last 2 words (Default)</option>
+                      <option value={3}>Last 3 words</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Urgency Badge Text
+                    </label>
+                    <input
+                      type="text"
+                      value={formUrgencyText}
+                      onChange={(e) => setFormUrgencyText(e.target.value)}
+                      placeholder="2 Strategy Slots Left This Week"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+
+                {formShowQuickAudit && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Quick Audit Input Placeholder
+                      </label>
+                      <input
+                        type="text"
+                        value={formAuditPlaceholder}
+                        onChange={(e) => setFormAuditPlaceholder(e.target.value)}
+                        placeholder="Enter website URL (e.g. yoursite.com)"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Quick Audit Button Label
+                      </label>
+                      <input
+                        type="text"
+                        value={formAuditButtonText}
+                        onChange={(e) => setFormAuditButtonText(e.target.value)}
+                        placeholder="Free Audit"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Background Image Upload (Clean, No Bloat) */}
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5">
@@ -1424,12 +1669,12 @@ export const HeroBannersPage: React.FC = () => {
                       />
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                          Right Bento Showcase Metrics (Optional)
+                          Optional Metric Overlay (Leave blank for clean photo)
                         </h4>
                         <p className="text-[11px] text-slate-500">
                           {showBentoMetrics
-                            ? "Customize KPIs for this slide, or leave blank to auto-adapt."
-                            : "Click to customize right-side KPI card (auto-adapts if blank)."}
+                            ? "Add real KPIs for this slide, or leave blank for a clean image."
+                            : "Optional: add real KPIs if using the Split + Metrics layout."}
                         </p>
                       </div>
                     </button>
@@ -1452,14 +1697,14 @@ export const HeroBannersPage: React.FC = () => {
                       value={formMetricTitle}
                       onChange={(e) => setFormMetricTitle(e.target.value)}
                       placeholder="Card Title (e.g. Performance Architecture)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formMetricBadge}
                       onChange={(e) => setFormMetricBadge(e.target.value)}
                       placeholder="Live Badge (e.g. Active Attribution)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
@@ -1469,21 +1714,21 @@ export const HeroBannersPage: React.FC = () => {
                       value={formMetricLabel}
                       onChange={(e) => setFormMetricLabel(e.target.value)}
                       placeholder="KPI Label (e.g. Avg Portfolio ROAS)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formMetricValue}
                       onChange={(e) => setFormMetricValue(e.target.value)}
                       placeholder="KPI Value (e.g. 4.85x)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formMetricDelta}
                       onChange={(e) => setFormMetricDelta(e.target.value)}
                       placeholder="Delta (e.g. +42% vs Industry)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
@@ -1493,21 +1738,21 @@ export const HeroBannersPage: React.FC = () => {
                       value={formStat1Label}
                       onChange={(e) => setFormStat1Label(e.target.value)}
                       placeholder="Stat 1 Label (e.g. Cost Per Lead)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formStat1Value}
                       onChange={(e) => setFormStat1Value(e.target.value)}
                       placeholder="Stat 1 Value (e.g. -36.4%)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formStat1Sub}
                       onChange={(e) => setFormStat1Sub(e.target.value)}
                       placeholder="Stat 1 Note"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
@@ -1517,21 +1762,21 @@ export const HeroBannersPage: React.FC = () => {
                       value={formStat2Label}
                       onChange={(e) => setFormStat2Label(e.target.value)}
                       placeholder="Stat 2 Label (e.g. Conv. Rate)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formStat2Value}
                       onChange={(e) => setFormStat2Value(e.target.value)}
                       placeholder="Stat 2 Value (e.g. 18.2%)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formStat2Sub}
                       onChange={(e) => setFormStat2Sub(e.target.value)}
                       placeholder="Stat 2 Note"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1540,14 +1785,14 @@ export const HeroBannersPage: React.FC = () => {
                       value={formRatingText}
                       onChange={(e) => setFormRatingText(e.target.value)}
                       placeholder="Rating (e.g. 4.9/5 Verified)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formSocialProofText}
                       onChange={(e) => setFormSocialProofText(e.target.value)}
                       placeholder="Social Proof (e.g. Trusted by 120+ growth teams)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
@@ -1556,7 +1801,7 @@ export const HeroBannersPage: React.FC = () => {
                     value={formTrustBadges}
                     onChange={(e) => setFormTrustBadges(e.target.value)}
                     placeholder="Trust Badges (comma separated, e.g. Audited Attribution, Predictable Revenue)"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1565,14 +1810,14 @@ export const HeroBannersPage: React.FC = () => {
                       value={formMetricSubtitle}
                       onChange={(e) => setFormMetricSubtitle(e.target.value)}
                       placeholder="Card Footer Left (e.g. Auditable Campaign Growth)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                     <input
                       type="text"
                       value={formMetricFooterNote}
                       onChange={(e) => setFormMetricFooterNote(e.target.value)}
                       placeholder="Card Footer Right (e.g. 100% Client Owned)"
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono"
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 font-mono focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
                   </>

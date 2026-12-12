@@ -102,15 +102,15 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({
           return null;
         }
 
-        const tone = (block.settings?.tone as string) || "light";
+        const tone = (block.settings?.theme as string) || (block.settings?.tone as string) || "light";
         const toneClass =
           tone === "dark"
-            ? "bg-slate-50 text-slate-900 border-y border-slate-200/80"
+            ? "bg-slate-950 text-white border-y border-slate-800"
             : tone === "alt"
               ? "bg-slate-50/70 text-slate-900 border-y border-slate-200/80"
               : tone === "brand-gradient"
-                ? "bg-gradient-to-br from-slate-50 via-primary/5 to-white text-slate-900"
-                : "";
+                ? "bg-gradient-to-br from-slate-900 via-slate-950 to-primary/30 text-white"
+                : "bg-white text-slate-900";
 
         const animation = (block.settings?.animation as string) || "subtle";
 
@@ -122,14 +122,27 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({
           );
         }
 
+        const revealProps =
+          animation === "rich"
+            ? {
+                variant: "fade-up" as const,
+                distance: "lg" as const,
+                duration: "slower" as const,
+                delay: blockIdx === 1 ? 180 : 0,
+                threshold: 0.18,
+              }
+            : {
+                variant: "fade-up" as const,
+                distance: "md" as const,
+                duration: "slow" as const,
+                delay: 0,
+                threshold: 0.12,
+              };
+
         return (
           <Reveal
             key={block.id}
-            variant="fade-up"
-            delay={blockIdx === 1 ? 180 : 0}
-            distance="lg"
-            duration="slower"
-            threshold={0.2}
+            {...revealProps}
             rootMargin="0px 0px -150px 0px"
             as="div"
             className={`w-full ${toneClass}`}

@@ -297,7 +297,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
       badge:
-        p.status === 1 ? "Published" : p.status === 2 ? "Archived" : "Draft",
+        p.status === 2 ? "Published" : p.status === 3 ? "Archived" : "Draft",
     }));
   }, [pagesData, navigate, onClose]);
 

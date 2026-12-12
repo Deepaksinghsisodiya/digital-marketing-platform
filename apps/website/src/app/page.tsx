@@ -4,13 +4,13 @@ import {
   getPublicPage,
   getPublicSiteSettings,
   getPublicMenu,
-  type CmsBlock,
 } from "../lib/cms";
 import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { BlockRenderer } from "../components/blocks/BlockRenderer";
 import { KnowledgeBaseSection } from "../components/home/KnowledgeBaseSection";
 import { Reveal } from "../components/motion/Reveal";
+import { getSiteUrl } from "../lib/site-url";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +51,7 @@ async function getLatestPosts(): Promise<BlogPostSummary[]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const region = resolveRegion();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
   const cmsPage = await getPublicPage("home", region.code);
 
   if (cmsPage) {
@@ -81,99 +81,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
-
-const FALLBACK_HERO_SLIDER_BLOCK: CmsBlock = {
-  id: "hero-fallback-slider",
-  type: "Hero",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {
-    isSlider: false,
-    autoplay: false,
-    slides: [
-      {
-        id: "slide-1",
-        tag: "Digital Marketing & Technology Agency",
-        headline: "Transform Your Digital Presence Into Measurable Growth.",
-        subheadline:
-          "Strategic digital marketing, high-performance web engineering, and practical automation systems built to help ambitious businesses grow.",
-        primaryCtaText: "Let's Talk",
-        primaryCtaLink: "/contact",
-        secondaryCtaText: "Explore Our Services",
-        secondaryCtaLink: "/services",
-      },
-    ],
-  },
-};
-
-const FALLBACK_FEATURE_GRID_BLOCK: CmsBlock = {
-  id: "feature-grid-fallback",
-  type: "FeatureGrid",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {
-    sectionTitle: "Full-Stack Growth & Technology Capabilities",
-    sectionSubtitle:
-      "Everything your business needs to attract qualified inquiries, improve conversion rates, and build a reliable digital foundation.",
-  },
-};
-
-const FALLBACK_PROCESS_BLOCK: CmsBlock = {
-  id: "process-timeline-fallback",
-  type: "ProcessTimeline",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {
-    title: "How We Work",
-    subtitle:
-      "A structured 4-phase delivery methodology from discovery and strategy to execution and continuous optimization.",
-  },
-};
-
-const FALLBACK_FAQ_BLOCK: CmsBlock = {
-  id: "faq-fallback",
-  type: "FAQ",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {
-    title: "Frequently Asked Questions",
-  },
-};
-
-const FALLBACK_CTA_BLOCK: CmsBlock = {
-  id: "cta-fallback",
-  type: "CTA",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {
-    headline: "Ready to Build a Stronger Digital Growth Engine?",
-    buttonText: "Schedule a Consultation",
-    buttonLink: "/contact",
-  },
-};
-
-const FALLBACK_INDUSTRY_BLOCK: CmsBlock = {
-  id: "industry-fallback",
-  type: "Industry",
-  schemaVersion: 1,
-  enabled: true,
-  settings: {},
-  content: {},
-};
-
-const DEFAULT_PAGE_BLOCKS: CmsBlock[] = [
-  FALLBACK_HERO_SLIDER_BLOCK,
-  FALLBACK_FEATURE_GRID_BLOCK,
-  FALLBACK_PROCESS_BLOCK,
-  FALLBACK_INDUSTRY_BLOCK,
-  FALLBACK_FAQ_BLOCK,
-  FALLBACK_CTA_BLOCK,
-];
 
 export default async function HomePage() {
   const region = resolveRegion();
@@ -252,29 +159,7 @@ export default async function HomePage() {
     return true;
   });
 
-  const baseBlocks =
-    filteredBlocks.length > 0 ? filteredBlocks : DEFAULT_PAGE_BLOCKS;
-
-  const hasIndustryBlock = baseBlocks.some((b) =>
-    ["industry", "industryblock", "industries"].includes((b.type || "").toLowerCase())
-  );
-
-  const rawBlocksToRender =
-    !hasIndustryBlock && (sectionVisibility as Record<string, boolean>).showIndustries !== false
-      ? (() => {
-          const idx = baseBlocks.findIndex((b) =>
-            ["faq", "cta", "ctabanner"].includes((b.type || "").toLowerCase())
-          );
-          if (idx === -1) return [...baseBlocks, FALLBACK_INDUSTRY_BLOCK];
-          return [
-            ...baseBlocks.slice(0, idx),
-            FALLBACK_INDUSTRY_BLOCK,
-            ...baseBlocks.slice(idx),
-          ];
-        })()
-      : baseBlocks;
-
-  const blocksToRender = rawBlocksToRender.map((b) =>
+  const blocksToRender = filteredBlocks.map((b) =>
     (b.type || "").toLowerCase() === "hero"
       ? {
           ...b,
@@ -299,6 +184,18 @@ export default async function HomePage() {
       <main className="flex-1">
         <div>
           <BlockRenderer blocks={blocksToRender} userRegion={region.code} />
+          {blocksToRender.length === 0 && (
+            <section className="mx-auto flex min-h-[40vh] max-w-3xl items-center px-4 py-20 text-center">
+              <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-8">
+                <h1 className="font-heading text-2xl font-bold text-slate-900">
+                  Website content is being prepared
+                </h1>
+                <p className="mt-3 text-sm text-slate-600">
+                  Publish homepage blocks in the Admin CMS to make this page live.
+                </p>
+              </div>
+            </section>
+          )}
 
           {/* Latest Insights / Blog Articles (when available) */}
           {sectionVisibility.showBlogInsights !== false &&

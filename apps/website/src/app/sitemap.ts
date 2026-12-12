@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 interface SitemapPageItem {
   slug: string;
@@ -13,62 +14,10 @@ interface BlogPostSummary {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ).replace(/\/$/, "");
+  const siteUrl = getSiteUrl();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
 
-  const staticEntries: MetadataRoute.Sitemap = [
-    {
-      url: `${siteUrl}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${siteUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/services`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/case-studies`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/pricing`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}/industries`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-  ];
-
+  let publishedSlugs = new Set<string>();
   let dynamicPageEntries: MetadataRoute.Sitemap = [];
   try {
     const res = await fetch(`${apiUrl}/api/v1/public/pages/published-sitemap`, {
@@ -76,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     if (res.ok) {
       const pages: SitemapPageItem[] = await res.json();
+      publishedSlugs = new Set(pages.map((p) => p.slug));
       dynamicPageEntries = pages
         .filter((p) => p.slug && p.slug !== "home")
         .map((p) => ({
@@ -88,6 +38,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {
     // API offline during static pre-rendering
   }
+
+  // Only include non-CMS static routes that are always real. CMS-backed routes
+  // are emitted from the published-sitemap payload so draft/noindex/empty pages
+  // never leak into the sitemap.
+  const staticRoutes: Array<{ slug: string; priority: number; changeFrequency: "daily" | "monthly" | "weekly" }> = [
+    { slug: "home", priority: 1.0, changeFrequency: "daily" },
+    { slug: "contact", priority: 0.8, changeFrequency: "monthly" },
+    { slug: "blog", priority: 0.9, changeFrequency: "daily" },
+  ];
+  const staticEntries: MetadataRoute.Sitemap = staticRoutes
+    .filter((route) => route.slug === "contact" || route.slug === "blog" || publishedSlugs.has(route.slug))
+    .map((route) => ({
+      url: route.slug === "home" ? siteUrl : `${siteUrl}/${route.slug}`,
+      lastModified: new Date(),
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+    }));
 
   let dynamicPostEntries: MetadataRoute.Sitemap = [];
   try {

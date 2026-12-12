@@ -135,4 +135,8 @@ public record SaveFormDefinitionRequest(
     string? Description = null,
     bool IsActive = true);
 
+public record BulkLeadActionDto(Guid[] LeadIds, string Action, LeadStatus? Status = null, Guid? AssignedToUserId = null);
+public record ScheduleLeadFollowUpDto(DateTime? NextFollowUpAtUtc, string? FollowUpNote = null);
+public record PublicUnsubscribeRequest(string Email);
+
 

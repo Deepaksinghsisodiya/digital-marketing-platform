@@ -31,6 +31,15 @@ public static class StartupSeeder
             return;
         }
 
+        var requestedDemoSeed = configuration.GetValue<bool>("Seed:Demo", false);
+        if (environment.IsProduction() && requestedDemoSeed)
+        {
+            throw new InvalidOperationException(
+                "CRITICAL: Seed:Demo=true is not allowed in Production. Demo/sample content cannot be seeded into a production database.");
+        }
+
+        var seedDemo = requestedDemoSeed && !environment.IsProduction();
+
         // 0. Database Migration (Development environment or explicitly opted-in via ApplyMigrationsOnStartup)
         if (environment.IsDevelopment() || configuration.GetValue<bool>("ApplyMigrationsOnStartup", false))
         {
@@ -42,6 +51,20 @@ public static class StartupSeeder
             finally
             {
                 _migrationLock.Release();
+            }
+        }
+
+        if (environment.IsProduction())
+        {
+            var hasDemoPages = await context.Pages
+                .AnyAsync(p => p.Title.Contains("[DEMO]") ||
+                               (p.PublishedVersion != null && p.PublishedVersion.ContentJson.Contains("Apex Cloud")));
+            var hasDemoBlog = await context.BlogPosts
+                .AnyAsync(p => p.Title.Contains("[DEMO]") || p.AuthorName.Contains("[DEMO]"));
+            if (hasDemoPages || hasDemoBlog)
+            {
+                throw new InvalidOperationException(
+                    "CRITICAL: Demo/sample content was detected in the Production database. Remove demo records before starting production, or use a clean database.");
             }
         }
 
@@ -443,26 +466,28 @@ public static class StartupSeeder
             }
         }
 
-        // 5. Seed Initial Blog Posts
-        if (!await context.BlogPosts.AnyAsync(p => p.Slug == "scaling-enterprise-b2b-growth-2026"))
+        // 5. Seed Initial Demo Blog Posts (Demo seed only)
+        if (seedDemo && !await context.BlogPosts.AnyAsync(p => p.Slug == "scaling-enterprise-b2b-growth-2026"))
         {
             var initialPost = new BlogPost(
                 slug: "scaling-enterprise-b2b-growth-2026",
-                title: "Scaling Enterprise B2B Growth: Modern Playbooks for Performance Marketing",
+                title: "[DEMO] Scaling Enterprise B2B Growth: Modern Playbooks for Performance Marketing",
                 excerpt: "Discover the multi-channel strategies, attribution models, and conversion rate optimizations powering 10x ROI for high-growth tech companies.",
-                contentHtml: "<h2>The New Reality of B2B Pipeline Growth</h2><p>In modern performance marketing, vanity metrics like impressions and unfocused clicks no longer justify ad budgets. High-growth enterprises demand full-funnel attribution, strict CAC-to-LTV discipline, and multi-touch tracking across LinkedIn, Google Ads, and account-based retargeting.</p><h3>Key Pillars of Modern Lead Acquisition</h3><ul><li><strong>High-Intent Search Architecture:</strong> Targeting commercial search queries with bespoke landing experiences.</li><li><strong>Hyper-Targeted ABM:</strong> Aligning sales outreach directly with real-time website engagement.</li><li><strong>Rigorous Conversion Rate Optimization:</strong> Reducing friction in contact forms while capturing full consent and compliance signals.</li></ul><p>Partner with Nexora to transform your digital customer acquisition engine.</p>",
+                contentHtml: "<h2>The New Reality of B2B Pipeline Growth</h2><p>In modern performance marketing, vanity metrics like impressions and unfocused clicks no longer justify ad budgets. High-growth enterprises demand full-funnel attribution, strict CAC-to-LTV discipline, and multi-touch tracking across LinkedIn, Google Ads, and account-based retargeting.</p><h3>Key Pillars of Modern Lead Acquisition</h3><ul><li><strong>High-Intent Search Architecture:</strong> Targeting commercial search queries with bespoke landing experiences.</li><li><strong>Hyper-Targeted ABM:</strong> Aligning sales outreach directly with real-time website engagement.</li><li><strong>Rigorous Conversion Rate Optimization:</strong> Reducing friction in contact forms while capturing full consent and compliance signals.</li></ul><p>Demo content — replace this article before publishing the website.</p>",
                 category: "Growth Strategy",
                 tags: "B2B,Growth,Performance Marketing,CRO",
                 coverImageUrl: "/images/blog/growth-playbook.jpg",
-                authorName: "Aarav Sharma, Chief Growth Strategist",
+                authorName: "[DEMO] Aarav Sharma, Chief Growth Strategist",
                 status: BlogPostStatus.Published,
-                metaTitle: "Scaling Enterprise B2B Growth in 2026 | Nexora Growth Insights",
-                metaDescription: "Explore proven playbooks for high-ROI B2B digital marketing, lead gen funnels, and enterprise attribution.");
+                metaTitle: "[DEMO] Scaling Enterprise B2B Growth in 2026 | Nexora Growth Insights",
+                metaDescription: "Demo article used for local development. Replace with real editorial content before launch.");
 
             context.BlogPosts.Add(initialPost);
         }
 
-        // 6. Seed Default Home CMS Page
+        // 6. Seed Demo Home CMS Page (Demo seed only)
+        if (seedDemo)
+        {
         if (!await context.Pages.AnyAsync(p => p.Slug == "home"))
         {
             var homePage = new Page
@@ -474,7 +499,7 @@ public static class StartupSeeder
                 IsEnabled = true,
                 MetaTitle = "Nexora — Unified Enterprise Growth Engine",
                 MetaDescription = "Powering enterprise pipeline velocity, multi-touch attribution, and multi-region performance marketing.",
-                CanonicalUrl = "http://localhost:3000"
+                CanonicalUrl = null
             };
 
             var homeBlocksJson = """
@@ -484,107 +509,62 @@ public static class StartupSeeder
                 "type": "Hero",
                 "schemaVersion": 1,
                 "enabled": true,
-                "settings": { "theme": "dark", "overlayOpacity": 0.65 },
+                "settings": { "theme": "light", "layoutVariant": "split-clean-media", "heightMode": "screen", "surfaceTheme": "light", "overlayOpacity": 0.65 },
                 "content": {
                   "isSlider": true,
                   "autoplay": true,
-                  "interval": 5000,
+                  "interval": 3000,
+                  "layoutVariant": "split-clean-media",
+                  "heightMode": "screen",
+                  "surfaceTheme": "light",
                   "slides": [
                     {
                       "id": "slide-1",
-                      "tag": "Performance Paid Ads & ROI",
-                      "headline": "Turn Your Ad Spend Into Predictable Sales & Profit.",
-                      "subheadline": "Stop wasting marketing budget on low-quality clicks. We build high-converting ad campaigns across Google, Meta, and LinkedIn that flood your pipeline with qualified, ready-to-buy customers.",
-                      "primaryCtaText": "Get Free Ad Spend Audit",
-                      "primaryCtaLink": "/contact",
-                      "secondaryCtaText": "Explore Paid Ads Strategy",
+                      "tag": "Paid Media",
+                      "tabLabel": "Paid Media",
+                      "headline": "Paid campaigns built to lower your cost per lead.",
+                      "subheadline": "We structure, test, and manage Google, Meta, and LinkedIn campaigns around qualified pipeline—not vanity clicks.",
+                      "primaryCtaText": "Book a Strategy Call",
+                      "primaryCtaLink": "/book-a-call",
+                      "secondaryCtaText": "View Services",
                       "secondaryCtaLink": "/services",
                       "imageUrl": "/images/hero/paid-ads-studio.jpg",
-                      "imageAlt": "Paid Ads Performance & Sales Dashboard",
-                      "imageBadge": "4.5x+ Average Client ROAS",
+                      "imageAlt": "Paid media campaign planning session",
                       "overlayOpacity": 0.65,
                       "enabled": true,
-                      "showQuickAudit": true,
-                      "ratingText": "4.9/5 Verified",
-                      "socialProofText": "Trusted by 120+ growth teams",
-                      "trustBadges": ["Audited Attribution", "High-Converting Funnels", "Predictable Revenue"],
-                      "metricTitle": "Performance Architecture",
-                      "metricBadge": "Active Attribution",
-                      "metricLabel": "Average Portfolio ROAS",
-                      "metricValue": "4.85x",
-                      "metricDelta": "+42% vs Industry",
-                      "metricSubtitle": "Auditable Campaign Growth",
-                      "metricFooterNote": "100% Client Owned",
-                      "stat1Label": "Cost Per Lead (CPA)",
-                      "stat1Value": "-36.4%",
-                      "stat1Sub": "via negative keyword lists",
-                      "stat2Label": "Conversion Rate",
-                      "stat2Value": "18.2%",
-                      "stat2Sub": "dedicated landing pages"
+                      "showQuickAudit": true
                     },
                     {
                       "id": "slide-2",
-                      "tag": "Google Search Dominance (SEO)",
-                      "headline": "Rank #1 on Google for Customers Ready to Buy Today.",
-                      "subheadline": "Capture high-intent buyers at the exact second they search for your services. We build organic Google rankings and high-converting landing pages that compound sales month after month.",
-                      "primaryCtaText": "Get Free SEO Blueprint",
+                      "tag": "Search & SEO",
+                      "tabLabel": "Search & SEO",
+                      "headline": "Earn high-intent search traffic that compounds.",
+                      "subheadline": "Technical SEO, commercial landing pages, and content built around what your buyers actually search before they convert.",
+                      "primaryCtaText": "Request an SEO Audit",
                       "primaryCtaLink": "/contact",
-                      "secondaryCtaText": "Explore Search Strategy",
+                      "secondaryCtaText": "Explore SEO",
                       "secondaryCtaLink": "/services",
                       "imageUrl": "/images/hero/seo-engineering.jpg",
-                      "imageAlt": "Google Search Rankings and Organic Traffic Growth",
-                      "imageBadge": "Page #1 Commercial Rankings",
+                      "imageAlt": "Search strategy and content review",
                       "overlayOpacity": 0.65,
                       "enabled": true,
-                      "showQuickAudit": true,
-                      "ratingText": "4.9/5 Verified",
-                      "socialProofText": "Trusted by 120+ growth teams",
-                      "trustBadges": ["Technical Crawl Audits", "Commercial Intent SEO", "Compounding Pipeline"],
-                      "metricTitle": "Enterprise Search Engine",
-                      "metricBadge": "Compounding Pipeline",
-                      "metricLabel": "Organic Pipeline Velocity",
-                      "metricValue": "+340%",
-                      "metricDelta": "+3.4x YoY Growth",
-                      "metricSubtitle": "Technical SEO & Authority Content",
-                      "metricFooterNote": "100% Client Owned",
-                      "stat1Label": "Blended CAC",
-                      "stat1Value": "-41.2%",
-                      "stat1Sub": "lower acquisition cost",
-                      "stat2Label": "Top-3 Rankings",
-                      "stat2Value": "280+",
-                      "stat2Sub": "high-intent commercial terms"
+                      "showQuickAudit": true
                     },
                     {
                       "id": "slide-3",
-                      "tag": "Lead Conversion & Instant Follow-Up",
-                      "headline": "Convert 2x More Website Visitors into Paying Clients.",
-                      "subheadline": "Double your lead conversion rate without spending more on media. Ultra-fast landing pages, frictionless WhatsApp qualification, and automated email follow-ups within 60 seconds.",
-                      "primaryCtaText": "Schedule Strategy Session",
+                      "tag": "Conversion & CRO",
+                      "tabLabel": "Conversion & CRO",
+                      "headline": "Turn more existing traffic into booked calls.",
+                      "subheadline": "Focused landing pages, clear messaging, and fast lead routing so qualified prospects never drop off.",
+                      "primaryCtaText": "Schedule a Call",
                       "primaryCtaLink": "/book-a-call",
-                      "secondaryCtaText": "Explore Conversion Systems",
+                      "secondaryCtaText": "See Our Process",
                       "secondaryCtaLink": "/services",
                       "imageUrl": "/images/hero/conversion-studio.jpg",
-                      "imageAlt": "Lead Conversion and WhatsApp Automation",
-                      "imageBadge": "Sub-60s Instant Lead Routing",
+                      "imageAlt": "Landing page conversion review",
                       "overlayOpacity": 0.65,
                       "enabled": true,
-                      "showQuickAudit": true,
-                      "ratingText": "4.9/5 Verified",
-                      "socialProofText": "Trusted by 120+ growth teams",
-                      "trustBadges": ["Sub-60s Lead Routing", "WhatsApp & CRM Sync", "Split-Tested Funnels"],
-                      "metricTitle": "Conversion Architecture",
-                      "metricBadge": "Live Funnel Lift",
-                      "metricLabel": "Qualified Lead Conversion",
-                      "metricValue": "2.14x",
-                      "metricDelta": "+114% vs Baseline",
-                      "metricSubtitle": "Landing Pages & Sub-60s Routing",
-                      "metricFooterNote": "100% Client Owned",
-                      "stat1Label": "Response Speed",
-                      "stat1Value": "< 45s",
-                      "stat1Sub": "WhatsApp & email routing",
-                      "stat2Label": "Landing Page CVR",
-                      "stat2Value": "18.2%",
-                      "stat2Sub": "dedicated split-tested pages"
+                      "showQuickAudit": false
                     }
                   ]
                 }
@@ -742,7 +722,7 @@ public static class StartupSeeder
                   "caseStudies": [
                     {
                       "title": "Enterprise B2B Pipeline Scaled by 312% in 6 Months",
-                      "client": "Apex Cloud Infrastructure",
+                      "client": "[DEMO] Apex Cloud Infrastructure",
                       "category": "B2B SaaS & Cloud",
                       "metric": "312%",
                       "metricLabel": "Qualified Inbound Pipeline",
@@ -757,7 +737,7 @@ public static class StartupSeeder
                     },
                     {
                       "title": "Global D2C Revenue Tripled via Full-Funnel Paid Acquisition",
-                      "client": "UrbanLux Apparel",
+                      "client": "[DEMO] UrbanLux Apparel",
                       "category": "E-Commerce & D2C",
                       "metric": "4.6x",
                       "metricLabel": "Blended Return on Ad Spend",
@@ -858,21 +838,21 @@ public static class StartupSeeder
                   "testimonials": [
                     {
                       "quote": "Nexora redesigned our acquisition funnels and attribution stack. Our CAC dropped by 77% while qualified pipeline tripled within 90 days.",
-                      "author": "Marcus Vance",
+                      "author": "[DEMO] Marcus Vance",
                       "role": "Chief Revenue Officer",
                       "company": "NexScale Cloud",
                       "rating": 5
                     },
                     {
                       "quote": "The technical precision of their commercial SEO and programmatic Next.js architecture is unmatched. We now rank #1 across our core terms.",
-                      "author": "Sarah Jenkins",
+                      "author": "[DEMO] Sarah Jenkins",
                       "role": "VP of Digital Marketing",
                       "company": "Aura Life Sciences",
                       "rating": 5
                     },
                     {
                       "quote": "Our ad waste dropped by 40% in month one. Deterministic server tracking gives our board complete confidence in media spend.",
-                      "author": "Rohan Patel",
+                      "author": "[DEMO] Rohan Patel",
                       "role": "Founder & CEO",
                       "company": "Stellar Logistics",
                       "rating": 5
@@ -967,107 +947,62 @@ public static class StartupSeeder
                         "type": "Hero",
                         "schemaVersion": 1,
                         "enabled": true,
-                        "settings": { "theme": "dark", "overlayOpacity": 0.65 },
+                        "settings": { "theme": "light", "layoutVariant": "split-clean-media", "heightMode": "screen", "surfaceTheme": "light", "overlayOpacity": 0.65 },
                         "content": {
                           "isSlider": true,
                           "autoplay": true,
-                          "interval": 5000,
+                          "interval": 3000,
+                          "layoutVariant": "split-clean-media",
+                          "heightMode": "screen",
+                          "surfaceTheme": "light",
                           "slides": [
                             {
                               "id": "slide-1",
-                              "tag": "Performance Paid Ads & ROI",
-                              "headline": "Turn Your Ad Spend Into Predictable Sales & Profit.",
-                              "subheadline": "Stop wasting marketing budget on low-quality clicks. We build high-converting ad campaigns across Google, Meta, and LinkedIn that flood your pipeline with qualified, ready-to-buy customers.",
-                              "primaryCtaText": "Get Free Ad Spend Audit",
-                              "primaryCtaLink": "/contact",
-                              "secondaryCtaText": "Explore Paid Ads Strategy",
+                              "tag": "Paid Media",
+                              "tabLabel": "Paid Media",
+                              "headline": "Paid campaigns built to lower your cost per lead.",
+                              "subheadline": "We structure, test, and manage Google, Meta, and LinkedIn campaigns around qualified pipeline—not vanity clicks.",
+                              "primaryCtaText": "Book a Strategy Call",
+                              "primaryCtaLink": "/book-a-call",
+                              "secondaryCtaText": "View Services",
                               "secondaryCtaLink": "/services",
                               "imageUrl": "/images/hero/paid-ads-studio.jpg",
-                              "imageAlt": "Paid Ads Performance & Sales Dashboard",
-                              "imageBadge": "4.5x+ Average Client ROAS",
+                              "imageAlt": "Paid media campaign planning session",
                               "overlayOpacity": 0.65,
                               "enabled": true,
-                              "showQuickAudit": true,
-                              "ratingText": "4.9/5 Verified",
-                              "socialProofText": "Trusted by 120+ growth teams",
-                              "trustBadges": ["Audited Attribution", "High-Converting Funnels", "Predictable Revenue"],
-                              "metricTitle": "Performance Architecture",
-                              "metricBadge": "Active Attribution",
-                              "metricLabel": "Average Portfolio ROAS",
-                              "metricValue": "4.85x",
-                              "metricDelta": "+42% vs Industry",
-                              "metricSubtitle": "Auditable Campaign Growth",
-                              "metricFooterNote": "100% Client Owned",
-                              "stat1Label": "Cost Per Lead (CPA)",
-                              "stat1Value": "-36.4%",
-                              "stat1Sub": "via negative keyword lists",
-                              "stat2Label": "Conversion Rate",
-                              "stat2Value": "18.2%",
-                              "stat2Sub": "dedicated landing pages"
+                              "showQuickAudit": true
                             },
                             {
                               "id": "slide-2",
-                              "tag": "Google Search Dominance (SEO)",
-                              "headline": "Rank #1 on Google for Customers Ready to Buy Today.",
-                              "subheadline": "Capture high-intent buyers at the exact second they search for your services. We build organic Google rankings and high-converting landing pages that compound sales month after month.",
-                              "primaryCtaText": "Get Free SEO Blueprint",
+                              "tag": "Search & SEO",
+                              "tabLabel": "Search & SEO",
+                              "headline": "Earn high-intent search traffic that compounds.",
+                              "subheadline": "Technical SEO, commercial landing pages, and content built around what your buyers actually search before they convert.",
+                              "primaryCtaText": "Request an SEO Audit",
                               "primaryCtaLink": "/contact",
-                              "secondaryCtaText": "Explore Search Strategy",
+                              "secondaryCtaText": "Explore SEO",
                               "secondaryCtaLink": "/services",
                               "imageUrl": "/images/hero/seo-engineering.jpg",
-                              "imageAlt": "Google Search Rankings and Organic Traffic Growth",
-                              "imageBadge": "Page #1 Commercial Rankings",
+                              "imageAlt": "Search strategy and content review",
                               "overlayOpacity": 0.65,
                               "enabled": true,
-                              "showQuickAudit": true,
-                              "ratingText": "4.9/5 Verified",
-                              "socialProofText": "Trusted by 120+ growth teams",
-                              "trustBadges": ["Technical Crawl Audits", "Commercial Intent SEO", "Compounding Pipeline"],
-                              "metricTitle": "Enterprise Search Engine",
-                              "metricBadge": "Compounding Pipeline",
-                              "metricLabel": "Organic Pipeline Velocity",
-                              "metricValue": "+340%",
-                              "metricDelta": "+3.4x YoY Growth",
-                              "metricSubtitle": "Technical SEO & Authority Content",
-                              "metricFooterNote": "100% Client Owned",
-                              "stat1Label": "Blended CAC",
-                              "stat1Value": "-41.2%",
-                              "stat1Sub": "lower acquisition cost",
-                              "stat2Label": "Top-3 Rankings",
-                              "stat2Value": "280+",
-                              "stat2Sub": "high-intent commercial terms"
+                              "showQuickAudit": true
                             },
                             {
                               "id": "slide-3",
-                              "tag": "Lead Conversion & Instant Follow-Up",
-                              "headline": "Convert 2x More Website Visitors into Paying Clients.",
-                              "subheadline": "Double your lead conversion rate without spending more on media. Ultra-fast landing pages, frictionless WhatsApp qualification, and automated email follow-ups within 60 seconds.",
-                              "primaryCtaText": "Schedule Strategy Session",
+                              "tag": "Conversion & CRO",
+                              "tabLabel": "Conversion & CRO",
+                              "headline": "Turn more existing traffic into booked calls.",
+                              "subheadline": "Focused landing pages, clear messaging, and fast lead routing so qualified prospects never drop off.",
+                              "primaryCtaText": "Schedule a Call",
                               "primaryCtaLink": "/book-a-call",
-                              "secondaryCtaText": "Explore Conversion Systems",
+                              "secondaryCtaText": "See Our Process",
                               "secondaryCtaLink": "/services",
                               "imageUrl": "/images/hero/conversion-studio.jpg",
-                              "imageAlt": "Lead Conversion and WhatsApp Automation",
-                              "imageBadge": "Sub-60s Instant Lead Routing",
+                              "imageAlt": "Landing page conversion review",
                               "overlayOpacity": 0.65,
                               "enabled": true,
-                              "showQuickAudit": true,
-                              "ratingText": "4.9/5 Verified",
-                              "socialProofText": "Trusted by 120+ growth teams",
-                              "trustBadges": ["Sub-60s Lead Routing", "WhatsApp & CRM Sync", "Split-Tested Funnels"],
-                              "metricTitle": "Conversion Architecture",
-                              "metricBadge": "Live Funnel Lift",
-                              "metricLabel": "Qualified Lead Conversion",
-                              "metricValue": "2.14x",
-                              "metricDelta": "+114% vs Baseline",
-                              "metricSubtitle": "Landing Pages & Sub-60s Routing",
-                              "metricFooterNote": "100% Client Owned",
-                              "stat1Label": "Response Speed",
-                              "stat1Value": "< 45s",
-                              "stat1Sub": "WhatsApp & email routing",
-                              "stat2Label": "Landing Page CVR",
-                              "stat2Value": "18.2%",
-                              "stat2Sub": "dedicated split-tested pages"
+                              "showQuickAudit": false
                             }
                           ]
                         }
@@ -1225,7 +1160,7 @@ public static class StartupSeeder
                           "caseStudies": [
                             {
                               "title": "Enterprise B2B Pipeline Scaled by 312% in 6 Months",
-                              "client": "Apex Cloud Infrastructure",
+                              "client": "[DEMO] Apex Cloud Infrastructure",
                               "category": "B2B SaaS & Cloud",
                               "metric": "312%",
                               "metricLabel": "Qualified Inbound Pipeline",
@@ -1240,7 +1175,7 @@ public static class StartupSeeder
                             },
                             {
                               "title": "Global D2C Revenue Tripled via Full-Funnel Paid Acquisition",
-                              "client": "UrbanLux Apparel",
+                              "client": "[DEMO] UrbanLux Apparel",
                               "category": "E-Commerce & D2C",
                               "metric": "4.6x",
                               "metricLabel": "Blended Return on Ad Spend",
@@ -1341,21 +1276,21 @@ public static class StartupSeeder
                           "testimonials": [
                             {
                               "quote": "Nexora redesigned our acquisition funnels and attribution stack. Our CAC dropped by 77% while qualified pipeline tripled within 90 days.",
-                              "author": "Marcus Vance",
+                              "author": "[DEMO] Marcus Vance",
                               "role": "Chief Revenue Officer",
                               "company": "NexScale Cloud",
                               "rating": 5
                             },
                             {
                               "quote": "The technical precision of their commercial SEO and programmatic Next.js architecture is unmatched. We now rank #1 across our core terms.",
-                              "author": "Sarah Jenkins",
+                              "author": "[DEMO] Sarah Jenkins",
                               "role": "VP of Digital Marketing",
                               "company": "Aura Life Sciences",
                               "rating": 5
                             },
                             {
                               "quote": "Our ad waste dropped by 40% in month one. Deterministic server tracking gives our board complete confidence in media spend.",
-                              "author": "Rohan Patel",
+                              "author": "[DEMO] Rohan Patel",
                               "role": "Founder & CEO",
                               "company": "Stellar Logistics",
                               "rating": 5
@@ -1420,7 +1355,39 @@ public static class StartupSeeder
             }
         }
 
-        // 6b. Seed Full Digital Marketing Suite CMS Pages to guarantee zero 404s
+        }
+
+        // Production: create an empty draft home shell. The owner must publish real content.
+        if (!seedDemo && !await context.Pages.AnyAsync(p => p.Slug == "home"))
+        {
+            var homeShell = new Page
+            {
+                Slug = "home",
+                Title = "Home",
+                Locale = "en",
+                Status = PageStatus.Draft,
+                IsEnabled = true,
+                NoIndex = true,
+                MetaTitle = "Home",
+                MetaDescription = null,
+                CanonicalUrl = null
+            };
+            var homeShellVersion = new PageVersion
+            {
+                PageId = homeShell.Id,
+                VersionNumber = 1,
+                SchemaVersion = 1,
+                ContentJson = "[]",
+                Note = "Core page shell — awaiting owner content"
+            };
+            context.Pages.Add(homeShell);
+            context.PageVersions.Add(homeShellVersion);
+            await context.SaveChangesAsync();
+        }
+
+        // 6b. Seed Demo Digital Marketing Suite CMS Pages (Demo seed only)
+        if (seedDemo)
+        {
         var samplePages = new[]
         {
             // Core Pages
@@ -1472,13 +1439,13 @@ public static class StartupSeeder
                 var page = new Page
                 {
                     Slug = slug,
-                    Title = title,
+                    Title = $"[DEMO] {title}",
                     Locale = "en",
                     Status = PageStatus.Published,
                     IsEnabled = true,
-                    MetaTitle = title,
-                    MetaDescription = desc,
-                    CanonicalUrl = $"http://localhost:3000/{slug}"
+                    MetaTitle = $"[DEMO] {title}",
+                    MetaDescription = $"Demo content — replace before launch. {desc}",
+                    CanonicalUrl = null
                 };
 
                 var pageBlocksJson = $$"""
@@ -1507,7 +1474,7 @@ public static class StartupSeeder
                     VersionNumber = 1,
                     SchemaVersion = 1,
                     ContentJson = pageBlocksJson,
-                    Note = "Initial sample content version",
+                    Note = "Initial DEMO content version",
                     PublishedAtUtc = DateTime.UtcNow
                 };
 
@@ -1525,6 +1492,79 @@ public static class StartupSeeder
                     logger.LogDebug(ex, "Concurrent seed attempt for page {Slug} detected.", slug);
                 }
             }
+        }
+        }
+
+        // Production: create empty, noindexed draft page shells so routing/admin setup exists
+        // without shipping sample marketing copy. Publishing is an explicit owner action.
+        if (!seedDemo)
+        {
+            var productionPageSlugs = new[]
+            {
+                ("about", "About Us"),
+                ("solutions", "Solutions"),
+                ("pricing", "Pricing"),
+                ("case-studies", "Case Studies"),
+                ("services", "Services"),
+                ("industries", "Industries"),
+                ("resources", "Resources"),
+                ("book-a-call", "Book a Call"),
+                ("services/seo", "Search Engine Optimization"),
+                ("services/content-marketing", "Content Marketing"),
+                ("services/social-media-marketing", "Social Media Marketing"),
+                ("services/paid-ads", "Paid Media"),
+                ("services/email-marketing", "Email Marketing"),
+                ("services/whatsapp-marketing", "WhatsApp Marketing"),
+                ("services/web-design-development", "Web Design & Development"),
+                ("services/cro", "Conversion Rate Optimization"),
+                ("services/analytics-reporting", "Analytics & Reporting"),
+                ("services/branding-creative", "Branding & Creative"),
+                ("services/influencer-marketing", "Influencer Marketing"),
+                ("services/marketing-automation-crm", "Marketing Automation & CRM"),
+                ("industries/saas", "SaaS & Cloud"),
+                ("industries/ecommerce", "E-Commerce & DTC"),
+                ("industries/real-estate", "Real Estate"),
+                ("industries/education", "Education & EdTech"),
+                ("industries/healthcare", "Healthcare"),
+                ("industries/local-business", "Local Business"),
+                ("industries/professional-services", "Professional Services"),
+                ("industries/hospitality", "Hospitality & Travel"),
+                ("privacy", "Privacy Policy"),
+                ("terms", "Terms of Service"),
+                ("cookies", "Cookie Policy"),
+                ("accessibility", "Accessibility Statement"),
+                ("trust", "Trust & Security")
+            };
+
+            foreach (var (slug, title) in productionPageSlugs)
+            {
+                if (await context.Pages.AnyAsync(p => p.Slug == slug)) continue;
+
+                var shell = new Page
+                {
+                    Slug = slug,
+                    Title = title,
+                    Locale = "en",
+                    Status = PageStatus.Draft,
+                    IsEnabled = true,
+                    NoIndex = true,
+                    MetaTitle = title,
+                    MetaDescription = null,
+                    CanonicalUrl = null
+                };
+                var shellVersion = new PageVersion
+                {
+                    PageId = shell.Id,
+                    VersionNumber = 1,
+                    SchemaVersion = 1,
+                    ContentJson = "[]",
+                    Note = "Core page shell — awaiting owner content"
+                };
+                context.Pages.Add(shell);
+                context.PageVersions.Add(shellVersion);
+            }
+
+            await context.SaveChangesAsync();
         }
 
         // 7. Seed Dynamic Pipeline Stages (Lead, Client, Task)

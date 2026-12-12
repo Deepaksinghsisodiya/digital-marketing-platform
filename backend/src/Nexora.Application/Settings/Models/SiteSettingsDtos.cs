@@ -86,7 +86,9 @@ public record UpdateSiteSettingsDto(
     string? WebhookUrl = null,
     string? WebhookSecret = null,
     string? CustomDomain = null,
-    string? SslStatus = null);
+    string? SslStatus = null,
+    bool ClearFavicon = false,
+    bool ClearLogo = false);
 
 public record RedirectRuleDto(
     string Id,
@@ -106,3 +108,8 @@ public record TestSmtpConnectionDto(
     string FromEmail,
     string FromName,
     string RecipientEmail);
+
+public record TestWebhookRequestDto(string? WebhookUrl);
+public record CreateApiKeyRequestDto(string Name, string? Scopes = null);
+public record RestoreBackupRequestDto(string FileName);
+public record VerifyDomainRequestDto(string Domain);

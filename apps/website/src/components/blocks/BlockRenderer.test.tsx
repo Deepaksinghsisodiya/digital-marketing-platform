@@ -76,6 +76,73 @@ describe("BlockRenderer", () => {
     expect(htmlUs).toContain("Global Headline For Everyone");
   });
 
+  it("applies dark and brand-gradient tone classes correctly", () => {
+    const darkBlock: CmsBlock = {
+      id: "b-dark",
+      type: "Stats",
+      schemaVersion: 1,
+      settings: { tone: "dark" },
+      content: { metrics: [{ value: "2x", label: "Pipeline" }] },
+      enabled: true,
+    };
+    const gradientBlock: CmsBlock = {
+      id: "b-gradient",
+      type: "FeatureGrid",
+      schemaVersion: 1,
+      settings: { theme: "brand-gradient" },
+      content: { sectionTitle: "Gradient Section" },
+      enabled: true,
+    };
+
+    const darkHtml = renderToString(<BlockRenderer blocks={[darkBlock]} />);
+    expect(darkHtml).toContain("bg-slate-950 text-white");
+
+    const gradientHtml = renderToString(
+      <BlockRenderer blocks={[gradientBlock]} />,
+    );
+    expect(gradientHtml).toContain("bg-gradient-to-br from-slate-900");
+  });
+
+  it("prefers settings.theme over settings.tone", () => {
+    const block: CmsBlock = {
+      id: "b-theme-priority",
+      type: "Stats",
+      schemaVersion: 1,
+      settings: { theme: "dark", tone: "light" },
+      content: { metrics: [{ value: "4x", label: "ROAS" }] },
+      enabled: true,
+    };
+
+    const html = renderToString(<BlockRenderer blocks={[block]} />);
+    expect(html).toContain("bg-slate-950 text-white");
+    expect(html).not.toContain("bg-white text-slate-900");
+  });
+
+  it("renders rich and reduced-motion animations without throwing", () => {
+    const blocks: CmsBlock[] = [
+      {
+        id: "b-rich",
+        type: "Stats",
+        schemaVersion: 1,
+        settings: { animation: "rich" },
+        content: { metrics: [{ value: "8x", label: "Growth" }] },
+        enabled: true,
+      },
+      {
+        id: "b-none",
+        type: "Stats",
+        schemaVersion: 1,
+        settings: { animation: "none" },
+        content: { metrics: [{ value: "0ms", label: "Motion" }] },
+        enabled: true,
+      },
+    ];
+
+    const html = renderToString(<BlockRenderer blocks={blocks} />);
+    expect(html).toContain("8x");
+    expect(html).toContain("0ms");
+  });
+
   it("renders registered blocks with accurate content", () => {
     const blocks: CmsBlock[] = [
       {

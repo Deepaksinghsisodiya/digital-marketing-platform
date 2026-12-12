@@ -109,6 +109,9 @@ describe("Global Layout & Navigation Suite", () => {
     expect(html).toContain("text-slate-300");
     expect(html).not.toContain("text-slate-400");
     expect(html).not.toContain("#101828");
+    expect(html).not.toContain("4.9/5 Verified");
+    expect(html).not.toContain("Mon–Fri");
+    expect(html).not.toContain('href="/case-studies"');
     expect(html).not.toMatch(/emerald-/);
   });
 

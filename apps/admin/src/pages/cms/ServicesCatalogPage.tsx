@@ -108,12 +108,8 @@ export const ServicesCatalogPage: React.FC = () => {
   // State
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [sectionEnabled, setSectionEnabled] = useState<boolean>(true);
-  const [sectionTitle, setSectionTitle] = useState<string>(
-    "Comprehensive Digital Capabilities",
-  );
-  const [sectionSubtitle, setSectionSubtitle] = useState<string>(
-    "Engineered from the ground up for measurable commercial pipeline and enterprise resilience.",
-  );
+  const [sectionTitle, setSectionTitle] = useState<string>("");
+  const [sectionSubtitle, setSectionSubtitle] = useState<string>("");
   const [selectedPillar, setSelectedPillar] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
@@ -179,7 +175,7 @@ export const ServicesCatalogPage: React.FC = () => {
         setServices(
           rawServices.map((s, idx) => ({
             id: s.id || `srv-${Date.now()}-${idx + 1}`,
-            title: s.title || "Service",
+            title: s.title || "",
             pillar: s.pillar || "Digital Growth",
             description: s.description || "",
             link: s.link || "/services",
@@ -190,108 +186,12 @@ export const ServicesCatalogPage: React.FC = () => {
           })),
         );
       } else {
-        // Fallback initial curated offerings
-        setServices(getDefaultServices());
+        setServices([]);
       }
     } else {
-      setServices(getDefaultServices());
+      setServices([]);
     }
   }, [pageDetail]);
-
-  function getDefaultServices(): ServiceItem[] {
-    return [
-      {
-        id: "srv-growth-1",
-        title: "Search Engine Optimization (SEO)",
-        pillar: "Digital Growth",
-        description:
-          "High-intent commercial search architecture, schema markup, Core Web Vitals optimization, and programmatic SEO clusters.",
-        link: "/services/seo",
-        badge: "Organic Funnel",
-        enabled: true,
-      },
-      {
-        id: "srv-growth-2",
-        title: "Paid Media (Google & Meta Ads)",
-        pillar: "Digital Growth",
-        description:
-          "Algorithmic bid management, account-based retargeting, multi-touch attribution modeling, and verifiable ROAS scaling.",
-        link: "/services/paid-media",
-        badge: "Paid Ads",
-        enabled: true,
-      },
-      {
-        id: "srv-growth-3",
-        title: "Conversion Rate Optimization (CRO)",
-        pillar: "Digital Growth",
-        description:
-          "Multivariate split testing, heatmaps, form abandonment remediation, and high-converting landing page experiences.",
-        link: "/services/conversion-rate-optimization",
-        badge: "Funnel Tuning",
-        enabled: true,
-      },
-      {
-        id: "srv-tech-1",
-        title: "Corporate Website Development",
-        pillar: "Technology Solutions",
-        description:
-          "Next.js 15 enterprise architectures, modular headless CMS, Tailwind CSS, TypeScript, and sub-second Core Web Vitals.",
-        link: "/services/web-design-development",
-        badge: "Next.js 15",
-        enabled: true,
-      },
-      {
-        id: "srv-tech-2",
-        title: "Custom Web Applications",
-        pillar: "Technology Solutions",
-        description:
-          "Resilient full-stack applications, clean modular domain systems, role-based access control, and PostgreSQL databases.",
-        link: "/services/custom-software",
-        badge: "Full-Stack",
-        enabled: true,
-      },
-      {
-        id: "srv-tech-3",
-        title: "Headless E-Commerce Development",
-        pillar: "Technology Solutions",
-        description:
-          "High-AOV headless store architecture, ultrafast checkout funnels, ERP synchronization, and automated inventory feeds.",
-        link: "/services/ecommerce",
-        badge: "E-Commerce",
-        enabled: true,
-      },
-      {
-        id: "srv-ai-1",
-        title: "AI Integration & Custom Agents",
-        pillar: "AI & Automation",
-        description:
-          "Custom LLM tooling, semantic RAG search, autonomous agents, and OpenAI/Claude workflow automations.",
-        link: "/services/ai-solutions",
-        badge: "Agentic AI",
-        enabled: true,
-      },
-      {
-        id: "srv-ai-2",
-        title: "Conversational Intake Chatbots",
-        pillar: "AI & Automation",
-        description:
-          "Instant customer intake, intelligent CRM qualification, calendar booking, and 24/7 lead capture.",
-        link: "/services/conversational-ai",
-        badge: "Chatbot",
-        enabled: true,
-      },
-      {
-        id: "srv-ai-3",
-        title: "Marketing Automation & CRM Sync",
-        pillar: "AI & Automation",
-        description:
-          "Automated lead scoring, SLA routing, HubSpot/Salesforce bi-directional synchronization, and webhook pipelines.",
-        link: "/services/marketing-automation-crm",
-        badge: "CRM Pipelines",
-        enabled: true,
-      },
-    ];
-  }
 
   // Section Toggle
   const handleToggleSection = () => {

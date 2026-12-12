@@ -121,3 +121,9 @@ public record UpdateTaskRequest(
     TaskItemStatus Status,
     Guid? AssignedToUserId);
 
+public record UpdateClientStatusRequest(ClientStatus Status);
+public record AddActivityRequest(string? ActivityType, string Description);
+public record CreateClientMilestoneRequest(string Title, string? Description, MilestoneStatus? Status, DateTime? DueDateUtc);
+public record UpdateClientMilestoneStatusRequest(MilestoneStatus Status);
+public record CreateClientDocumentRequest(string Title, string FileUrl, string? Category = null, long? FileSizeBytes = null);
+public record ToggleClientPortalRequest(bool? Enabled, bool? Regenerate);

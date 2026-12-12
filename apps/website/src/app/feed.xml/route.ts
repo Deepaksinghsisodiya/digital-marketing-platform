@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://nexora.digital";
+const SITE_URL = getSiteUrl();
 
 function escapeXml(str: string): string {
   return str

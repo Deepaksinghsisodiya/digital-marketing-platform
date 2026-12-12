@@ -63,8 +63,8 @@ export const ResetPasswordPage: React.FC = () => {
       const urlToken = params.get("token");
       const urlEmail = params.get("email");
 
-      if (urlToken) setToken(decodeURIComponent(urlToken));
-      if (urlEmail) setHashEmail(decodeURIComponent(urlEmail));
+      if (urlToken) setToken(urlToken);
+      if (urlEmail) setHashEmail(urlEmail);
 
       // Immediately scrub the fragment from browser address bar
       window.history.replaceState(null, "", window.location.pathname);

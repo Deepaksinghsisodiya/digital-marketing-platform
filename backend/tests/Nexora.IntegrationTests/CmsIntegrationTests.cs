@@ -192,6 +192,75 @@ public class CmsIntegrationTests
     }
 
     [Fact]
+    public async Task PublicPage_NestedSlugs_ShouldResolve_EncodedAndUnencoded()
+    {
+        var nestedSlug = $"services/nested-{Guid.NewGuid():N}";
+        var threeLevelSlug = $"services/category-{Guid.NewGuid():N}/detail-{Guid.NewGuid():N}";
+        await CreateAndPublishPageAsync(nestedSlug, "Nested Service");
+        await CreateAndPublishPageAsync(threeLevelSlug, "Three Level Service");
+
+        var client = _factory.CreateClient();
+
+        var unencoded = await client.GetAsync($"/api/v1/public/pages/{nestedSlug}?locale=en");
+        unencoded.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var nestedPage = await unencoded.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        nestedPage.GetProperty("slug").GetString().ShouldBe(nestedSlug);
+
+        var encoded = await client.GetAsync($"/api/v1/public/pages/{Uri.EscapeDataString(nestedSlug)}?locale=en");
+        encoded.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var encodedThreeLevel = await client.GetAsync($"/api/v1/public/pages/{Uri.EscapeDataString(threeLevelSlug)}?locale=en");
+        encodedThreeLevel.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var missing = await client.GetAsync($"/api/v1/public/pages/services/missing-{Guid.NewGuid():N}?locale=en");
+        missing.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task PublishedSitemap_ShouldStillWork_WithNestedCatchAllRoute()
+    {
+        var nestedSlug = $"industries/nested-{Guid.NewGuid():N}";
+        await CreateAndPublishPageAsync(nestedSlug, "Sitemap Industry");
+
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/v1/public/pages/published-sitemap");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var pages = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        var slugs = pages.EnumerateArray()
+            .Select(p => p.GetProperty("slug").GetString())
+            .ToList();
+        slugs.ShouldContain(nestedSlug);
+    }
+
+    private async Task CreateAndPublishPageAsync(string slug, string title)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var cmsService = scope.ServiceProvider.GetRequiredService<ICmsService>();
+        var actingAdminId = Guid.NewGuid();
+
+        var (created, createErr, pageId) = await cmsService.CreatePageAsync(
+            new CreatePageRequest(slug, title, "en"), actingAdminId);
+        created.ShouldBeTrue(createErr);
+
+        var hero = new CmsBlockDto(
+            Id: "hero",
+            Type: "Hero",
+            SchemaVersion: 1,
+            Settings: new() { ["align"] = "center" },
+            Content: new() { ["headline"] = title });
+        var page = await cmsService.GetPageByIdAsync(pageId!.Value);
+        var (saved, saveErr, _) = await cmsService.SaveDraftAsync(
+            pageId.Value,
+            new SaveDraftRequest(title, [hero], page!.VersionToken),
+            actingAdminId);
+        saved.ShouldBeTrue(saveErr);
+
+        var (published, publishErr, _) = await cmsService.PublishPageAsync(pageId.Value, actingAdminId);
+        published.ShouldBeTrue(publishErr);
+    }
+
+    [Fact]
     public async Task PreviewToken_DraftAccess_Expiry_AndRevoke()
     {
         using var scope = _factory.Services.CreateScope();

@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getPublicSiteSettings } from "@/lib/cms";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
   let disallow = ["/preview", "/api/"];
 
   const settings = await getPublicSiteSettings();

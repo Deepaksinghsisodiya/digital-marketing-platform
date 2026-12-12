@@ -769,22 +769,22 @@ html[data-animation-mode="off"] {
   animation: none !important;
 }
 
-/* Expand main layout container width proportionally across all desktop screens */
+/* Balanced layout container widths across laptop and large monitor breakpoints */
 @media (min-width: 1280px) {
   .max-w-7xl {
-    max-width: min(92vw, 88rem); /* up to 1408px on laptops */
+    max-width: min(92vw, 80rem); /* ~1178px at 1280px, 1280px at 1440px laptops */
   }
 }
 
 @media (min-width: 1536px) {
   .max-w-7xl {
-    max-width: 92rem; /* 1472px on 24-inch monitors (1920px) */
+    max-width: 85rem; /* 1360px on large 2xl displays */
   }
 }
 
 @media (min-width: 1920px) {
   .max-w-7xl {
-    max-width: 96rem; /* 1536px on 27-inch / ultrawide monitors */
+    max-width: 87.5rem; /* 1400px on 24-inch (1920px) and 27-inch+ monitors */
   }
 }
 

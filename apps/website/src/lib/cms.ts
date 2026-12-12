@@ -1,3 +1,5 @@
+import { resolveCanonical } from "./site-url";
+
 export interface CmsBlock {
   id: string;
   type: string;
@@ -53,7 +55,11 @@ export async function getPublicPage(
   locale = "en",
 ): Promise<PublicPageDetail | null> {
   const cleanSlug = slug.replace(/^\/+|\/+$/g, "") || "home";
-  const url = `${API_BASE}/api/v1/public/pages/${encodeURIComponent(cleanSlug)}?locale=${encodeURIComponent(locale)}`;
+  const encodedSlug = cleanSlug
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  const url = `${API_BASE}/api/v1/public/pages/${encodedSlug}?locale=${encodeURIComponent(locale)}`;
 
   try {
     const res = await fetch(url, {
@@ -69,7 +75,12 @@ export async function getPublicPage(
       return null;
     }
 
-    return (await res.json()) as PublicPageDetail;
+    const page = (await res.json()) as PublicPageDetail;
+    const pagePath = cleanSlug === "home" ? "/" : `/${cleanSlug}`;
+    return {
+      ...page,
+      canonicalUrl: resolveCanonical(page.canonicalUrl, pagePath),
+    };
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn(`CMS Fetch network error for slug '${cleanSlug}':`, err);

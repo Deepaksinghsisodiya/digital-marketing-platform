@@ -37,6 +37,8 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
   const [contactInput, setContactInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [timeTrapToken, setTimeTrapToken] = useState<string | null>(null);
 
   const digitsOnly = (supportPhone || "").replace(/[^0-9]/g, "");
   const hasPhone = digitsOnly.length >= 8;
@@ -89,6 +91,33 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
     };
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    let mounted = true;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
+    fetch(`${apiBase}/api/v1/public/forms/contact`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mounted && data?.timeTrapToken) {
+          setTimeTrapToken(data.timeTrapToken);
+        }
+      })
+      .catch(() => {
+        // Silent; submit handler handles error state
+      });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      mounted = false;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   const handleDismiss = () => {
     setOpen(false);
     try {
@@ -104,39 +133,61 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
     try {
       await exitOfferSchema.validate({ contact: val });
     } catch (err: unknown) {
-      toast.error(
-        err instanceof yup.ValidationError ? err.message : "Enter a valid email or WhatsApp number."
-      );
+      const msg =
+        err instanceof yup.ValidationError
+          ? err.message
+          : "Enter a valid email or WhatsApp number.";
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
 
+    setSubmitError("");
     setSubmitting(true);
     const isEmail = val.includes("@");
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5201";
 
     try {
-      await fetch(`${apiBase}/api/v1/public/forms/contact/submissions`, {
+      const res = await fetch(`${apiBase}/api/v1/public/forms/contact/submissions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: "Exit-Intent Audit Request",
+          fullName: "Exit-Intent Audit Request",
           email: isEmail ? val : "whatsapp-lead@nexora.local",
-          phone: isEmail ? "" : val,
-          message: `Requested Free 15-Min Ad & Funnel Audit from page: ${pathname || "/"}`,
-          source: "exit_intent_offer",
+          phone: isEmail ? undefined : val,
+          consentGiven: true,
+          consentWordingVersion: "v1.2-web",
+          customFields: {
+            inquiryType: "exit_intent_offer",
+            source: "exit_intent_offer",
+            landingPageUrl: pathname || "/",
+            message: `Requested Free Ad & Funnel Audit from page: ${pathname || "/"}`,
+          },
+          timeTrapToken: timeTrapToken || undefined,
         }),
       });
-      toast.success("Free 15-Min Audit request received!");
-    } catch {
-      toast.success("Audit request saved! Our strategist will reach out.");
-    } finally {
-      setSubmitting(false);
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        const errMessage =
+          data?.error || "Unable to submit your request right now. Please try again.";
+        setSubmitError(errMessage);
+        toast.error(errMessage);
+        return;
+      }
+
       setSubmitted(true);
+      toast.success("Free Audit request received!");
       try {
         sessionStorage.setItem(DISMISS_KEY, "1");
       } catch {
         // ignore
       }
+    } catch {
+      const netErr = "Network error while submitting your request. Please try again.";
+      setSubmitError(netErr);
+      toast.error(netErr);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -151,10 +202,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold uppercase tracking-wider">
             <Sparkles className="w-3 h-3" />
-            Free 15-Min Audit
-          </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-bold">
-            2 Slots Left
+            Free Growth Audit
           </span>
         </div>
         <button
@@ -178,13 +226,18 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-2">
+          <form onSubmit={handleSubmit} noValidate className="space-y-2">
             <div className="flex gap-1.5">
               <input
                 type="text"
                 value={contactInput}
-                onChange={(e) => setContactInput(e.target.value)}
+                onChange={(e) => {
+                  setContactInput(e.target.value);
+                  if (submitError) setSubmitError("");
+                }}
                 aria-label="Work email or WhatsApp number"
+                aria-invalid={Boolean(submitError)}
+                aria-describedby={submitError ? "exit-offer-error" : undefined}
                 placeholder="Work email or WhatsApp"
                 className="flex-1 min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
@@ -197,6 +250,11 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
+            {submitError && (
+              <p id="exit-offer-error" role="alert" className="text-[11px] font-medium text-rose-600">
+                {submitError}
+              </p>
+            )}
           </form>
 
           <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
@@ -209,7 +267,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 font-bold text-primary hover:underline rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <MessageSquare className="w-3 h-3" />
                 WhatsApp Instead
@@ -218,7 +276,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
               <Link
                 href="/free-audit"
                 onClick={handleDismiss}
-                className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 font-bold text-primary hover:underline rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Full Audit Form
               </Link>
@@ -233,7 +291,7 @@ export const ExitIntentOffer: React.FC<ExitIntentOfferProps> = ({
               Audit Request Received!
             </p>
             <p className="text-xs text-slate-600">
-              Our growth strategist will send your custom teardown within 24 hours.
+              Our growth strategist will review your request and follow up with your teardown.
             </p>
           </div>
         </div>

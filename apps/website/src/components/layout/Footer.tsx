@@ -17,7 +17,6 @@ import {
   Clock,
   Loader2,
   ShieldCheck,
-  Star,
 } from "lucide-react";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
@@ -110,8 +109,7 @@ export const Footer: React.FC<{
 
   const footerDescription =
     siteControls.footerDescription?.trim() || siteConfig.company.description;
-  const workingHours =
-    siteControls.businessHours?.trim() || siteConfig.contact.workingHours;
+  const workingHours = siteControls.businessHours?.trim() || null;
   const copyrightText = siteControls.copyrightText?.trim() || null;
   const bookingUrl = settings?.bookingUrl || "/book-a-call";
 
@@ -484,10 +482,10 @@ export const Footer: React.FC<{
                 </li>
                 <li>
                   <Link
-                    href="/case-studies"
+                    href="/industries"
                     className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    Case Studies
+                    Industries
                   </Link>
                 </li>
                 <li>
@@ -563,11 +561,6 @@ export const Footer: React.FC<{
           </div>
 
           <div className="inline-flex items-center gap-3 text-[11px] font-medium text-slate-300 shrink-0">
-            <span className="inline-flex items-center gap-1 text-white font-semibold">
-              <Star className="w-3 h-3 text-primary fill-current" />
-              4.9/5 Verified
-            </span>
-            <span className="text-white/20">&bull;</span>
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="w-3 h-3 text-primary" />
               100% Client-Owned

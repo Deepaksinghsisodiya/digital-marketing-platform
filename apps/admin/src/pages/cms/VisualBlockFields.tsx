@@ -407,7 +407,380 @@ export const VisualBlockFields: React.FC<VisualBlockFieldsProps> = ({
     );
   }
 
-  if (t === "BookingEmbed" || t === "ChannelsGrowth" || t === "TechEcosystem" || t === "CaseStudyShowcase" || t === "ProcessTimeline") {
+  if (t === "CaseStudies" || t === "BentoGrid") {
+    const items = (c.caseStudies as Array<{
+      id?: string;
+      title: string;
+      client: string;
+      category: string;
+      metric: string;
+      summary: string;
+      caseStudyUrl?: string;
+      enabled?: boolean;
+    }>) || [];
+    return (
+      <div className="space-y-3 bg-slate-50/70 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div>
+          <label className={labelCls}>Section Title</label>
+          <input
+            type="text"
+            value={(c.sectionTitle as string) || ""}
+            onChange={(e) => updateContent("sectionTitle", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Section Subtitle</label>
+          <textarea
+            rows={2}
+            value={(c.sectionSubtitle as string) || ""}
+            onChange={(e) => updateContent("sectionSubtitle", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">
+            Case Studies ({items.length})
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              updateContent("caseStudies", [
+                ...items,
+                {
+                  id: `case-${Date.now()}`,
+                  title: "",
+                  client: "",
+                  category: "",
+                  metric: "",
+                  summary: "",
+                  caseStudyUrl: "",
+                  enabled: true,
+                },
+              ])
+            }
+            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Case Study
+          </button>
+        </div>
+        {items.map((item, idx) => (
+          <div
+            key={item.id || idx}
+            className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase text-primary">
+                Case Study {idx + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateContent("caseStudies", items.filter((_, i) => i !== idx))
+                }
+                className="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
+                title="Remove Case Study"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={item.title || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, title: e.target.value };
+                  updateContent("caseStudies", next);
+                }}
+                placeholder="Case study title"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={item.client || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, client: e.target.value };
+                  updateContent("caseStudies", next);
+                }}
+                placeholder="Client name"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={item.category || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, category: e.target.value };
+                  updateContent("caseStudies", next);
+                }}
+                placeholder="Category"
+                className={inputCls}
+              />
+              <input
+                type="text"
+                value={item.metric || ""}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[idx] = { ...item, metric: e.target.value };
+                  updateContent("caseStudies", next);
+                }}
+                placeholder="Headline metric"
+                className={inputCls}
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={item.summary || ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, summary: e.target.value };
+                updateContent("caseStudies", next);
+              }}
+              placeholder="Case study summary..."
+              className={inputCls}
+            />
+            <input
+              type="text"
+              value={item.caseStudyUrl || ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, caseStudyUrl: e.target.value };
+                updateContent("caseStudies", next);
+              }}
+              placeholder="Detail URL (e.g. /case-studies/acme)"
+              className={inputCls}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (t === "LogoStrip") {
+    const items = (c.brands as Array<{ name: string; badge?: string }>) || [];
+    return (
+      <div className="space-y-3 bg-slate-50/70 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div>
+          <label className={labelCls}>Section Title</label>
+          <input
+            type="text"
+            value={(c.title as string) || ""}
+            onChange={(e) => updateContent("title", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">
+            Brands ({items.length})
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              updateContent("brands", [...items, { name: "", badge: "" }])
+            }
+            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Brand
+          </button>
+        </div>
+        {items.map((item, idx) => (
+          <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+            <input
+              type="text"
+              value={item.name || ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, name: e.target.value };
+                updateContent("brands", next);
+              }}
+              placeholder="Brand name"
+              className={`${inputCls} col-span-6`}
+            />
+            <input
+              type="text"
+              value={item.badge || ""}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, badge: e.target.value };
+                updateContent("brands", next);
+              }}
+              placeholder="Badge (optional)"
+              className={`${inputCls} col-span-5`}
+            />
+            <button
+              type="button"
+              onClick={() =>
+                updateContent("brands", items.filter((_, i) => i !== idx))
+              }
+              className="col-span-1 p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (t === "ProcessTimeline") {
+    const steps = (c.steps as Array<{
+      id?: string;
+      phase?: string;
+      title: string;
+      duration?: string;
+      description?: string;
+      icon?: string;
+      deliverables?: string[];
+    }>) || [];
+    return (
+      <div className="space-y-3 bg-slate-50/70 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+        <div>
+          <label className={labelCls}>Title</label>
+          <input
+            type="text"
+            value={(c.title as string) || ""}
+            onChange={(e) => updateContent("title", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <label className={labelCls}>Subtitle</label>
+          <textarea
+            rows={2}
+            value={(c.subtitle as string) || ""}
+            onChange={(e) => updateContent("subtitle", e.target.value)}
+            className={inputCls}
+          />
+        </div>
+        <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">
+            Timeline Steps ({steps.length})
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              updateContent("steps", [
+                ...steps,
+                {
+                  id: `step-${Date.now()}`,
+                  phase: String(steps.length + 1).padStart(2, "0"),
+                  title: "",
+                  duration: "",
+                  description: "",
+                  icon: "search",
+                  deliverables: [],
+                },
+              ])
+            }
+            className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Step
+          </button>
+        </div>
+        {steps.map((step, idx) => (
+          <div
+            key={step.id || idx}
+            className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase text-primary">
+                Step {step.phase || String(idx + 1).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={() => updateContent("steps", steps.filter((_, i) => i !== idx))}
+                className="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
+                title="Remove Step"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-12 gap-2">
+              <input
+                type="text"
+                value={step.phase || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, phase: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="01"
+                className={`${inputCls} col-span-2 font-mono`}
+              />
+              <input
+                type="text"
+                value={step.duration || ""}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, duration: e.target.value };
+                  updateContent("steps", next);
+                }}
+                placeholder="Duration (e.g. Week 1)"
+                className={`${inputCls} col-span-4`}
+              />
+              <select
+                value={step.icon || "search"}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[idx] = { ...step, icon: e.target.value };
+                  updateContent("steps", next);
+                }}
+                className={`${inputCls} col-span-6`}
+              >
+                <option value="search">Search / Audit</option>
+                <option value="lightbulb">Strategy</option>
+                <option value="rocket">Execution</option>
+                <option value="chart">Analytics / Optimization</option>
+              </select>
+            </div>
+            <input
+              type="text"
+              value={step.title || ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = { ...step, title: e.target.value };
+                updateContent("steps", next);
+              }}
+              placeholder="Step title..."
+              className={inputCls}
+            />
+            <textarea
+              rows={2}
+              value={step.description || ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = { ...step, description: e.target.value };
+                updateContent("steps", next);
+              }}
+              placeholder="Step description..."
+              className={inputCls}
+            />
+            <input
+              type="text"
+              value={Array.isArray(step.deliverables) ? step.deliverables.join(", ") : ""}
+              onChange={(e) => {
+                const next = [...steps];
+                next[idx] = {
+                  ...step,
+                  deliverables: e.target.value
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                };
+                updateContent("steps", next);
+              }}
+              placeholder="Deliverables (comma separated)"
+              className={inputCls}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (t === "BookingEmbed" || t === "ChannelsGrowth" || t === "TechEcosystem" || t === "CaseStudyShowcase") {
     const titleKey = t === "BookingEmbed" ? "sectionTitle" : "title";
     const subKey =
       t === "BookingEmbed"

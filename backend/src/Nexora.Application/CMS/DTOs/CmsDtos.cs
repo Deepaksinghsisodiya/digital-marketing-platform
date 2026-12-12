@@ -124,4 +124,7 @@ public record SaveMenuRequest(
     string? RegionCode = null,
     IReadOnlyList<SaveMenuItemRequest>? Items = null);
 
+public record SchedulePagePublishDto(DateTime? ScheduledPublishAtUtc, DateTime? ScheduledUnpublishAtUtc = null);
+public record UpdateMediaMetadataDto(string? AltText, Guid? FolderId);
+
 
