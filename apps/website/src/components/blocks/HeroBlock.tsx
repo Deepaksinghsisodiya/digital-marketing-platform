@@ -15,11 +15,7 @@ import {
 import { MagneticButton } from "../motion/MagneticButton";
 import { InstantAuditModal } from "../home/InstantAuditModal";
 
-export type HeroLayoutVariant =
-  | "split-clean-media"
-  | "centered-editorial"
-  | "hero-bento"
-  | "minimal";
+export type HeroLayoutVariant = "split-clean-media" | "centered-editorial";
 export type HeroHeightMode = "screen" | "compact";
 export type HeroSurfaceTheme = "light" | "tinted" | "dark";
 
@@ -214,9 +210,6 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const hasMetric = Boolean(
     slide.metricValue?.trim() || slide.metricTitle?.trim(),
   );
-  const isCentered = layoutVariant === "centered-editorial";
-  const isMinimal = layoutVariant === "minimal";
-  const HeadingTag = safeIndex === 0 ? "h1" : "h2";
 
   return (
     <section
@@ -230,10 +223,10 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
       {showGridBackdrop && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 [background-size:72px_72px] opacity-30 ${
+          className={`pointer-events-none absolute inset-0 [background-size:72px_72px] opacity-25 ${
             isDarkTheme
-              ? "bg-[linear-gradient(to_right,rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)]"
-              : "bg-[linear-gradient(to_right,rgba(15,23,42,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.015)_1px,transparent_1px)]"
+              ? "bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)]"
+              : "bg-[linear-gradient(to_right,rgba(15,23,42,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.01)_1px,transparent_1px)]"
           }`}
         />
       )}
@@ -248,208 +241,274 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             const imageUrl = !s.imageUrl || isInvalidBlob ? "" : s.imageUrl;
             const hasValidImage =
               Boolean(imageUrl) && !imgErrors[idx];
-            const isCenteredLayout = isCentered || !hasValidImage;
 
             return (
               <div
                 key={s.id || idx}
                 aria-hidden={!isActive}
-                className={`w-full shrink-0 transition-opacity duration-500 ${
-                  isActive ? "opacity-100" : "opacity-30"
+                className={`w-full shrink-0 transition-opacity duration-700 ${
+                  isActive ? "opacity-100" : "opacity-0 pointer-events-none"
                 }`}
               >
-                <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+                <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-14 xl:py-20">
                   <div
-                    className={`grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center w-full ${
-                      isCenteredLayout
-                        ? "lg:col-span-12"
-                        : ""
-                    }`}
+                    className={`grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center`}
                   >
-                    {(!isCenteredLayout || !hasValidImage) && (
-                      <div
-                        className={`lg:col-span-6 flex flex-col items-center text-center lg:items-start lg:text-left space-y-4 sm:space-y-5 ${
-                          isCenteredLayout ? "lg:col-span-12 max-w-3xl mx-auto" : ""
-                        }`}
-                      >
-                        {tagText && (
-                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider border ${
-                            isDarkTheme
-                              ? "text-accent bg-accent/10 border-accent/20"
-                              : "text-primary bg-primary/5 border-primary/10"
-                          }`}>
-                            {tagText}
-                          </span>
-                        )}
-
-                        <HeadingTag className={`font-heading text-3xl sm:text-4xl md:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.02em] leading-[1.12] max-w-xl xl:max-w-none ${
-                          isDarkTheme ? "text-white" : "text-slate-950"
-                        }`}>
-                          {renderHighlightedHeadline(
-                            s.headline,
-                            s.headlineHighlightWords ?? 0,
+                    {layoutVariant === "centered-editorial" ? (
+                      <>
+                        <div className="lg:col-span-12 max-w-3xl mx-auto text-center">
+                          {tagText && (
+                            <span className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-wider border mb-4 ${
+                              isDarkTheme
+                                ? "text-accent bg-accent/10 border-accent/20"
+                                : "text-primary bg-primary/5 border-primary/10"
+                            }`}>
+                              {tagText}
+                            </span>
                           )}
-                        </HeadingTag>
 
-                        {s.subheadline && (
-                          <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.7] font-normal ${
-                            isDarkTheme ? "text-slate-300" : "text-slate-600"
+                          <h1 className={`font-heading text-4xl sm:text-5xl md:text-[56px] lg:text-[64px] xl:text-[72px] font-bold tracking-[-0.025em] leading-[1.1] mb-6 ${
+                            isDarkTheme ? "text-white" : "text-slate-950"
                           }`}>
-                            {s.subheadline}
-                          </p>
-                        )}
+                            {renderHighlightedHeadline(
+                              s.headline,
+                              s.headlineHighlightWords ?? 0,
+                            )}
+                          </h1>
 
-                        {(s.primaryCtaText || s.secondaryCtaText) && (
-                          <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 w-full sm:w-auto ${
-                            isCenteredLayout ? "justify-center" : "justify-center lg:justify-start"
-                          }`}>
-                            {s.primaryCtaText && (
-                              <MagneticButton>
+                          {s.subheadline && (
+                            <p className={`text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-[1.75] font-normal mb-10 ${
+                              isDarkTheme ? "text-slate-300" : "text-slate-600"
+                            }`}>
+                              {s.subheadline}
+                            </p>
+                          )}
+
+                          {(s.primaryCtaText || s.secondaryCtaText) && (
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+                              {s.primaryCtaText && (
+                                <MagneticButton>
+                                  <Link
+                                    href={s.primaryCtaLink || "/contact"}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-8 py-4 text-base font-semibold text-primary-foreground shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 transition-all w-full sm:w-auto cursor-pointer"
+                                  >
+                                    <span>{s.primaryCtaText}</span>
+                                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
+                                  </Link>
+                                </MagneticButton>
+                              )}
+
+                              {s.secondaryCtaText && (
                                 <Link
-                                  href={s.primaryCtaLink || "/contact"}
-                                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/15 hover:shadow-md hover:shadow-primary/25 transition-all w-full sm:w-auto cursor-pointer"
+                                  href={s.secondaryCtaLink || "/services"}
+                                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-8 py-4 text-base font-semibold shadow-xs transition-all w-full sm:w-auto ${
+                                    isDarkTheme
+                                      ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
+                                      : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-800 hover:text-primary"
+                                  }`}
                                 >
-                                  <span>{s.primaryCtaText}</span>
-                                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
+                                  <span>{s.secondaryCtaText}</span>
                                 </Link>
-                              </MagneticButton>
-                            )}
+                              )}
+                            </div>
+                          )}
 
-                            {s.secondaryCtaText && (
-                              <Link
-                                href={s.secondaryCtaLink || "/services"}
-                                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-7 py-3.5 text-sm font-semibold shadow-xs transition-all w-full sm:w-auto ${
-                                  isDarkTheme
-                                    ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
-                                    : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-800 hover:text-primary"
-                                }`}
-                              >
-                                <span>{s.secondaryCtaText}</span>
-                              </Link>
-                            )}
+                          {s.showQuickAudit === true && showInstantAuditModal && (
+                            <button
+                              type="button"
+                              onClick={() => setAuditModalOpen(true)}
+                              className={`mt-6 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
+                                isDarkTheme
+                                  ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                                  : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
+                              }`}
+                            >
+                              <span>{s.auditButtonText?.trim() || "Free Website Audit"}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {hasValidImage && (
+                          <div className="lg:col-span-12 mt-12 sm:mt-16 lg:mt-0">
+                            <div className="relative w-full aspect-[16/9] max-w-4xl mx-auto rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-100">
+                              <img
+                                src={imageUrl}
+                                alt={s.imageAlt || s.headline}
+                                onError={() =>
+                                  setImgErrors((prev) => ({
+                                    ...prev,
+                                    [idx]: true,
+                                  }))
+                                }
+                                className="w-full h-full object-cover object-center"
+                              />
+                            </div>
                           </div>
                         )}
-
-                        {s.showQuickAudit === true && showInstantAuditModal && (
-                          <button
-                            type="button"
-                            onClick={() => setAuditModalOpen(true)}
-                            className={`inline-flex items-center justify-center gap-2 mt-2 sm:mt-0 rounded-lg border px-5 py-2 text-sm font-semibold transition-colors ${
+                      </>
+                    ) : (
+                      <>
+                        {/* Left: Editorial Copy */}
+                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-6 lg:space-y-7">
+                          {tagText && (
+                            <span className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-wider border ${
                               isDarkTheme
-                                ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-                                : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
-                            }`}
-                          >
-                            <span>{s.auditButtonText?.trim() || "Free Website Audit"}</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {(hasValidImage || hasMetric) && (
-                      <div
-                        className={`relative ${
-                          isCenteredLayout
-                            ? "lg:col-span-12 pt-4 sm:pt-6 max-w-3xl mx-auto"
-                            : "lg:col-span-6 pt-2 sm:pt-4"
-                        }`}
-                      >
-                        {hasMetric ? (
-                          <div className={`relative mx-auto max-w-xl ${
-                            isCenteredLayout ? "max-w-3xl" : ""
-                          }`}>
-                            <div className={`rounded-2xl border overflow-hidden shadow-sm ${
-                              isDarkTheme
-                                ? "bg-slate-900 border-slate-800"
-                                : "bg-white border-slate-200"
+                                ? "text-accent bg-accent/10 border-accent/20"
+                                : "text-primary bg-primary/5 border-primary/10"
                             }`}>
-                              {hasValidImage ? (
-                                <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
-                                  <img
-                                    src={imageUrl}
-                                    alt={s.imageAlt || s.headline}
-                                    onError={() =>
-                                      setImgErrors((prev) => ({
-                                        ...prev,
-                                        [idx]: true,
-                                      }))
-                                    }
-                                    className="w-full h-full object-cover object-center"
-                                  />
-                                  {(s.metricTitle || s.metricValue) && (
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-[#0F172A]/10 to-transparent pointer-events-none" />
-                                  )}
-                                  {(s.metricTitle || s.metricValue) && (
-                                    <div className="absolute bottom-4 inset-x-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
-                                      {s.metricTitle && (
-                                        <span className="text-xs font-semibold text-white truncate">
-                                          {s.metricTitle}
-                                        </span>
-                                      )}
-                                      {s.metricValue && (
-                                        <span className="text-sm sm:text-base font-bold text-white tabular-nums">
-                                          {s.metricValue}
-                                        </span>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="aspect-[16/9] w-full bg-slate-100 rounded-none">
-                                  <div className="h-full flex items-center justify-center text-slate-400 text-xs font-medium">
-                                    Add banner image
-                                  </div>
-                                </div>
+                              {tagText}
+                            </span>
+                          )}
+
+                          <h1 className={`font-heading text-3xl sm:text-4xl md:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.025em] leading-[1.1] ${
+                            isDarkTheme ? "text-white" : "text-slate-950"
+                          }`}>
+                            {renderHighlightedHeadline(
+                              s.headline,
+                              s.headlineHighlightWords ?? 0,
+                            )}
+                          </h1>
+
+                          {s.subheadline && (
+                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal ${
+                              isDarkTheme ? "text-slate-300" : "text-slate-600"
+                            }`}>
+                              {s.subheadline}
+                            </p>
+                          )}
+
+                          {(s.primaryCtaText || s.secondaryCtaText) && (
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+                              {s.primaryCtaText && (
+                                <MagneticButton>
+                                  <Link
+                                    href={s.primaryCtaLink || "/contact"}
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-8 py-4 text-base font-semibold text-primary-foreground shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 transition-all w-full sm:w-auto cursor-pointer"
+                                  >
+                                    <span>{s.primaryCtaText}</span>
+                                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
+                                  </Link>
+                                </MagneticButton>
                               )}
-                              <div className={`p-5 sm:p-6 ${
+
+                              {s.secondaryCtaText && (
+                                <Link
+                                  href={s.secondaryCtaLink || "/services"}
+                                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-8 py-4 text-base font-semibold shadow-xs transition-all w-full sm:w-auto ${
+                                    isDarkTheme
+                                      ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
+                                      : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-800 hover:text-primary"
+                                  }`}
+                                >
+                                  <span>{s.secondaryCtaText}</span>
+                                </Link>
+                              )}
+                            </div>
+                          )}
+
+                          {s.showQuickAudit === true && showInstantAuditModal && (
+                            <button
+                              type="button"
+                              onClick={() => setAuditModalOpen(true)}
+                              className={`mt-5 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
+                                isDarkTheme
+                                  ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                                  : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
+                              }`}
+                            >
+                              <span>{s.auditButtonText?.trim() || "Free Website Audit"}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Right: Image */}
+                        {hasValidImage || hasMetric ? (
+                          <div className="lg:col-span-6 relative">
+                            {hasMetric ? (
+                              <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl ${
                                 isDarkTheme ? "bg-slate-900" : "bg-white"
                               }`}>
-                                <div className="flex items-baseline justify-between gap-3">
-                                  <div>
-                                    {s.metricLabel && (
-                                      <span className={`text-[10px] uppercase font-semibold tracking-wider block ${
-                                        isDarkTheme ? "text-slate-400" : "text-slate-500"
-                                      }`}>
-                                        {s.metricLabel}
-                                      </span>
+                                {hasValidImage && (
+                                  <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
+                                    <img
+                                      src={imageUrl}
+                                      alt={s.imageAlt || s.headline}
+                                      onError={() =>
+                                        setImgErrors((prev) => ({
+                                          ...prev,
+                                          [idx]: true,
+                                        }))
+                                      }
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                    {(s.metricTitle || s.metricValue) && (
+                                      <>
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/50 via-[#0F172A]/10 to-transparent pointer-events-none" />
+                                        <div className="absolute bottom-6 inset-x-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6">
+                                          {s.metricTitle && (
+                                            <span className="text-xs font-semibold text-white truncate">
+                                              {s.metricTitle}
+                                            </span>
+                                          )}
+                                          {s.metricValue && (
+                                            <span className="text-sm sm:text-base font-bold text-white tabular-nums">
+                                              {s.metricValue}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </>
                                     )}
-                                    <div className="flex items-baseline gap-2.5 mt-1">
-                                      {s.metricValue && (
-                                        <span className={`font-heading text-3xl sm:text-[34px] font-bold tabular-nums tracking-tight ${
-                                          isDarkTheme ? "text-white" : "text-slate-950"
+                                  </div>
+                                )}
+                                <div className="mt-6 p-6">
+                                  <div className="flex items-baseline justify-between gap-3">
+                                    <div>
+                                      {s.metricLabel && (
+                                        <span className={`text-[10px] uppercase font-semibold tracking-wider block ${
+                                          isDarkTheme ? "text-slate-400" : "text-slate-500"
                                         }`}>
-                                          {s.metricValue}
+                                          {s.metricLabel}
                                         </span>
                                       )}
-                                      {s.metricDelta && (
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
-                                          <ArrowRight className="w-3.5 h-3.5 mr-0.5" />
-                                          {s.metricDelta}
-                                        </span>
-                                      )}
+                                      <div className="flex items-baseline gap-2.5 mt-1">
+                                        {s.metricValue && (
+                                          <span className={`font-heading text-3xl sm:text-[34px] font-bold tabular-nums tracking-tight ${
+                                            isDarkTheme ? "text-white" : "text-slate-950"
+                                          }`}>
+                                            {s.metricValue}
+                                          </span>
+                                        )}
+                                        {s.metricDelta && (
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                                            <ArrowRight className="w-3.5 h-3.5 mr-0.5" />
+                                            {s.metricDelta}
+                                          </span>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
+                            ) : (
+                              <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-100">
+                                <img
+                                  src={imageUrl}
+                                  alt={s.imageAlt || s.headline}
+                                  onError={() =>
+                                    setImgErrors((prev) => ({
+                                      ...prev,
+                                      [idx]: true,
+                                    }))
+                                  }
+                                  className="w-full h-full object-cover object-center"
+                                />
+                              </div>
+                            )}
                           </div>
-                        ) : (
-                          <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
-                            <img
-                              src={imageUrl}
-                              alt={s.imageAlt || s.headline}
-                              onError={() =>
-                                setImgErrors((prev) => ({
-                                  ...prev,
-                                  [idx]: true,
-                                }))
-                              }
-                              className="w-full h-full object-cover object-center"
-                            />
-                          </div>
-                        )}
-                      </div>
+                        ) : null}
+                      </>
                     )}
                   </div>
                 </div>
@@ -469,7 +528,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
             <div
               onMouseEnter={() => setIsHoverPaused(true)}
               onMouseLeave={() => setIsHoverPaused(false)}
-              className="flex items-center justify-between gap-3 py-3"
+              className="flex items-center justify-between gap-3 py-5"
             >
               <div className="hidden md:flex items-center gap-1 flex-1 min-w-0">
                 {rawSlides.map((s, i) => {
@@ -545,8 +604,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                 <span
                   className={`ml-auto text-[10px] font-mono font-semibold tabular-nums ${
                     isDarkTheme ? "text-slate-300" : "text-slate-600"
-                  }`}
-                >
+                  }`}>
                   0{safeIndex + 1} / 0{rawSlides.length}
                 </span>
               </div>
