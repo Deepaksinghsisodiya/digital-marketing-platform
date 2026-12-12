@@ -4,7 +4,6 @@ import { toast } from "../../utils/toast";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Portal } from "../../components/ui/Portal";
 import {
-  Sparkles,
   Plus,
   Trash2,
   Edit3,
@@ -29,7 +28,7 @@ import {
 } from "../../store/api/adminApi";
 import type { CmsBlock } from "../../types";
 
-export type HeroLayoutVariant = "split-dashboard" | "split-clean-media" | "centered-editorial";
+export type HeroLayoutVariant = "split-clean-media" | "centered-editorial" | "hero-bento" | "minimal";
 export type HeroHeightMode = "screen" | "compact";
 export type HeroSurfaceTheme = "light" | "tinted" | "dark";
 
@@ -181,7 +180,7 @@ export const HeroBannersPage: React.FC = () => {
   const [heroEnabled, setHeroEnabled] = useState<boolean>(true);
   const [autoplay, setAutoplay] = useState<boolean>(true);
   const [interval, setInterval] = useState<number>(3000);
-  const [layoutVariant, setLayoutVariant] = useState<HeroLayoutVariant>("split-dashboard");
+  const [layoutVariant, setLayoutVariant] = useState<HeroLayoutVariant>("split-clean-media");
   const [heightMode, setHeightMode] = useState<HeroHeightMode>("screen");
   const [surfaceTheme, setSurfaceTheme] = useState<HeroSurfaceTheme>("light");
   const [showGridBackdrop, setShowGridBackdrop] = useState<boolean>(true);
@@ -781,9 +780,9 @@ export const HeroBannersPage: React.FC = () => {
         {/* Row 1: Title + Primary Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Layers className="w-5 h-5" />
+              </div>
             <div>
               <h1 className="text-xl font-black text-slate-900 dark:text-white">
                 Hero Banners Management
@@ -920,9 +919,10 @@ export const HeroBannersPage: React.FC = () => {
               disabled={isSaving || isPublishing}
               className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-md px-1.5 py-0.5 border border-slate-200/80 dark:border-slate-700 font-bold outline-hidden cursor-pointer"
             >
-              <option value="split-dashboard">Split + Metrics</option>
               <option value="split-clean-media">Split + Clean Image</option>
               <option value="centered-editorial">Centered Editorial</option>
+              <option value="hero-bento">Hero + Metric Cards</option>
+              <option value="minimal">Minimal Text Only</option>
             </select>
           </div>
 
@@ -1006,19 +1006,19 @@ export const HeroBannersPage: React.FC = () => {
           </div>
         ) : filteredSlides.length === 0 ? (
           /* Empty State when no slides exist */
-          <div className="text-center py-20 px-4 bg-slate-50/50 dark:bg-slate-900/20">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-inner">
+          <div className="text-center py-24 px-4 bg-slate-50/50 dark:bg-slate-900/20 rounded-2xl border border-slate-100 dark:border-slate-800/50">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
               <Layers className="w-8 h-8" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
               {searchQuery
                 ? "No matching banner slides"
-                : "No Banner Slides in Database"}
+                : "No Banner Slides"}
             </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-6">
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-0.5 mb-6">
               {searchQuery
                 ? `No slides matched your search query "${searchQuery}". Clear search or add a new slide.`
-                : "No dummy data is pre-populated. Click the button below to add your first banner slide with custom image, headline, and action buttons."}
+                : "Add your first banner slide with a real image, headline, and action buttons."}
             </p>
             <button
               type="button"
@@ -1497,7 +1497,7 @@ export const HeroBannersPage: React.FC = () => {
                       <img
                         src={formImageUrl}
                         alt={formImageAlt || "Preview"}
-                        onError={() => {
+                        onError={(e) => {
                           (e.target as HTMLImageElement).style.display =
                             "none";
                         }}
