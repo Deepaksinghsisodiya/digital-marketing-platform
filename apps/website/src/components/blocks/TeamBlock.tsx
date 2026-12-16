@@ -35,8 +35,8 @@ export const TeamBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   }
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-background text-foreground w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-6 sm:py-8 lg:py-10 bg-background text-foreground w-full">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-10 sm:mb-14">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-widest bg-primary/10 text-primary border border-primary/20">
             <Users className="w-3.5 h-3.5 text-primary" />

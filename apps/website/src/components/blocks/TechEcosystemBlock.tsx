@@ -42,8 +42,8 @@ export const TechEcosystemBlock: React.FC<{ block?: CmsBlock }> = ({ block }) =>
     "Built upon industry-standard enterprise marketing, measurement, and engineering infrastructure.";
 
   return (
-    <section className="relative py-20 sm:py-28 overflow-hidden bg-slate-50 dark:bg-slate-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative py-6 sm:py-8 lg:py-10 overflow-hidden bg-slate-50 dark:bg-slate-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={eyebrow}
           title={title}

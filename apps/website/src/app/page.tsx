@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { resolveRegion } from "../config/region";
 import {
   getPublicPage,
@@ -14,11 +13,6 @@ import { getSiteUrl } from "../lib/site-url";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
-
-import {
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
 
 interface BlogPostSummary {
   id: string;
@@ -110,7 +104,7 @@ export default async function HomePage() {
     // fallback defaults
   }
 
-  // Filter CMS blocks based on global section visibility toggles
+  // Filter CMS blocks 100% via Admin sectionVisibility toggles
   const filteredBlocks = (cmsPage?.blocks || []).filter((block) => {
     if (!block.enabled) return false;
     const type = (block.type || "").toLowerCase();
@@ -128,34 +122,34 @@ export default async function HomePage() {
     if (type === "cta" && sectionVisibility.showCtaBanner === false)
       return false;
     if (type === "faq" && sectionVisibility.showFaq === false) return false;
-    if (type === "testimonials" && (sectionVisibility as Record<string, boolean>).showTestimonials === false) return false;
-    if ((type === "casestudies" || type === "portfolio") && (sectionVisibility as Record<string, boolean>).showCaseStudies === false) return false;
+    if (type === "testimonials" && sectionVisibility.showTestimonials === false) return false;
+    if ((type === "casestudies" || type === "portfolio") && sectionVisibility.showCaseStudies === false) return false;
     if (
       (type === "pricing" || type === "pricingblock") &&
-      (sectionVisibility as Record<string, boolean>).showPricing === false
+      sectionVisibility.showPricing === false
     ) {
       return false;
     }
     if (
       (type === "roicalculator" || type === "roi") &&
-      (sectionVisibility as Record<string, boolean>).showRoiCalculator === false
+      sectionVisibility.showRoiCalculator === false
     ) {
       return false;
     }
     if (
       (type === "comparisontable" || type === "comparison") &&
-      (sectionVisibility as Record<string, boolean>).showComparison === false
+      sectionVisibility.showComparison === false
     ) {
       return false;
     }
-    if (type === "processsteps" && (sectionVisibility as Record<string, boolean>).showProcess === false) return false;
+    if ((type === "processsteps" || type === "processtimeline" || type === "process" || type === "timeline") && sectionVisibility.showProcess === false) return false;
     if (
       ["industry", "industryblock", "industries"].includes(type) &&
-      (sectionVisibility as Record<string, boolean>).showIndustries === false
+      sectionVisibility.showIndustries === false
     ) {
       return false;
     }
-    if (type === "logostrip" && (sectionVisibility as Record<string, boolean>).showLogos === false) return false;
+    if (type === "logostrip" && sectionVisibility.showLogos === false) return false;
     return true;
   });
 
@@ -165,12 +159,12 @@ export default async function HomePage() {
           ...b,
           settings: {
             ...(b.settings || {}),
-            showHeroUrgency: (sectionVisibility as Record<string, boolean>).showHeroUrgency !== false,
+            showHeroUrgency: sectionVisibility.showHeroUrgency !== false,
             showInstantAuditModal:
-              (sectionVisibility as Record<string, boolean>).showInstantAuditModal !== false,
+              sectionVisibility.showInstantAuditModal !== false,
           },
         }
-      : b
+      : b,
   );
 
   return (
@@ -197,7 +191,6 @@ export default async function HomePage() {
             </section>
           )}
 
-          {/* Latest Insights / Blog Articles (when available) */}
           {sectionVisibility.showBlogInsights !== false &&
             latestPosts.length > 0 && (
               <Reveal

@@ -41,7 +41,7 @@ export const BentoGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
   if (caseStudies && caseStudies.length > 0) {
     return (
-      <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-16">
+      <section className="py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 max-w-[1270px] mx-auto space-y-10 sm:space-y-16">
         <SectionHeading
           eyebrow="Commercial Proof"
           title={sectionTitle}
@@ -102,7 +102,7 @@ export const BentoGridBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   }
 
   return (
-    <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 sm:space-y-16">
+    <section className="py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 max-w-[1270px] mx-auto space-y-10 sm:space-y-16">
       <SectionHeading
         eyebrow="High-ROI Growth System"
         title={sectionTitle}

@@ -19,7 +19,7 @@ export const LogoStripBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   }
 
   return (
-    <section className="py-6 sm:py-8 md:py-10 bg-gradient-to-b from-white via-slate-50/50 to-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full overflow-hidden">
+    <section className="py-6 sm:py-8 md:py-10 bg-gradient-to-b from-white via-slate-50/50 to-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8 max-w-[1270px] mx-auto w-full overflow-hidden">
       <div className="text-center space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="text-[10px] sm:text-xs uppercase font-extrabold tracking-widest text-slate-500">

@@ -31,6 +31,16 @@ export interface NavbarConfig {
   showSearch?: boolean;
   showCta?: boolean;
   ctaText?: string;
+  showSecondaryCta?: boolean;
+  secondaryCtaText?: string;
+  secondaryCtaUrl?: string;
+  megaMenuPromoTitle?: string;
+  megaMenuPromoDesc?: string;
+  megaMenuCtaText?: string;
+  megaMenuFooterTitle?: string;
+  megaMenuFooterDesc?: string;
+  megaMenuFooterCtaText?: string;
+  megaMenuFooterCtaUrl?: string;
   alignment?: "left" | "center" | "right";
   sticky?: boolean;
   hiddenMenuUrls?: string[];
@@ -228,6 +238,17 @@ export const NavbarStudioPanel: React.FC<{
       showCta: true,
       ctaText: "Book a Call",
       bookingUrl: "/book-a-call",
+      showSecondaryCta: true,
+      secondaryCtaText: "Talk to an Expert",
+      secondaryCtaUrl: "/contact",
+      megaMenuPromoTitle: "Services Built for Real Growth",
+      megaMenuPromoDesc:
+        "Search, paid media, custom web apps, and CRM workflows built around measurable leads and revenue.",
+      megaMenuCtaText: "Explore All Services",
+      megaMenuFooterTitle: "Not sure where to start?",
+      megaMenuFooterDesc: "Tell us your goals and we'll recommend the right scope.",
+      megaMenuFooterCtaText: "Book a Free Consultation",
+      megaMenuFooterCtaUrl: "/book-a-call",
       alignment: "center" as "left" | "center" | "right",
       sticky: true,
     },
@@ -251,6 +272,24 @@ export const NavbarStudioPanel: React.FC<{
         showSearch: values.showSearch,
         showCta: values.showCta,
         ctaText: values.ctaText.trim() || "Book a Call",
+        showSecondaryCta: values.showSecondaryCta,
+        secondaryCtaText: values.secondaryCtaText.trim() || "Talk to an Expert",
+        secondaryCtaUrl: values.secondaryCtaUrl.trim() || "/contact",
+        megaMenuPromoTitle:
+          values.megaMenuPromoTitle.trim() || "Services Built for Real Growth",
+        megaMenuPromoDesc:
+          values.megaMenuPromoDesc.trim() ||
+          "Search, paid media, custom web apps, and CRM workflows built around measurable leads and revenue.",
+        megaMenuCtaText: values.megaMenuCtaText.trim() || "Explore All Services",
+        megaMenuFooterTitle:
+          values.megaMenuFooterTitle.trim() || "Not sure where to start?",
+        megaMenuFooterDesc:
+          values.megaMenuFooterDesc.trim() ||
+          "Tell us your goals and we'll recommend the right scope.",
+        megaMenuFooterCtaText:
+          values.megaMenuFooterCtaText.trim() || "Book a Free Consultation",
+        megaMenuFooterCtaUrl:
+          values.megaMenuFooterCtaUrl.trim() || "/book-a-call",
         alignment: values.alignment,
         sticky: values.sticky,
       };
@@ -325,6 +364,24 @@ export const NavbarStudioPanel: React.FC<{
       showCta: navCfg.showCta !== false,
       ctaText: navCfg.ctaText || "Book a Call",
       bookingUrl: settings.bookingUrl || "/book-a-call",
+      showSecondaryCta: navCfg.showSecondaryCta !== false,
+      secondaryCtaText: navCfg.secondaryCtaText || "Talk to an Expert",
+      secondaryCtaUrl: navCfg.secondaryCtaUrl || "/contact",
+      megaMenuPromoTitle:
+        navCfg.megaMenuPromoTitle || "Services Built for Real Growth",
+      megaMenuPromoDesc:
+        navCfg.megaMenuPromoDesc ||
+        "Search, paid media, custom web apps, and CRM workflows built around measurable leads and revenue.",
+      megaMenuCtaText: navCfg.megaMenuCtaText || "Explore All Services",
+      megaMenuFooterTitle:
+        navCfg.megaMenuFooterTitle || "Not sure where to start?",
+      megaMenuFooterDesc:
+        navCfg.megaMenuFooterDesc ||
+        "Tell us your goals and we'll recommend the right scope.",
+      megaMenuFooterCtaText:
+        navCfg.megaMenuFooterCtaText || "Book a Free Consultation",
+      megaMenuFooterCtaUrl:
+        navCfg.megaMenuFooterCtaUrl || settings.bookingUrl || "/book-a-call",
       alignment: navCfg.alignment || "center",
       sticky: navCfg.sticky !== false,
     });
@@ -543,6 +600,151 @@ export const NavbarStudioPanel: React.FC<{
             />
             <span>Sticky</span>
           </label>
+
+          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={formik.values.showSecondaryCta}
+              onChange={(e) =>
+                formik.setFieldValue("showSecondaryCta", e.target.checked)
+              }
+              className="rounded border-slate-300 text-primary focus:ring-primary"
+            />
+            <span>Secondary CTA</span>
+          </label>
+        </div>
+
+        {/* Secondary CTA & Mega Menu Promo Card */}
+        <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Secondary CTA Text
+              </label>
+              <input
+                type="text"
+                name="secondaryCtaText"
+                value={formik.values.secondaryCtaText}
+                onChange={formik.handleChange}
+                placeholder="Talk to an Expert"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Secondary CTA URL
+              </label>
+              <input
+                type="text"
+                name="secondaryCtaUrl"
+                value={formik.values.secondaryCtaUrl}
+                onChange={formik.handleChange}
+                placeholder="/contact"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Promo Title
+              </label>
+              <input
+                type="text"
+                name="megaMenuPromoTitle"
+                value={formik.values.megaMenuPromoTitle}
+                onChange={formik.handleChange}
+                placeholder="Services Built for Real Growth"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Button Text
+              </label>
+              <input
+                type="text"
+                name="megaMenuCtaText"
+                value={formik.values.megaMenuCtaText}
+                onChange={formik.handleChange}
+                placeholder="Explore All Services"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Mega Menu Promo Description
+            </label>
+            <textarea
+              rows={2}
+              name="megaMenuPromoDesc"
+              value={formik.values.megaMenuPromoDesc}
+              onChange={formik.handleChange}
+              placeholder="Search, paid media, custom web apps, and CRM workflows..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Footer Heading
+              </label>
+              <input
+                type="text"
+                name="megaMenuFooterTitle"
+                value={formik.values.megaMenuFooterTitle}
+                onChange={formik.handleChange}
+                placeholder="Not sure where to start?"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Footer CTA
+              </label>
+              <input
+                type="text"
+                name="megaMenuFooterCtaText"
+                value={formik.values.megaMenuFooterCtaText}
+                onChange={formik.handleChange}
+                placeholder="Book a Free Consultation"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Footer Subtext
+              </label>
+              <input
+                type="text"
+                name="megaMenuFooterDesc"
+                value={formik.values.megaMenuFooterDesc}
+                onChange={formik.handleChange}
+                placeholder="Tell us your goals..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Mega Menu Footer CTA URL
+              </label>
+              <input
+                type="text"
+                name="megaMenuFooterCtaUrl"
+                value={formik.values.megaMenuFooterCtaUrl}
+                onChange={formik.handleChange}
+                placeholder="/book-a-call"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Alignment */}

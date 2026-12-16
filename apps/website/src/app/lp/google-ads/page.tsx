@@ -172,7 +172,7 @@ export default async function GoogleAdsLandingPage() {
           {/* Subtle grid pattern background */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#059669_1px,transparent_1px)] [background-size:16px_16px]" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               {/* Left Column: Outcome Copy */}
               <div className="lg:col-span-7 space-y-6 sm:space-y-8 text-left">
@@ -264,7 +264,7 @@ export default async function GoogleAdsLandingPage() {
             THE PAIN: Where Most Google Ads Budgets Leak
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wider">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
@@ -306,7 +306,7 @@ export default async function GoogleAdsLandingPage() {
             THE AUDIT: What You Get in the Free 48-Hour Audit
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-wider border border-emerald-200">
                 <FileSearch className="w-3.5 h-3.5 text-emerald-600" />
@@ -353,7 +353,7 @@ export default async function GoogleAdsLandingPage() {
             THE FRAMEWORK: How Nexora Manages Google Ads
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-slate-900 text-white border-b border-slate-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wider border border-emerald-500/20">
                 <Layers className="w-3.5 h-3.5 text-emerald-400" />

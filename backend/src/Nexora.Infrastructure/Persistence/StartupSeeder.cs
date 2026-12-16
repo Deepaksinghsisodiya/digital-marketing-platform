@@ -520,48 +520,51 @@ public static class StartupSeeder
                   "slides": [
                     {
                       "id": "slide-1",
-                      "tag": "Paid Media",
-                      "tabLabel": "Paid Media",
-                      "headline": "Paid campaigns built to lower your cost per lead.",
-                      "subheadline": "We structure, test, and manage Google, Meta, and LinkedIn campaigns around qualified pipeline—not vanity clicks.",
-                      "primaryCtaText": "Book a Strategy Call",
-                      "primaryCtaLink": "/book-a-call",
-                      "secondaryCtaText": "View Services",
-                      "secondaryCtaLink": "/services",
-                      "imageUrl": "",
-                      "imageAlt": "Paid media campaign planning session",
+                      "tag": "Digital Marketing for Growing Businesses",
+                      "tabLabel": "Digital Marketing",
+                      "headline": "Build Visibility. Generate Leads. Grow Revenue.",
+                      "headlineHighlightWords": 1,
+                      "subheadline": "A focused digital marketing partner for businesses that want real, measurable growth.",
+                      "primaryCtaText": "Get a Free Marketing Audit",
+                      "primaryCtaLink": "/free-audit",
+                      "secondaryCtaText": "See How We Work",
+                      "secondaryCtaLink": "#growth-process",
+                      "imageUrl": "/images/hero/seo-engineering.jpg",
+                      "imageAlt": "Digital marketing strategist working on a laptop in a modern office",
                       "overlayOpacity": 0.65,
                       "enabled": true,
-                      "showQuickAudit": true
+                      "showQuickAudit": false
                     },
                     {
                       "id": "slide-2",
-                      "tag": "Search & SEO",
-                      "tabLabel": "Search & SEO",
-                      "headline": "Earn high-intent search traffic that compounds.",
-                      "subheadline": "Technical SEO, commercial landing pages, and content built around what your buyers actually search before they convert.",
-                      "primaryCtaText": "Request an SEO Audit",
-                      "primaryCtaLink": "/contact",
-                      "secondaryCtaText": "Explore SEO",
-                      "secondaryCtaLink": "/services",
-                      "imageUrl": "",
-                      "imageAlt": "Search strategy and content review",
+                      "tag": "Performance Marketing",
+                      "tabLabel": "Performance Marketing",
+                      "headline": "Turn Your Ad Spend Into Real Growth.",
+                      "headlineHighlightWords": 1,
+                      "subheadline": "Google Ads, Meta Ads & Lead Generation built around qualified customer acquisition.",
+                      "primaryCtaText": "Get a Free Ad Audit",
+                      "primaryCtaLink": "/free-audit",
+                      "secondaryCtaText": "Explore Paid Media",
+                      "secondaryCtaLink": "/services/paid-ads",
+                      "imageUrl": "/images/hero/paid-ads-studio.jpg",
+                      "imageAlt": "Performance marketer managing Google and Meta ad campaigns",
                       "overlayOpacity": 0.65,
                       "enabled": true,
-                      "showQuickAudit": true
+                      "showQuickAudit": false
                     },
                     {
                       "id": "slide-3",
-                      "tag": "Conversion & CRO",
-                      "tabLabel": "Conversion & CRO",
-                      "headline": "Turn more existing traffic into booked calls.",
-                      "subheadline": "Focused landing pages, clear messaging, and fast lead routing so qualified prospects never drop off.",
-                      "primaryCtaText": "Schedule a Call",
+                      "tag": "Business Growth & Conversion",
+                      "tabLabel": "Business Growth",
+                      "headline": "Build Your Brand. Grow Your Business.",
+                      "headlineHighlightWords": 1,
+                      "subheadline": "Website, SEO & Conversion Optimization designed to turn visitors into booked calls.",
+                      "primaryCtaText": "Book a Strategy Call",
                       "primaryCtaLink": "/book-a-call",
-                      "secondaryCtaText": "See Our Process",
-                      "secondaryCtaLink": "/services",
-                      "imageUrl": "",
-                      "imageAlt": "Landing page conversion review",
+                      "secondaryCtaText": "View Our Work",
+                      "secondaryCtaLink": "/case-studies",
+                      "imageUrl": "/images/hero/conversion-studio.jpg",
+                      "imageAlt": "Growth strategist reviewing website conversion optimization",
                       "overlayOpacity": 0.65,
                       "enabled": true,
                       "showQuickAudit": false
@@ -595,48 +598,49 @@ public static class StartupSeeder
                 "schemaVersion": 1,
                 "enabled": true,
                 "content": {
-                  "sectionTitle": "Full-Stack Performance Marketing Engines",
-                  "sectionSubtitle": "Everything your brand needs to generate qualified customer inquiries, maximize ad spend efficiency, and scale predictable revenue.",
+                  "eyebrow": "Capabilities",
+                  "sectionTitle": "Core channels we manage to grow your pipeline.",
+                  "sectionSubtitle": "We focus on the acquisition, conversion, and tracking systems that turn marketing spend into qualified sales conversations.",
                   "features": [
                     {
-                      "title": "High-Intent Commercial SEO",
-                      "description": "Rank on page #1 of Google for high-value commercial keywords. Bespoke landing architectures, programmatic schema, and authority content that drives paying customers.",
+                      "title": "Search & Technical SEO",
+                      "description": "Site architecture, technical fixes, and commercial pages built to rank for high-intent searches.",
                       "pillar": "Digital Growth",
                       "link": "/services/seo",
                       "enabled": true
                     },
                     {
-                      "title": "Paid Search & Google Ads PMax",
-                      "description": "Capture buyers at the exact second they are searching. Continuous negative matching and smart bidding eliminating 30-40% ad waste while maintaining 4.5x+ ROAS.",
+                      "title": "Paid Search (Google Ads)",
+                      "description": "Account restructuring, negative keyword hygiene, and search campaigns focused on cost per qualified lead.",
                       "pillar": "Digital Growth",
                       "link": "/services/paid-ads",
                       "enabled": true
                     },
                     {
-                      "title": "Paid Social (Meta, Instagram & LinkedIn)",
-                      "description": "Scroll-stopping video ad creatives, laser-focused audience segmentation, and high-converting retargeting funnels tailored for B2B and DTC buyers.",
+                      "title": "Paid Social (Meta & LinkedIn)",
+                      "description": "Targeted campaign testing, creative iteration, and retargeting built for B2B and consumer buyers.",
                       "pillar": "Digital Growth",
                       "link": "/services/paid-social",
                       "enabled": true
                     },
                     {
-                      "title": "Scientific Landing Page CRO",
-                      "description": "Double your sales conversion rate without spending more on media. Multivariate split testing, psychological copy hooks, and sub-second mobile page loads.",
+                      "title": "Landing Pages & CRO",
+                      "description": "Dedicated campaign landing pages, clearer messaging, and A/B tests to improve form and call conversions.",
                       "pillar": "Digital Growth",
                       "link": "/services/cro",
                       "enabled": true
                     },
                     {
-                      "title": "Automated WhatsApp & Email Lead Nurturing",
-                      "description": "Instant sub-60-second lead qualification via automated WhatsApp routing and behavioral email drip sequences that book meetings straight into your calendar.",
-                      "pillar": "AI & Automation",
+                      "title": "Lead Routing & Follow-Up",
+                      "description": "Fast CRM sync, WhatsApp notifications, and automated email follow-ups so inquiries don't go cold.",
+                      "pillar": "Automation",
                       "link": "/services/marketing-automation",
                       "enabled": true
                     },
                     {
-                      "title": "Closed-Loop Revenue Attribution",
-                      "description": "Eliminate vanity metrics. Direct server-side tracking that maps ad clicks to actual closed deals in your CRM, giving you true ROI transparency.",
-                      "pillar": "AI & Automation",
+                      "title": "Tracking & Attribution",
+                      "description": "Clean server-side conversion tracking and CRM reporting so you know which campaigns drive actual deals.",
+                      "pillar": "Analytics",
                       "link": "/services/attribution",
                       "enabled": true
                     }
@@ -649,64 +653,29 @@ public static class StartupSeeder
                 "schemaVersion": 1,
                 "enabled": true,
                 "content": {
-                  "sectionTitle": "The 4-Phase Growth Framework That Multiplies Your Revenue",
-                  "sectionSubtitle": "A systematic, battle-tested execution process designed to turn unpredictable marketing spend into a predictable customer acquisition machine.",
+                  "eyebrow": "Our Growth Process",
+                  "sectionTitle": "A Simple, Result-Focused Process.",
+                  "sectionSubtitle": "Four clear stages designed to align strategy, execution, and measurement without unnecessary complexity.",
                   "steps": [
                     {
                       "number": "01",
-                      "shortLabel": "Audit",
-                      "title": "Ad Spend & Funnel Audit",
-                      "timeline": "Days 1 — 7",
-                      "outcome": "Stop 25–35% Ad Waste",
-                      "clientEffort": "Your Effort: 45-min Kickoff",
-                      "description": "We analyze your existing ad accounts, competitor campaigns, and website drop-offs to immediately stop wasted marketing spend.",
-                      "deliverables": [
-                        "Ad budget waste & leakage breakdown",
-                        "Competitor ad intelligence report",
-                        "High-intent buyer search terms list"
-                      ]
+                      "title": "Understand",
+                      "description": "Understand the business, audience, challenges and objectives."
                     },
                     {
                       "number": "02",
-                      "shortLabel": "Build",
-                      "title": "High-Converting Creatives & Landing Pages",
-                      "timeline": "Days 8 — 14",
-                      "outcome": "2x–3x Higher Page CVR",
-                      "clientEffort": "Your Effort: Creative Approval Only",
-                      "description": "Our creative team designs scroll-stopping ad creatives and writes persuasive copy that hooks buyers and compels them to take action.",
-                      "deliverables": [
-                        "High-converting ad video & image variants",
-                        "Mobile-optimized landing page deployment",
-                        "Instant WhatsApp lead capture funnels"
-                      ]
+                      "title": "Plan",
+                      "description": "Select suitable channels and develop a practical marketing strategy."
                     },
                     {
                       "number": "03",
-                      "shortLabel": "Launch",
-                      "title": "Multi-Channel Campaign Launch",
-                      "timeline": "Days 15 — 30",
-                      "outcome": "Live Revenue Attribution",
-                      "clientEffort": "Your Effort: 15-min Weekly Sync",
-                      "description": "We launch targeted campaigns across Google, Meta, and LinkedIn with continuous budget optimization towards your highest-profit ads.",
-                      "deliverables": [
-                        "Targeted Google & Meta campaign rollout",
-                        "Real-time sales lead & revenue tracking",
-                        "Weekly performance sprint reports"
-                      ]
+                      "title": "Execute",
+                      "description": "Launch campaigns, optimize landing pages and manage marketing activities."
                     },
                     {
                       "number": "04",
-                      "shortLabel": "Scale",
-                      "title": "Scale, Optimize & Compound Profits",
-                      "timeline": "Day 31 Onward",
-                      "outcome": "Compounding ROAS",
-                      "clientEffort": "Your Effort: Executive Review Only",
-                      "description": "We double down on winning audiences, test fresh creative hooks, and optimize conversion rates so customer acquisition gets cheaper over time.",
-                      "deliverables": [
-                        "Weekly creative refreshes & split testing",
-                        "Automated lead nurturing & review drips",
-                        "Monthly strategic ROI review calls"
-                      ]
+                      "title": "Measure",
+                      "description": "Monitor performance, analyze results and identify improvements."
                     }
                   ]
                 }
@@ -730,7 +699,7 @@ public static class StartupSeeder
                       "beforeValue": "35/mo",
                       "afterValue": "144/mo",
                       "summary": "Re-engineered commercial search architecture and deterministic multi-touch attribution, driving 4.85x pipeline velocity.",
-                      "imageUrl": "",
+                      "imageUrl": "/images/hero/seo-engineering.jpg",
                       "caseStudyUrl": "/case-studies",
                       "featured": true,
                       "enabled": true
@@ -745,7 +714,7 @@ public static class StartupSeeder
                       "beforeValue": "1.8x",
                       "afterValue": "4.6x",
                       "summary": "Deployed sub-second Next.js storefront with server-side Meta CAPI and Google Shopping optimization across 14 markets.",
-                      "imageUrl": "",
+                      "imageUrl": "/images/hero/paid-ads-studio.jpg",
                       "caseStudyUrl": "/case-studies",
                       "featured": true,
                       "enabled": true
@@ -958,48 +927,51 @@ public static class StartupSeeder
                           "slides": [
                             {
                               "id": "slide-1",
-                              "tag": "Paid Media",
-                              "tabLabel": "Paid Media",
-                              "headline": "Paid campaigns built to lower your cost per lead.",
-                              "subheadline": "We structure, test, and manage Google, Meta, and LinkedIn campaigns around qualified pipeline—not vanity clicks.",
-                              "primaryCtaText": "Book a Strategy Call",
-                              "primaryCtaLink": "/book-a-call",
-                              "secondaryCtaText": "View Services",
-                              "secondaryCtaLink": "/services",
-                              "imageUrl": "",
-                              "imageAlt": "Paid media campaign planning session",
+                              "tag": "Digital Marketing for Growing Businesses",
+                              "tabLabel": "Digital Marketing",
+                              "headline": "Build Visibility. Generate Leads. Grow Revenue.",
+                              "headlineHighlightWords": 1,
+                              "subheadline": "A focused digital marketing partner for businesses that want real, measurable growth.",
+                              "primaryCtaText": "Get a Free Marketing Audit",
+                              "primaryCtaLink": "/free-audit",
+                              "secondaryCtaText": "See How We Work",
+                              "secondaryCtaLink": "#growth-process",
+                              "imageUrl": "/images/hero/seo-engineering.jpg",
+                              "imageAlt": "Digital marketing strategist working on a laptop in a modern office",
                               "overlayOpacity": 0.65,
                               "enabled": true,
-                              "showQuickAudit": true
+                              "showQuickAudit": false
                             },
                             {
                               "id": "slide-2",
-                              "tag": "Search & SEO",
-                              "tabLabel": "Search & SEO",
-                              "headline": "Earn high-intent search traffic that compounds.",
-                              "subheadline": "Technical SEO, commercial landing pages, and content built around what your buyers actually search before they convert.",
-                              "primaryCtaText": "Request an SEO Audit",
-                              "primaryCtaLink": "/contact",
-                              "secondaryCtaText": "Explore SEO",
-                              "secondaryCtaLink": "/services",
-                              "imageUrl": "",
-                              "imageAlt": "Search strategy and content review",
+                              "tag": "Performance Marketing",
+                              "tabLabel": "Performance Marketing",
+                              "headline": "Turn Your Ad Spend Into Real Growth.",
+                              "headlineHighlightWords": 1,
+                              "subheadline": "Google Ads, Meta Ads & Lead Generation built around qualified customer acquisition.",
+                              "primaryCtaText": "Get a Free Ad Audit",
+                              "primaryCtaLink": "/free-audit",
+                              "secondaryCtaText": "Explore Paid Media",
+                              "secondaryCtaLink": "/services/paid-ads",
+                              "imageUrl": "/images/hero/paid-ads-studio.jpg",
+                              "imageAlt": "Performance marketer managing Google and Meta ad campaigns",
                               "overlayOpacity": 0.65,
                               "enabled": true,
-                              "showQuickAudit": true
+                              "showQuickAudit": false
                             },
                             {
                               "id": "slide-3",
-                              "tag": "Conversion & CRO",
-                              "tabLabel": "Conversion & CRO",
-                              "headline": "Turn more existing traffic into booked calls.",
-                              "subheadline": "Focused landing pages, clear messaging, and fast lead routing so qualified prospects never drop off.",
-                              "primaryCtaText": "Schedule a Call",
+                              "tag": "Business Growth & Conversion",
+                              "tabLabel": "Business Growth",
+                              "headline": "Build Your Brand. Grow Your Business.",
+                              "headlineHighlightWords": 1,
+                              "subheadline": "Website, SEO & Conversion Optimization designed to turn visitors into booked calls.",
+                              "primaryCtaText": "Book a Strategy Call",
                               "primaryCtaLink": "/book-a-call",
-                              "secondaryCtaText": "See Our Process",
-                              "secondaryCtaLink": "/services",
-                              "imageUrl": "",
-                              "imageAlt": "Landing page conversion review",
+                              "secondaryCtaText": "View Our Work",
+                              "secondaryCtaLink": "/case-studies",
+                              "imageUrl": "/images/hero/conversion-studio.jpg",
+                              "imageAlt": "Growth strategist reviewing website conversion optimization",
                               "overlayOpacity": 0.65,
                               "enabled": true,
                               "showQuickAudit": false
@@ -1033,48 +1005,49 @@ public static class StartupSeeder
                         "schemaVersion": 1,
                         "enabled": true,
                         "content": {
-                          "sectionTitle": "Full-Stack Performance Marketing Engines",
-                          "sectionSubtitle": "Everything your brand needs to generate qualified customer inquiries, maximize ad spend efficiency, and scale predictable revenue.",
+                          "eyebrow": "Capabilities",
+                          "sectionTitle": "Core channels we manage to grow your pipeline.",
+                          "sectionSubtitle": "We focus on the acquisition, conversion, and tracking systems that turn marketing spend into qualified sales conversations.",
                           "features": [
                             {
-                              "title": "High-Intent Commercial SEO",
-                              "description": "Rank on page #1 of Google for high-value commercial keywords. Bespoke landing architectures, programmatic schema, and authority content that drives paying customers.",
+                              "title": "Search & Technical SEO",
+                              "description": "Site architecture, technical fixes, and commercial pages built to rank for high-intent searches.",
                               "pillar": "Digital Growth",
                               "link": "/services/seo",
                               "enabled": true
                             },
                             {
-                              "title": "Paid Search & Google Ads PMax",
-                              "description": "Capture buyers at the exact second they are searching. Continuous negative matching and smart bidding eliminating 30-40% ad waste while maintaining 4.5x+ ROAS.",
+                              "title": "Paid Search (Google Ads)",
+                              "description": "Account restructuring, negative keyword hygiene, and search campaigns focused on cost per qualified lead.",
                               "pillar": "Digital Growth",
                               "link": "/services/paid-ads",
                               "enabled": true
                             },
                             {
-                              "title": "Paid Social (Meta, Instagram & LinkedIn)",
-                              "description": "Scroll-stopping video ad creatives, laser-focused audience segmentation, and high-converting retargeting funnels tailored for B2B and DTC buyers.",
+                              "title": "Paid Social (Meta & LinkedIn)",
+                              "description": "Targeted campaign testing, creative iteration, and retargeting built for B2B and consumer buyers.",
                               "pillar": "Digital Growth",
                               "link": "/services/paid-social",
                               "enabled": true
                             },
                             {
-                              "title": "Scientific Landing Page CRO",
-                              "description": "Double your sales conversion rate without spending more on media. Multivariate split testing, psychological copy hooks, and sub-second mobile page loads.",
+                              "title": "Landing Pages & CRO",
+                              "description": "Dedicated campaign landing pages, clearer messaging, and A/B tests to improve form and call conversions.",
                               "pillar": "Digital Growth",
                               "link": "/services/cro",
                               "enabled": true
                             },
                             {
-                              "title": "Automated WhatsApp & Email Lead Nurturing",
-                              "description": "Instant sub-60-second lead qualification via automated WhatsApp routing and behavioral email drip sequences that book meetings straight into your calendar.",
-                              "pillar": "AI & Automation",
+                              "title": "Lead Routing & Follow-Up",
+                              "description": "Fast CRM sync, WhatsApp notifications, and automated email follow-ups so inquiries don't go cold.",
+                              "pillar": "Automation",
                               "link": "/services/marketing-automation",
                               "enabled": true
                             },
                             {
-                              "title": "Closed-Loop Revenue Attribution",
-                              "description": "Eliminate vanity metrics. Direct server-side tracking that maps ad clicks to actual closed deals in your CRM, giving you true ROI transparency.",
-                              "pillar": "AI & Automation",
+                              "title": "Tracking & Attribution",
+                              "description": "Clean server-side conversion tracking and CRM reporting so you know which campaigns drive actual deals.",
+                              "pillar": "Analytics",
                               "link": "/services/attribution",
                               "enabled": true
                             }
@@ -1087,64 +1060,29 @@ public static class StartupSeeder
                         "schemaVersion": 1,
                         "enabled": true,
                         "content": {
-                          "sectionTitle": "The 4-Phase Growth Framework That Multiplies Your Revenue",
-                          "sectionSubtitle": "A systematic, battle-tested execution process designed to turn unpredictable marketing spend into a predictable customer acquisition machine.",
+                          "eyebrow": "Our Growth Process",
+                          "sectionTitle": "A Simple, Result-Focused Process.",
+                          "sectionSubtitle": "Four clear stages designed to align strategy, execution, and measurement without unnecessary complexity.",
                           "steps": [
                             {
                               "number": "01",
-                              "shortLabel": "Audit",
-                              "title": "Ad Spend & Funnel Audit",
-                              "timeline": "Days 1 — 7",
-                              "outcome": "Stop 25–35% Ad Waste",
-                              "clientEffort": "Your Effort: 45-min Kickoff",
-                              "description": "We analyze your existing ad accounts, competitor campaigns, and website drop-offs to immediately stop wasted marketing spend.",
-                              "deliverables": [
-                                "Ad budget waste & leakage breakdown",
-                                "Competitor ad intelligence report",
-                                "High-intent buyer search terms list"
-                              ]
+                              "title": "Understand",
+                              "description": "Understand the business, audience, challenges and objectives."
                             },
                             {
                               "number": "02",
-                              "shortLabel": "Build",
-                              "title": "High-Converting Creatives & Landing Pages",
-                              "timeline": "Days 8 — 14",
-                              "outcome": "2x–3x Higher Page CVR",
-                              "clientEffort": "Your Effort: Creative Approval Only",
-                              "description": "Our creative team designs scroll-stopping ad creatives and writes persuasive copy that hooks buyers and compels them to take action.",
-                              "deliverables": [
-                                "High-converting ad video & image variants",
-                                "Mobile-optimized landing page deployment",
-                                "Instant WhatsApp lead capture funnels"
-                              ]
+                              "title": "Plan",
+                              "description": "Select suitable channels and develop a practical marketing strategy."
                             },
                             {
                               "number": "03",
-                              "shortLabel": "Launch",
-                              "title": "Multi-Channel Campaign Launch",
-                              "timeline": "Days 15 — 30",
-                              "outcome": "Live Revenue Attribution",
-                              "clientEffort": "Your Effort: 15-min Weekly Sync",
-                              "description": "We launch targeted campaigns across Google, Meta, and LinkedIn with continuous budget optimization towards your highest-profit ads.",
-                              "deliverables": [
-                                "Targeted Google & Meta campaign rollout",
-                                "Real-time sales lead & revenue tracking",
-                                "Weekly performance sprint reports"
-                              ]
+                              "title": "Execute",
+                              "description": "Launch campaigns, optimize landing pages and manage marketing activities."
                             },
                             {
                               "number": "04",
-                              "shortLabel": "Scale",
-                              "title": "Scale, Optimize & Compound Profits",
-                              "timeline": "Day 31 Onward",
-                              "outcome": "Compounding ROAS",
-                              "clientEffort": "Your Effort: Executive Review Only",
-                              "description": "We double down on winning audiences, test fresh creative hooks, and optimize conversion rates so customer acquisition gets cheaper over time.",
-                              "deliverables": [
-                                "Weekly creative refreshes & split testing",
-                                "Automated lead nurturing & review drips",
-                                "Monthly strategic ROI review calls"
-                              ]
+                              "title": "Measure",
+                              "description": "Monitor performance, analyze results and identify improvements."
                             }
                           ]
                         }
@@ -1168,7 +1106,7 @@ public static class StartupSeeder
                               "beforeValue": "35/mo",
                               "afterValue": "144/mo",
                               "summary": "Re-engineered commercial search architecture and deterministic multi-touch attribution, driving 4.85x pipeline velocity.",
-                              "imageUrl": "",
+                              "imageUrl": "/images/hero/seo-engineering.jpg",
                               "caseStudyUrl": "/case-studies",
                               "featured": true,
                               "enabled": true
@@ -1183,7 +1121,7 @@ public static class StartupSeeder
                               "beforeValue": "1.8x",
                               "afterValue": "4.6x",
                               "summary": "Deployed sub-second Next.js storefront with server-side Meta CAPI and Google Shopping optimization across 14 markets.",
-                              "imageUrl": "",
+                              "imageUrl": "/images/hero/paid-ads-studio.jpg",
                               "caseStudyUrl": "/case-studies",
                               "featured": true,
                               "enabled": true

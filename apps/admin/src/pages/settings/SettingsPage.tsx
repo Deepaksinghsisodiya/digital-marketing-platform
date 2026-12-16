@@ -197,7 +197,7 @@ export const SettingsPage: React.FC = () => {
 
   // Tab 5: Website Section Visibility, Maintenance Mode & Widget Controls State
   const [sectionVisibility, setSectionVisibility] = useState<
-    Record<string, boolean | string>
+    Record<string, boolean | string | Array<{ title?: string; subtitle?: string }>>
   >({
     maintenanceMode: false,
     maintenanceTitle: "We're Performing Scheduled Maintenance",
@@ -216,6 +216,15 @@ export const SettingsPage: React.FC = () => {
     showMobileStickyBar: true,
     showCookieBanner: true,
     footerDescription: "",
+    brandSubtitle: "Digital Growth Partner",
+    newsletterTitle: "Weekly Growth Insights",
+    newsletterSubtitle: "Get practical marketing tips, strategies, and updates.",
+    footerTrustItems: [
+      { title: "100% Client-Owned", subtitle: "Your data, always yours" },
+      { title: "Performance Focused", subtitle: "Measurable growth & ROI" },
+      { title: "Secure & Compliant", subtitle: "Industry-standard security" },
+      { title: "Dedicated Support", subtitle: "Real experts, real help" },
+    ],
     businessHours: "",
     copyrightText: "",
     defaultOgImageUrl: "",
@@ -2935,15 +2944,137 @@ export const SettingsPage: React.FC = () => {
                 <textarea
                   rows={2}
                   value={String(sectionVisibility.footerDescription || "")}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setSectionVisibility((prev) => ({
                       ...prev,
                       footerDescription: e.target.value,
-                    }))
-                  }
+                    }));
+                    setIsDirty(true);
+                  }}
                   placeholder="Short brand overview displayed under the footer logo..."
                   className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
                 />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Footer Brand Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.brandSubtitle || "")}
+                  onChange={(e) => {
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      brandSubtitle: e.target.value,
+                    }));
+                    setIsDirty(true);
+                  }}
+                  placeholder="Digital Growth Partner"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Footer Newsletter Title
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.newsletterTitle || "")}
+                  onChange={(e) => {
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      newsletterTitle: e.target.value,
+                    }));
+                    setIsDirty(true);
+                  }}
+                  placeholder="Weekly Growth Insights"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Footer Newsletter Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={String(sectionVisibility.newsletterSubtitle || "")}
+                  onChange={(e) => {
+                    setSectionVisibility((prev) => ({
+                      ...prev,
+                      newsletterSubtitle: e.target.value,
+                    }));
+                    setIsDirty(true);
+                  }}
+                  placeholder="Get practical marketing tips, strategies, and updates."
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div className="md:col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-2">
+                  Footer Trust Highlights (4 Items)
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(
+                    (Array.isArray(sectionVisibility.footerTrustItems)
+                      ? sectionVisibility.footerTrustItems
+                      : [
+                          { title: "100% Client-Owned", subtitle: "Your data, always yours" },
+                          { title: "Performance Focused", subtitle: "Measurable growth & ROI" },
+                          { title: "Secure & Compliant", subtitle: "Industry-standard security" },
+                          { title: "Dedicated Support", subtitle: "Real experts, real help" },
+                        ]) as Array<{ title?: string; subtitle?: string }>
+                  ).slice(0, 4).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3 space-y-2"
+                    >
+                      <input
+                        type="text"
+                        value={String(item?.title || "")}
+                        onChange={(e) => {
+                          const current = Array.isArray(sectionVisibility.footerTrustItems)
+                            ? [...(sectionVisibility.footerTrustItems as Array<{ title?: string; subtitle?: string }>)]
+                            : [
+                                { title: "100% Client-Owned", subtitle: "Your data, always yours" },
+                                { title: "Performance Focused", subtitle: "Measurable growth & ROI" },
+                                { title: "Secure & Compliant", subtitle: "Industry-standard security" },
+                                { title: "Dedicated Support", subtitle: "Real experts, real help" },
+                              ];
+                          current[idx] = { ...current[idx], title: e.target.value };
+                          setSectionVisibility((prev) => ({
+                            ...prev,
+                            footerTrustItems: current,
+                          }));
+                          setIsDirty(true);
+                        }}
+                        placeholder={`Trust Title ${idx + 1}`}
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-white"
+                      />
+                      <input
+                        type="text"
+                        value={String(item?.subtitle || "")}
+                        onChange={(e) => {
+                          const current = Array.isArray(sectionVisibility.footerTrustItems)
+                            ? [...(sectionVisibility.footerTrustItems as Array<{ title?: string; subtitle?: string }>)]
+                            : [
+                                { title: "100% Client-Owned", subtitle: "Your data, always yours" },
+                                { title: "Performance Focused", subtitle: "Measurable growth & ROI" },
+                                { title: "Secure & Compliant", subtitle: "Industry-standard security" },
+                                { title: "Dedicated Support", subtitle: "Real experts, real help" },
+                              ];
+                          current[idx] = { ...current[idx], subtitle: e.target.value };
+                          setSectionVisibility((prev) => ({
+                            ...prev,
+                            footerTrustItems: current,
+                          }));
+                          setIsDirty(true);
+                        }}
+                        placeholder={`Trust Subtitle ${idx + 1}`}
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-300"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

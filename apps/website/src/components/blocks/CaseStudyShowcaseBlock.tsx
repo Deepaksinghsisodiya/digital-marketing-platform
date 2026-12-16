@@ -39,10 +39,10 @@ export const CaseStudyShowcaseBlock: React.FC<{ block: CmsBlock }> = ({ block })
   const icons = [TrendingUp, BarChart3, Target];
 
   return (
-    <section className="py-14 sm:py-20 lg:py-24 bg-slate-950 text-white w-full relative overflow-hidden border-y border-slate-900">
+    <section className="py-6 sm:py-8 lg:py-10 bg-slate-950 text-white w-full relative overflow-hidden border-y border-slate-900">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.14),transparent_60%)] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-10 sm:mb-14">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-widest bg-primary/15 text-blue-300 border border-primary/30">

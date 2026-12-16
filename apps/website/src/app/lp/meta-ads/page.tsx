@@ -174,7 +174,7 @@ export default async function MetaAdsLandingPage() {
           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               {/* Left Column: Outcome Copy */}
               <div className="lg:col-span-7 space-y-6 sm:space-y-8 text-left">
@@ -265,7 +265,7 @@ export default async function MetaAdsLandingPage() {
             THE PAIN: Why Most Meta Ad Campaigns Burn Out
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wider">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
@@ -307,7 +307,7 @@ export default async function MetaAdsLandingPage() {
             THE PLAYBOOK: The Nexora Meta Scaling Framework
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 text-xs font-bold uppercase tracking-wider border border-indigo-200">
                 <PlaySquare className="w-3.5 h-3.5 text-indigo-600" />
@@ -357,7 +357,7 @@ export default async function MetaAdsLandingPage() {
             WHAT YOU GET IN THE AUDIT
            ======================================================== */}
         <section className="py-16 sm:py-20 bg-slate-900 text-white border-b border-slate-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-wider border border-indigo-500/20">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400" />

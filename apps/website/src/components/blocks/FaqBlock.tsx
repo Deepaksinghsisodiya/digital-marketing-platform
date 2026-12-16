@@ -3,12 +3,21 @@
 import React, { useMemo, useState } from "react";
 import type { CmsBlock } from "../../lib/cms";
 import {
-  ChevronRight,
+  ArrowRight,
+  BarChart3,
+  Calendar,
   Clock,
+  Code2,
+  Database,
+  Globe,
   HelpCircle,
-  MessageSquare,
+  Layers,
+  Rocket,
   Search,
+  ShieldCheck,
+  SlidersHorizontal,
   X,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -34,31 +43,72 @@ function inferCategory(item: FaqItem): string {
     return "Pricing & Contracts";
   }
   if (/\b(time|timeline|days|weeks|months|fast|roi|roas|results|guarantee|scale)\b/.test(text)) {
-    return "Results & Timeline";
+    return "Timeline";
   }
-  if (/\b(track|tracking|pixel|capi|analytics|crm|hubspot|seo|landing|dashboard|own|account)\b/.test(text)) {
-    return "Tech & Tracking";
+  if (/\b(track|tracking|pixel|capi|analytics|crm|hubspot|attribution)\b/.test(text)) {
+    return "Tracking";
   }
-  return "Strategy & Process";
+  if (/\b(seo|landing|website|edit|cms|developer|tech|page)\b/.test(text)) {
+    return "Technology";
+  }
+  return "Strategy";
 }
+
+function getQuestionIcon(question: string) {
+  const q = question.toLowerCase();
+  if (/\b(quick|fast|deploy|launch|days|time)\b/.test(q)) return Zap;
+  if (/\b(country|global|india|usa|market|region)\b/.test(q)) return Globe;
+  if (/\b(edit|cms|code|developer|website|page)\b/.test(q)) return Code2;
+  if (/\b(track|attribution|server|crm|data|analytics)\b/.test(q)) return Database;
+  return HelpCircle;
+}
+
+function getCategoryIcon(cat: string) {
+  const c = cat.toLowerCase();
+  if (c.includes("strategy")) return Rocket;
+  if (c.includes("track")) return BarChart3;
+  if (c.includes("tech")) return Layers;
+  if (c.includes("time")) return Clock;
+  return HelpCircle;
+}
+
+const TRUST_HIGHLIGHTS = [
+  {
+    icon: ShieldCheck,
+    title: "Expert Guidance",
+    description: "Get answers from real specialists",
+  },
+  {
+    icon: Zap,
+    title: "Fast Response",
+    description: "Typically under 2 business hours",
+  },
+  {
+    icon: Layers,
+    title: "Practical & Relevant",
+    description: "Clear, implementation ready answers",
+  },
+  {
+    icon: Rocket,
+    title: "Growth Focused",
+    description: "Built around real business outcomes",
+  },
+];
 
 export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const { content } = block;
   const title = (content.title as string) || "Frequently Asked Questions";
-  const rawItems = Array.isArray(content?.items)
-    ? (content.items as Array<FaqItem & { enabled?: boolean }>)
-    : [];
-
-  const items = useMemo(
-    () =>
-      rawItems
-        .filter((i) => i && i.enabled !== false && i.question)
-        .map((i) => ({
-          ...i,
-          resolvedCategory: inferCategory(i),
-        })),
-    [rawItems]
-  );
+  const items = useMemo(() => {
+    const rawItems = Array.isArray(content?.items)
+      ? (content.items as Array<FaqItem & { enabled?: boolean }>)
+      : [];
+    return rawItems
+      .filter((i) => i && i.enabled !== false && i.question)
+      .map((i) => ({
+        ...i,
+        resolvedCategory: inferCategory(i),
+      }));
+  }, [content?.items]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -85,6 +135,36 @@ export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     return null;
   }
 
+  // Highlight the last word dynamically using the Admin theme color (text-primary)
+  const renderHeading = () => {
+    const words = title.trim().split(/\s+/);
+    if (words.length <= 1) return title;
+    const lastWord = words[words.length - 1];
+    const prefix = words.slice(0, -1).join(" ");
+    return (
+      <>
+        {prefix}{" "}
+        <span className="relative inline-block text-primary">
+          {lastWord}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 220 12"
+            fill="none"
+            className="absolute -bottom-1.5 left-0 w-full h-2.5 text-primary/55 pointer-events-none"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M2 8.5C58 2.5 148 2 218 8"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+      </>
+    );
+  };
+
   // FAQPage JSON-LD Schema
   const faqSchema = {
     "@context": "https://schema.org",
@@ -100,110 +180,154 @@ export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   };
 
   return (
-    <section className="py-12 sm:py-16 lg:py-22 bg-background text-slate-900 border-t border-slate-200/80 w-full relative overflow-hidden">
+    <section className="py-6 sm:py-8 lg:py-10 bg-gradient-to-b from-primary/[0.03] via-white to-primary/[0.02] text-slate-900 border-t border-slate-200/80 w-full relative overflow-hidden">
       {/* Schema Injection */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* Unified max-w-7xl container with exact navbar padding (px-4 sm:px-6 lg:px-8) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column (Sticky on Desktop): Header + Search + Categories + Support Callout */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+      {/* Dynamic Theme-Tinted Ambient Accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 w-[380px] h-[380px] rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -right-16 w-[340px] h-[340px] rounded-full bg-primary/10 blur-3xl"
+      />
+
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Column: Header + Search + Category Pills + Still Have a Question Card */}
+          <div className="lg:col-span-5 space-y-5">
             <div className="text-center lg:text-left space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] sm:text-xs font-bold uppercase tracking-widest shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold tracking-wide shadow-2xs">
                 <HelpCircle className="w-3.5 h-3.5 text-primary" />
                 <span>Knowledge &amp; FAQ</span>
               </div>
-              <h2 className="font-heading text-2xl xs:text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight">
-                {title}
+              <h2 className="font-heading text-2xl sm:text-4xl lg:text-[40px] font-extrabold text-slate-950 tracking-[-0.025em] leading-[1.12]">
+                {renderHeading()}
               </h2>
-              <p className="text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed font-normal max-w-xl mx-auto lg:mx-0">
+              <p className="text-sm text-slate-600 leading-relaxed font-normal max-w-xl mx-auto lg:mx-0">
                 Everything you need to know about our growth methodology, revenue tracking, and campaign launch timelines.
               </p>
             </div>
 
-            {/* Instant Search Bar */}
+            {/* Search Input */}
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search pricing, timeline, tracking..."
+                placeholder="Search your question..."
                 aria-label="Search frequently asked questions"
-                className="w-full rounded-xl bg-white border border-slate-200/90 pl-10 pr-9 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
+                className="w-full rounded-xl bg-white border border-slate-200/90 pl-10 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
               />
-              {searchQuery && (
+              {searchQuery ? (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear FAQ search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                </span>
               )}
             </div>
 
             {/* Category Filter Pills */}
             {categories.length > 1 && (
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
                 {categories.map((cat) => {
                   const isActive = selectedCategory === cat;
+                  const CatIcon = cat === "All" ? null : getCategoryIcon(cat);
                   return (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         isActive
-                          ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                          ? "bg-primary text-primary-foreground border-primary shadow-xs"
                           : "bg-white text-slate-600 border-slate-200/90 hover:border-primary/40 hover:text-primary"
                       }`}
                     >
-                      {cat}
+                      {CatIcon && (
+                        <CatIcon
+                          className={`w-3 h-3 ${isActive ? "text-primary-foreground" : "text-primary"}`}
+                        />
+                      )}
+                      <span>{cat}</span>
                     </button>
                   );
                 })}
               </div>
             )}
 
-            {/* Support Question Callout Card */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/90 border border-slate-200/90 flex flex-col gap-4 shadow-2xs">
-              <div className="flex items-start gap-3.5 text-left">
-                <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-md shadow-primary/25">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                    Have a specific question about your growth strategy?
-                  </h4>
-                  <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
-                    Connect with our team for a tailored walkthrough of your goals.
-                  </p>
-                </div>
-              </div>
+            {/* Still Have a Question Card (Theme-Tinted) */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-primary/[0.08] via-primary/[0.03] to-white border border-primary/20 relative overflow-hidden shadow-2xs">
+              <div className="relative z-10 flex items-center justify-between gap-4">
+                <div className="space-y-3 max-w-xs">
+                  <div>
+                    <h4 className="text-base sm:text-lg font-extrabold text-slate-950">
+                      Still have a question?
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-slate-600 font-normal mt-1 leading-relaxed">
+                      Talk to our team for a personalized walkthrough of your goals.
+                    </p>
+                  </div>
 
-              <div className="space-y-2">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-300 hover:border-primary/50 px-5 py-2.5 text-xs font-bold text-slate-800 hover:text-primary transition-all shadow-2xs w-full text-center"
-                >
-                  <span>Ask Custom Question</span>
-                  <ChevronRight className="w-4 h-4 text-primary" />
-                </Link>
-                <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500">
-                  <Clock className="w-3.5 h-3.5 text-primary" />
-                  <span>Typical response time: under 2 business hours</span>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground px-5 py-2.5 text-xs font-semibold shadow-sm shadow-primary/25 transition-all group"
+                  >
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <span>Ask a Custom Question</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                    <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>Typical response time: under 2 business hours</span>
+                  </div>
                 </div>
+
+                {/* Theme-Colored Dual Chat Bubble SVG */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 110 95"
+                  className="hidden sm:block w-24 h-20 shrink-0 text-primary"
+                  fill="none"
+                >
+                  <path
+                    d="M38 36c0-10 9-18 20-18h24c11 0 20 8 20 18v12c0 10-9 18-20 18H67l-12 10 2-10c-11-1-19-8-19-18V36z"
+                    fill="#FFFFFF"
+                    stroke="currentColor"
+                    strokeOpacity="0.22"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M8 24c0-10 9-18 20-18h24c11 0 20 8 20 18v11c0 10-9 18-20 18H39l-12 10 2-10C18 52 8 45 8 35V24z"
+                    fill="currentColor"
+                  />
+                  <circle cx="28" cy="30" r="3" fill="#FFFFFF" />
+                  <circle cx="40" cy="30" r="3" fill="#FFFFFF" />
+                  <circle cx="52" cy="30" r="3" fill="#FFFFFF" />
+                </svg>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Numbered Accordion with Category Tags */}
+          {/* Right Column: Icon-Led Accordion Cards */}
           <div className="lg:col-span-7">
             {filteredItems.length > 0 ? (
               <Stagger staggerMs={60}>
@@ -213,41 +337,47 @@ export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
                   defaultValue="item-0"
                   className="space-y-3"
                 >
-                  {filteredItems.map((item, idx) => (
-                    <StaggerItem key={`${item.question}-${idx}`} index={idx}>
-                      <AccordionItem
-                        value={`item-${idx}`}
-                        className="border border-slate-200/90 rounded-xl sm:rounded-2xl px-4 sm:px-6 py-0.5 data-[state=open]:border-primary/40 data-[state=open]:border-l-4 data-[state=open]:border-l-primary data-[state=open]:bg-primary/[0.03] data-[state=open]:shadow-xs transition-all duration-200 bg-white"
-                      >
-                        <AccordionTrigger
-                          iconVariant="plus-minus"
-                          className="text-sm sm:text-base font-bold text-slate-900 hover:text-primary hover:no-underline py-4 text-left gap-3"
+                  {filteredItems.map((item, idx) => {
+                    const QIcon = getQuestionIcon(item.question);
+                    return (
+                      <StaggerItem key={`${item.question}-${idx}`} index={idx}>
+                        <AccordionItem
+                          value={`item-${idx}`}
+                          className="border border-slate-200/90 rounded-2xl px-4 sm:px-5 py-0.5 data-[state=open]:border-primary/45 data-[state=open]:bg-primary/[0.03] data-[state=open]:shadow-sm transition-all duration-200 bg-white"
                         >
-                          <span className="flex items-start gap-3 text-left">
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0 mt-0.5">
-                              {String(idx + 1).padStart(2, "0")}
+                          <AccordionTrigger
+                            iconVariant="chevron"
+                            className="text-sm sm:text-[15px] font-bold text-slate-900 hover:text-primary hover:no-underline py-4 text-left gap-3"
+                          >
+                            <span className="flex items-center gap-3.5 text-left">
+                              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary shrink-0">
+                                <QIcon className="w-4 h-4" />
+                              </span>
+                              <span className="leading-snug">{item.question}</span>
                             </span>
-                            <span>{item.question}</span>
-                          </span>
-                        </AccordionTrigger>
-                        <AccordionContent className="text-xs sm:text-sm md:text-[15px] text-slate-600 leading-relaxed font-normal pl-9 space-y-2.5">
-                          <p>{item.answer}</p>
-                          <div className="pt-1 flex items-center justify-between text-[11px]">
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold">
-                              {item.resolvedCategory}
-                            </span>
-                            <Link
-                              href="/contact"
-                              className="font-bold text-primary hover:underline inline-flex items-center gap-1"
-                            >
-                              <span>Book 15-min clarity call</span>
-                              <ChevronRight className="w-3 h-3" />
-                            </Link>
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </StaggerItem>
-                  ))}
+                          </AccordionTrigger>
+                          <AccordionContent className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal pl-12.5 space-y-3 pb-4">
+                            <p>{item.answer}</p>
+                            <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200/90 text-slate-600 font-medium">
+                                  <Layers className="w-3 h-3 text-primary" />
+                                  <span>{item.resolvedCategory}</span>
+                                </span>
+                              </div>
+                              <Link
+                                href="/contact"
+                                className="font-bold text-primary hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>Book 15-min clarity call</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Link>
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      </StaggerItem>
+                    );
+                  })}
                 </Accordion>
               </Stagger>
             ) : (
@@ -271,6 +401,28 @@ export const FaqBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Bottom 4-Item Trust Strip */}
+        <div className="mt-7 sm:mt-9 pt-6 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {TRUST_HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="flex items-start gap-3">
+                <span className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/15 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-slate-950 leading-snug">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-slate-500 leading-snug mt-0.5">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

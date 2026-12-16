@@ -141,28 +141,32 @@ const AnnouncementCarousel: React.FC<{
         {items.map((item, idx) => (
           <div
             key={item.id || idx}
-            className="flex-[0_0_100%] min-w-0 flex items-center justify-center gap-2 sm:gap-2.5 text-center px-2"
+            className="flex-[0_0_100%] min-w-0 flex items-center justify-center gap-2 sm:gap-3 text-center px-2"
           >
+            <Sparkles className="w-3.5 h-3.5 text-white/80 shrink-0 hidden xs:inline-block" />
+
             {item.badge && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-extrabold border border-primary/25 text-[10px] uppercase tracking-wider shrink-0">
-                <Sparkles className="w-3 h-3 text-primary" />
-                <span>{item.badge}</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold border border-white/25 text-[10px] tracking-wide shrink-0">
+                {item.badge}
               </span>
             )}
 
-            <span className="text-slate-700 font-medium text-[11px] sm:text-xs truncate min-w-0 max-w-[230px] xs:max-w-[340px] sm:max-w-xl md:max-w-3xl">
+            <span className="text-white font-medium text-[11px] sm:text-xs truncate min-w-0 max-w-[175px] xs:max-w-[260px] sm:max-w-xl md:max-w-2xl">
               {item.text}
             </span>
 
             {item.linkUrl && (
-              <Link
-                href={item.linkUrl}
-                tabIndex={isScrolled ? -1 : undefined}
-                className="inline-flex items-center gap-1 font-bold text-primary hover:text-primary-foreground hover:bg-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full transition-colors shrink-0 text-[11px] group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span>{item.linkText || "Explore"}</span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
+              <>
+                <span className="hidden sm:inline-block h-3 w-px bg-white/25 shrink-0" aria-hidden="true" />
+                <Link
+                  href={item.linkUrl}
+                  tabIndex={isScrolled ? -1 : undefined}
+                  className="inline-flex items-center gap-1 font-semibold text-white hover:text-white/80 transition-colors shrink-0 text-[11px] sm:text-xs group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+                >
+                  <span>{item.linkText || "Explore What's New"}</span>
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </>
             )}
           </div>
         ))}
@@ -188,13 +192,13 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({
   return (
     <div
       aria-hidden={isScrolled}
-      className={`relative z-50 w-full bg-white text-slate-800 text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
+      className={`relative z-50 w-full bg-primary-hover text-primary-foreground text-[11px] sm:text-xs transition-all duration-300 ease-out select-none overflow-hidden ${
         isScrolled
           ? "max-h-0 opacity-0 py-0 border-b-0 pointer-events-none invisible"
-          : "max-h-14 opacity-100 py-1.5 sm:py-2 border-b border-slate-200/80 bg-[linear-gradient(90deg,rgb(var(--nexora-primary-rgb)/0.05)_0%,var(--nexora-surface)_50%,rgb(var(--nexora-accent-rgb)/0.05)_100%)]"
+          : "max-h-9 h-8 sm:h-9 opacity-100 border-b border-primary"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+      <div className="max-w-[1270px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-center">
         <AnnouncementCarousel
           key={carouselKey}
           items={items}

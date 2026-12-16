@@ -75,8 +75,8 @@ export const ROICalculatorBlock: React.FC<ROICalculatorBlockProps> = ({ block })
   }, [monthlySpend, conversionRate, dealSize, channelMode]);
 
   return (
-    <section className="py-20 sm:py-28 relative overflow-hidden bg-white border-y border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-6 sm:py-8 lg:py-10 relative overflow-hidden bg-white border-y border-slate-200/80">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <SectionHeading
           eyebrow="Interactive Growth Simulator"
           title={sectionTitle}

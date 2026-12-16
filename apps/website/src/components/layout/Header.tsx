@@ -4,10 +4,13 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "../motion/useReducedMotion";
 import type { PublicSiteSettings, PublicMenu, PublicMenuItem } from "../../lib/cms";
 import {
   Search,
   ChevronDown,
+  ChevronRight,
   Menu,
   X,
   ArrowRight,
@@ -17,8 +20,38 @@ import {
   Code2,
   Cpu,
   Layers,
+  Phone,
+  Rocket,
+  Calendar,
+  BarChart3,
+  Megaphone,
+  Target,
+  Users,
+  Monitor,
+  ShoppingCart,
+  Zap,
+  BarChart2,
+  GitBranch,
+  Database,
 } from "lucide-react";
 import { AnnouncementBar } from "./AnnouncementBar";
+
+function getServiceLinkIcon(label: string) {
+  const lower = label.toLowerCase();
+  if (lower.includes("seo")) return Search;
+  if (lower.includes("paid") || lower.includes("ads")) return Megaphone;
+  if (lower.includes("cro") || lower.includes("conversion")) return Target;
+  if (lower.includes("content")) return Layers;
+  if (lower.includes("social")) return Users;
+  if (lower.includes("design")) return Monitor;
+  if (lower.includes("app")) return Layers;
+  if (lower.includes("commerce") || lower.includes("shop")) return ShoppingCart;
+  if (lower.includes("ai")) return Zap;
+  if (lower.includes("analytic") || lower.includes("report")) return BarChart2;
+  if (lower.includes("lead")) return GitBranch;
+  if (lower.includes("crm")) return Database;
+  return Code2;
+}
 
 interface HeaderProps {
   settings?: PublicSiteSettings | null;
@@ -31,6 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
   menu,
 }) => {
   const pathname = usePathname();
+  const isReduced = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
@@ -148,6 +182,16 @@ export const Header: React.FC<HeaderProps> = ({
     showSearch?: boolean;
     showCta?: boolean;
     ctaText?: string;
+    showSecondaryCta?: boolean;
+    secondaryCtaText?: string;
+    secondaryCtaUrl?: string;
+    megaMenuPromoTitle?: string;
+    megaMenuPromoDesc?: string;
+    megaMenuCtaText?: string;
+    megaMenuFooterTitle?: string;
+    megaMenuFooterDesc?: string;
+    megaMenuFooterCtaText?: string;
+    megaMenuFooterCtaUrl?: string;
     alignment?: "left" | "center" | "right";
     sticky?: boolean;
     hiddenMenuUrls?: string[];
@@ -167,6 +211,23 @@ export const Header: React.FC<HeaderProps> = ({
   const showSearch = navConfig.showSearch !== false;
   const showCta = navConfig.showCta !== false;
   const ctaText = navConfig.ctaText?.trim() || "Book a Call";
+  const showSecondaryCta = navConfig.showSecondaryCta !== false;
+  const secondaryCtaText = navConfig.secondaryCtaText?.trim() || "Talk to an Expert";
+  const secondaryCtaUrl = navConfig.secondaryCtaUrl?.trim() || "/contact";
+  const megaMenuPromoTitle = navConfig.megaMenuPromoTitle?.trim() || "Services Built for Real Growth";
+  const megaMenuPromoDesc =
+    navConfig.megaMenuPromoDesc?.trim() ||
+    "Search, paid media, custom web apps, and CRM workflows built around measurable leads and revenue.";
+  const megaMenuCtaText = navConfig.megaMenuCtaText?.trim() || "Explore All Services";
+  const megaMenuFooterTitle =
+    navConfig.megaMenuFooterTitle?.trim() || "Not sure where to start?";
+  const megaMenuFooterDesc =
+    navConfig.megaMenuFooterDesc?.trim() ||
+    "Tell us your goals and we'll recommend the right scope.";
+  const megaMenuFooterCtaText =
+    navConfig.megaMenuFooterCtaText?.trim() || "Book a Free Consultation";
+  const megaMenuFooterCtaUrl =
+    navConfig.megaMenuFooterCtaUrl?.trim() || bookingUrl;
   const alignment = navConfig.alignment || "center";
   const isSticky = navConfig.sticky !== false;
   const hiddenSet = new Set(
@@ -217,11 +278,11 @@ export const Header: React.FC<HeaderProps> = ({
       {/* 2. Main Sticky Header Navigation */}
       <div
         className={`w-full transition-all duration-300 border-b ${isScrolled
-          ? "bg-white border-slate-200 shadow-sm"
-          : "bg-white/95 backdrop-blur-md border-slate-200/80 shadow-2xs"
+          ? "bg-white/95 backdrop-blur-md border-slate-200 shadow-sm"
+          : "bg-white border-slate-200/80"
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-5 h-16 sm:h-[68px]">
+        <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-5 h-14 sm:h-16 relative">
           {/* Brand Logo & Wordmark (from Admin -> Site Settings) */}
           <Link
             href="/"
@@ -316,14 +377,16 @@ export const Header: React.FC<HeaderProps> = ({
                   (a, b) => a.displayOrder - b.displayOrder,
                 );
                 const isWide = sortedChildren.length >= 4;
-                const isMega = sortedChildren.length >= 9;
+                const isMega =
+                  sortedChildren.length >= 9 ||
+                  (item.label.toLowerCase().includes("service") && sortedChildren.length >= 3);
                 dropdownLinkRefs.current[dropdownKey] = [];
                 let linkSlot = 0;
 
                 return (
                   <div
                     key={dropdownKey}
-                    className="relative shrink-0 h-full flex items-center"
+                    className={`${isMega ? "static" : "relative"} shrink-0 h-full flex items-center`}
                     onMouseEnter={() => handleDropdownEnter(dropdownKey)}
                     onMouseLeave={handleDropdownLeave}
                   >
@@ -357,12 +420,19 @@ export const Header: React.FC<HeaderProps> = ({
                       />
                     </button>
 
-                    {activeDropdown === dropdownKey && (
-                      <div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={triggerId}
-                        onKeyDown={(e) => {
+                    <AnimatePresence>
+                      {activeDropdown === dropdownKey && (
+                        <motion.div
+                          key={panelId}
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={triggerId}
+                          initial={isReduced ? { opacity: 1 } : { opacity: 0, y: -12, scale: 0.985 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={isReduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
+                          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                          style={{ transformOrigin: "top center" }}
+                          onKeyDown={(e) => {
                           const links = (dropdownLinkRefs.current[dropdownKey] || []).filter(
                             Boolean,
                           ) as HTMLAnchorElement[];
@@ -393,18 +463,19 @@ export const Header: React.FC<HeaderProps> = ({
                             links[links.length - 1]?.focus();
                           }
                         }}
-                        className={`absolute top-full bg-white rounded-b-2xl rounded-t-none border border-t-0 border-slate-200 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.16)] p-6 animate-in fade-in-50 duration-150 z-50 select-none max-h-[75vh] overflow-y-auto whitespace-normal ${
+                        className={`absolute top-full mt-0 before:content-[''] before:absolute before:-top-2 before:inset-x-0 before:h-2 bg-white rounded-b-2xl rounded-t-none border border-t-0 border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(17,24,39,0.16)] p-5 lg:p-6 z-50 select-none max-h-[78vh] overflow-y-auto whitespace-normal ${
                           isMega
-                            ? "left-0 w-[min(920px,calc(100vw-2rem))] lg:w-[680px] xl:w-[880px] 2xl:w-[940px]"
+                            ? "inset-x-4 sm:inset-x-6 lg:inset-x-8"
                             : isWide
-                              ? "left-0 w-[540px] max-w-[calc(100vw-2rem)]"
-                              : "left-0 min-w-[260px]"
+                              ? "left-0 w-[520px] max-w-[calc(100vw-2rem)]"
+                              : "left-0 min-w-[250px]"
                         }`}
                       >
-                        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 px-1">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            {item.label} ({sortedChildren.length})
-                          </span>
+                        {!isMega && (
+                          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 px-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                              {item.label} ({sortedChildren.length})
+                            </span>
                           {item.url && (() => {
                             const slot = linkSlot++;
                             return (
@@ -421,7 +492,8 @@ export const Header: React.FC<HeaderProps> = ({
                               </Link>
                             );
                           })()}
-                        </div>
+                          </div>
+                        )}
                         {isMega ? (
                           (() => {
                             const growth: PublicMenuItem[] = [];
@@ -446,18 +518,35 @@ export const Header: React.FC<HeaderProps> = ({
                               growth.length > 0 && web.length > 0 && automation.length > 0;
                             const columns = hasAllGroups
                               ? [
-                                  { title: "Digital Growth", icon: TrendingUp, items: growth },
-                                  { title: "Web & Engineering", icon: Code2, items: web },
-                                  { title: "AI, CRM & Analytics", icon: Cpu, items: automation },
+                                  {
+                                    title: "Digital Growth",
+                                    description: "Search, paid media, and conversion work focused on qualified leads.",
+                                    icon: BarChart3,
+                                    items: growth,
+                                  },
+                                  {
+                                    title: "Web & Engineering",
+                                    description: "Websites, web apps, and e-commerce built for speed and clarity.",
+                                    icon: Code2,
+                                    items: web,
+                                  },
+                                  {
+                                    title: "AI, CRM & Analytics",
+                                    description: "Lead routing, CRM setup, and tracking that ties spend to pipeline.",
+                                    icon: Cpu,
+                                    items: automation,
+                                  },
                                 ]
                               : [
                                   {
-                                    title: "Core",
-                                    icon: Layers,
+                                    title: "Digital Growth",
+                                    description: "Search, paid media, and conversion work focused on qualified leads.",
+                                    icon: BarChart3,
                                     items: sortedChildren.slice(0, Math.ceil(sortedChildren.length / 3)),
                                   },
                                   {
-                                    title: "Solutions",
+                                    title: "Web & Engineering",
+                                    description: "Websites, web apps, and e-commerce built for speed and clarity.",
                                     icon: Code2,
                                     items: sortedChildren.slice(
                                       Math.ceil(sortedChildren.length / 3),
@@ -465,72 +554,139 @@ export const Header: React.FC<HeaderProps> = ({
                                     ),
                                   },
                                   {
-                                    title: "Operations",
+                                    title: "AI, CRM & Analytics",
+                                    description: "Lead routing, CRM setup, and tracking that ties spend to pipeline.",
                                     icon: Cpu,
                                     items: sortedChildren.slice(Math.ceil((sortedChildren.length * 2) / 3)),
                                   },
                                 ];
 
                             return (
-                              <div className="space-y-5 whitespace-normal">
-                                <div className="grid grid-cols-3 gap-6">
-                                  {columns.map((col) => {
-                                    const ColIcon = col.icon;
-                                    return (
-                                      <div key={col.title} className="space-y-1">
-                                        <div className="px-2.5 pb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-primary border-b border-slate-100 mb-1.5">
-                                          <ColIcon className="w-3.5 h-3.5 shrink-0" />
-                                          <span>{col.title}</span>
-                                        </div>
-                                        {col.items.map((child) => {
-                                          const slot = linkSlot++;
-                                          return (
-                                            <Link
-                                              ref={(el) => {
-                                                dropdownLinkRefs.current[dropdownKey]![slot] = el;
-                                              }}
-                                              key={child.id || child.url}
-                                              href={child.url}
-                                              onClick={() => setActiveDropdown(null)}
-                                              className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent text-[13px] font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 hover:border-primary/15 transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-                                            >
-                                              <span className="leading-snug">{child.label}</span>
-                                              <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-primary transition-all shrink-0" />
-                                            </Link>
-                                          );
-                                        })}
-                                      </div>
-                                    );
-                                  })}
+                              <div className="flex flex-col lg:flex-row gap-6 whitespace-normal">
+                                {/* Left Featured Card */}
+                                <div className="w-full lg:w-[236px] shrink-0 rounded-xl bg-primary/[0.06] border border-primary/15 p-5 flex flex-col justify-between relative overflow-hidden">
+                                  <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 220 110"
+                                    className="absolute -bottom-2 -right-2 w-48 h-24 text-primary/15 pointer-events-none"
+                                    fill="currentColor"
+                                  >
+                                    <path d="M0 95 C 45 55, 85 110, 140 60 C 175 30, 200 45, 220 15 L 220 110 L 0 110 Z" />
+                                  </svg>
+
+                                  <div className="relative z-10 space-y-3">
+                                    <div className="w-10 h-10 rounded-xl bg-white border border-primary/15 shadow-2xs flex items-center justify-center text-primary">
+                                      <BarChart3 className="w-5 h-5" />
+                                    </div>
+                                    <h3 className="text-lg font-extrabold text-slate-900 leading-snug tracking-tight">
+                                      {megaMenuPromoTitle}
+                                    </h3>
+                                    <p className="text-xs text-slate-600 leading-relaxed">
+                                      {megaMenuPromoDesc}
+                                    </p>
+                                  </div>
+
+                                  <div className="relative z-10 pt-5">
+                                    {(() => {
+                                      const slot = linkSlot++;
+                                      return (
+                                        <Link
+                                          ref={(el) => {
+                                            dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                          }}
+                                          href={item.url || "/services"}
+                                          onClick={() => setActiveDropdown(null)}
+                                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs font-semibold shadow-xs transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                                        >
+                                          <span>{megaMenuCtaText}</span>
+                                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                        </Link>
+                                      );
+                                    })()}
+                                  </div>
                                 </div>
 
-                                {/* Clean Bottom Diagnostic Strip (No cramped dark box) */}
-                                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4 px-2">
-                                  <div className="flex items-center gap-2.5 text-xs text-slate-600">
-                                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 text-primary shrink-0">
-                                      <Sparkles className="w-3.5 h-3.5" />
-                                    </span>
-                                    <span>
-                                      <strong className="text-slate-900 font-semibold">Not sure which engine fits?</strong>{" "}
-                                      Get a custom 90-day SEO, paid media, and CRO roadmap.
-                                    </span>
+                                {/* Right Side: 3 Service Columns + Bottom Consultation Strip */}
+                                <div className="flex-1 min-w-0 flex flex-col justify-between">
+                                  <div className="grid grid-cols-3 divide-x divide-slate-100">
+                                    {columns.map((col) => {
+                                      const ColIcon = col.icon;
+                                      return (
+                                        <div key={col.title} className="px-4 first:pl-0 last:pr-0 flex flex-col">
+                                          <div className="flex items-start gap-2.5 pb-3 mb-2 border-b border-slate-100">
+                                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 text-primary shrink-0 mt-0.5">
+                                              <ColIcon className="w-4 h-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                              <div className="text-[13px] font-bold text-slate-900 leading-tight">
+                                                {col.title}
+                                              </div>
+                                              <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                                                {col.description}
+                                              </p>
+                                            </div>
+                                          </div>
+                                          <div className="space-y-0.5">
+                                            {col.items.map((child) => {
+                                              const slot = linkSlot++;
+                                              const ItemIcon = getServiceLinkIcon(child.label);
+                                              return (
+                                                <Link
+                                                  ref={(el) => {
+                                                    dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                                  }}
+                                                  key={child.id || child.url}
+                                                  href={child.url}
+                                                  onClick={() => setActiveDropdown(null)}
+                                                  className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 hover:text-primary hover:bg-primary/[0.06] transition-colors group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                                                >
+                                                  <span className="flex items-center gap-2 min-w-0">
+                                                    <ItemIcon className="w-3.5 h-3.5 text-primary/75 group-hover:text-primary shrink-0 transition-colors" />
+                                                    <span className="leading-snug">{child.label}</span>
+                                                  </span>
+                                                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                                                </Link>
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
                                   </div>
-                                  {(() => {
-                                    const slot = linkSlot++;
-                                    return (
-                                      <Link
-                                        ref={(el) => {
-                                          dropdownLinkRefs.current[dropdownKey]![slot] = el;
-                                        }}
-                                        href="/free-audit"
-                                        onClick={() => setActiveDropdown(null)}
-                                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs font-bold transition-colors shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                                      >
-                                        <span>Free Growth Audit</span>
-                                        <ArrowRight className="w-3.5 h-3.5" />
-                                      </Link>
-                                    );
-                                  })()}
+
+                                  {/* Bottom Consultation Strip */}
+                                  <div className="mt-4 px-4 py-3 rounded-xl bg-slate-50/90 border border-slate-100 flex items-center justify-between gap-4">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 text-primary shrink-0">
+                                        <Rocket className="w-4 h-4" />
+                                      </span>
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-semibold text-slate-900">
+                                          {megaMenuFooterTitle}
+                                        </div>
+                                        <div className="text-[11px] text-slate-500">
+                                          {megaMenuFooterDesc}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    {(() => {
+                                      const slot = linkSlot++;
+                                      return (
+                                        <Link
+                                          ref={(el) => {
+                                            dropdownLinkRefs.current[dropdownKey]![slot] = el;
+                                          }}
+                                          href={megaMenuFooterCtaUrl}
+                                          onClick={() => setActiveDropdown(null)}
+                                          className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 hover:border-primary px-4 py-2 text-xs font-semibold text-slate-800 hover:text-primary shadow-2xs transition-all shrink-0 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                                        >
+                                          <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                                          <span>{megaMenuFooterCtaText}</span>
+                                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                        </Link>
+                                      );
+                                    })()}
+                                  </div>
                                 </div>
                               </div>
                             );
@@ -557,8 +713,9 @@ export const Header: React.FC<HeaderProps> = ({
                             })}
                           </div>
                         )}
-                      </div>
-                    )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               }
@@ -584,27 +741,36 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Right Action Tools: Admin-Controlled Search + Primary CTA */}
-          <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+          {/* Right Action Tools: Search + Talk to Our Team + Primary CTA */}
+          <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
             {showSearch && (
               <Link
                 href="/search"
                 aria-label="Search site"
                 title="Search"
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-2.5 xl:px-3 rounded-xl text-slate-600 hover:text-primary hover:bg-primary/5 hover:border-primary/30 transition-all border border-slate-200/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-primary hover:bg-primary/5 hover:border-primary/30 transition-all border border-slate-200/80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Search className="w-4 h-4 shrink-0" />
-                <span className="hidden xl:inline text-xs font-medium">Search</span>
+              </Link>
+            )}
+
+            {showSecondaryCta && (
+              <Link
+                href={secondaryCtaUrl}
+                className="hidden xl:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-primary/35 bg-white text-slate-800 hover:border-primary hover:text-primary hover:bg-primary/5 text-xs font-semibold transition-all duration-200 shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>{secondaryCtaText}</span>
               </Link>
             )}
 
             {showCta && (
               <Link
                 href={bookingUrl}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-[13px] font-bold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/35 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-primary-hover px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-[13px] font-semibold text-primary-foreground shadow-xs hover:shadow-md active:scale-[0.98] transition-all whitespace-nowrap shrink-0 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 <span>{ctaText}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             )}
 

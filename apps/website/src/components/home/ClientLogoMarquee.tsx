@@ -22,7 +22,7 @@ export const ClientLogoMarquee: React.FC<{
 
   return (
     <section className="py-8 sm:py-12 border-y border-border/60 bg-surface/40 overflow-hidden relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 sm:mb-6 text-center">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 mb-5 sm:mb-6 text-center">
         <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-slate-500">
           {heading}
         </p>

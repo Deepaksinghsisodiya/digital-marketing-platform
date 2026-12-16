@@ -17,6 +17,13 @@ import {
   Clock,
   Loader2,
   ShieldCheck,
+  ChevronRight,
+  Layers,
+  Building2,
+  Users,
+  Zap,
+  Lock,
+  Headphones,
 } from "lucide-react";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
@@ -98,6 +105,10 @@ export const Footer: React.FC<{
     footerDescription?: string;
     businessHours?: string;
     copyrightText?: string;
+    brandSubtitle?: string;
+    newsletterTitle?: string;
+    newsletterSubtitle?: string;
+    footerTrustItems?: Array<{ title?: string; subtitle?: string }>;
   } = {};
   if (settings?.sectionVisibilityJson) {
     try {
@@ -111,6 +122,27 @@ export const Footer: React.FC<{
     siteControls.footerDescription?.trim() || siteConfig.company.description;
   const workingHours = siteControls.businessHours?.trim() || null;
   const copyrightText = siteControls.copyrightText?.trim() || null;
+  const brandSubtitle =
+    siteControls.brandSubtitle?.trim() || "Digital Growth Partner";
+  const newsletterTitle =
+    siteControls.newsletterTitle?.trim() || "Weekly Growth Insights";
+  const newsletterSubtitle =
+    siteControls.newsletterSubtitle?.trim() ||
+    "Get practical marketing tips, strategies, and updates.";
+  const defaultTrustItems = [
+    { title: "100% Client-Owned", subtitle: "Your data, always yours" },
+    { title: "Performance Focused", subtitle: "Measurable growth & ROI" },
+    { title: "Secure & Compliant", subtitle: "Industry-standard security" },
+    { title: "Dedicated Support", subtitle: "Real experts, real help" },
+  ];
+  const trustItems =
+    Array.isArray(siteControls.footerTrustItems) &&
+    siteControls.footerTrustItems.length > 0
+      ? siteControls.footerTrustItems.slice(0, 4).map((it, idx) => ({
+          title: it.title?.trim() || defaultTrustItems[idx]?.title || "",
+          subtitle: it.subtitle?.trim() || defaultTrustItems[idx]?.subtitle || "",
+        }))
+      : defaultTrustItems;
   const bookingUrl = settings?.bookingUrl || "/book-a-call";
 
   const apiBase =
@@ -239,16 +271,49 @@ export const Footer: React.FC<{
 
   return (
     <footer className="border-t border-white/15 bg-[var(--nexora-footer-bg)] text-slate-300 text-xs relative overflow-hidden pb-16 sm:pb-0">
-      {/* Subtle top ambient glow */}
-      <div className="absolute top-0 left-1/3 w-[420px] h-[160px] bg-primary/10 blur-[110px] rounded-full pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/20"
+      />
+      {/* Subtle Theme-Tinted Ambient Waves & Glows */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 180"
+        className="pointer-events-none absolute top-0 left-0 w-72 sm:w-96 h-36 opacity-20"
+        fill="none"
+      >
+        <path
+          d="M0 0 L340 0 C250 75 140 120 0 150 Z"
+          fill="var(--nexora-primary, #2563EB)"
+        />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 420 180"
+        className="pointer-events-none absolute bottom-10 right-0 w-72 sm:w-96 h-36 opacity-20"
+        fill="none"
+      >
+        <path
+          d="M420 180 L40 180 C160 125 270 50 420 0 Z"
+          fill="var(--nexora-primary, #2563EB)"
+        />
+      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[220px] bg-primary/15 blur-[120px] rounded-full"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 -right-24 w-[420px] h-[220px] bg-primary/15 blur-[120px] rounded-full"
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 relative z-10">
-        {/* Brand + Newsletter Column (Span 2) */}
-        <div className="space-y-4 col-span-2 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          {/* Left Column: Brand + Socials + Newsletter Card (Span 4) */}
+          <div className="lg:col-span-4 space-y-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 group rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-3 group rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`${companyName} Home`}
             >
               {logoUrl && !logoError ? (
@@ -256,27 +321,72 @@ export const Footer: React.FC<{
                   src={logoUrl}
                   alt={companyName}
                   onError={() => setLogoError(true)}
-                  className="w-8 h-8 object-contain rounded-lg bg-white border border-white/20 p-1 shadow-2xs"
+                  className="w-9 h-9 object-contain rounded-xl bg-white border border-white/20 p-1 shadow-xs"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shadow-sm">
+                <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-sm">
                   {companyName.charAt(0).toUpperCase()}
                 </div>
               )}
-              <span className="font-heading font-bold text-white text-base tracking-tight group-hover:text-primary transition-colors">
-                {companyName}
-              </span>
+              <div>
+                <span className="font-heading font-bold text-white text-lg tracking-tight group-hover:text-primary transition-colors block leading-none">
+                  {companyName}
+                </span>
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-slate-300/85 block mt-1">
+                  {brandSubtitle}
+                </span>
+              </div>
             </Link>
 
+            <p className="text-slate-300/90 text-xs leading-relaxed max-w-sm">
+              {footerDescription}
+            </p>
+
+            {/* Compact Contact Row (Only real ones shown) */}
+            {(supportPhone || supportEmail || address || workingHours) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-300">
+                {supportPhone && (
+                  <a
+                    href={`tel:${supportPhone}`}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>{supportPhone}</span>
+                  </a>
+                )}
+                {supportEmail && (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>{supportEmail}</span>
+                  </a>
+                )}
+                {address && (
+                  <span className="inline-flex items-center gap-1.5 text-slate-300">
+                    <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>{address}</span>
+                  </span>
+                )}
+                {workingHours && (
+                  <span className="inline-flex items-center gap-1.5 text-slate-300">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{workingHours}</span>
+                  </span>
+                )}
+              </div>
+            )}
+
             {activeSocials.length > 0 && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 {activeSocials.map(([platform, url]) => (
                   <a
                     key={platform}
                     href={url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-lg bg-white/5 hover:bg-primary text-slate-300 hover:text-primary-foreground flex items-center justify-center border border-white/10 hover:border-primary transition-all text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-primary text-slate-300 hover:text-primary-foreground flex items-center justify-center border border-white/10 hover:border-primary transition-all text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={platform}
                   >
                     {SOCIAL_ICONS[platform.toLowerCase()] || platform.charAt(0).toUpperCase()}
@@ -284,243 +394,290 @@ export const Footer: React.FC<{
                 ))}
               </div>
             )}
-          </div>
 
-          <p className="text-slate-300 text-xs leading-relaxed max-w-sm">
-            {footerDescription}
-          </p>
-
-          {/* Compact Contact Row (Only real ones shown) */}
-          {(supportPhone || supportEmail || address || workingHours) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-300">
-              {supportPhone && (
-                <a
-                  href={`tel:${supportPhone}`}
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>{supportPhone}</span>
-                </a>
-              )}
-              {supportEmail && (
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>{supportEmail}</span>
-                </a>
-              )}
-              {address && (
-                <span className="inline-flex items-center gap-1.5 text-slate-300">
-                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>{address}</span>
+            {/* Glassmorphic Newsletter Card */}
+            <div className="rounded-2xl bg-white/[0.06] border border-white/15 p-4 max-w-sm space-y-3 shadow-lg shadow-black/20">
+              <div className="flex items-start gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <Mail className="w-4 h-4" />
                 </span>
-              )}
-              {workingHours && (
-                <span className="inline-flex items-center gap-1.5 text-slate-300">
-                  <Clock className="w-3.5 h-3.5 shrink-0" />
-                  <span>{workingHours}</span>
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Compact Newsletter Box */}
-          <div className="pt-1 max-w-sm">
-            <label
-              htmlFor="footer-newsletter-email"
-              className="text-[11px] font-bold text-white block mb-1.5"
-            >
-              Weekly Growth Insights
-            </label>
-            {subscribed ? (
-              <div className="text-[11px] text-white font-semibold flex items-center gap-1.5 bg-primary/20 border border-primary/35 rounded-lg px-2.5 py-2">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-primary" /> Subscribed successfully!
-              </div>
-            ) : (
-              <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-1.5">
-                <div className="flex gap-1.5">
-                  <input
-                    id="footer-newsletter-email"
-                    type="email"
-                    value={newsletterEmail}
-                    onChange={(e) => {
-                      setNewsletterEmail(e.target.value);
-                      if (newsletterError) setNewsletterError(null);
-                    }}
-                    aria-invalid={Boolean(newsletterError)}
-                    aria-describedby={newsletterError ? "footer-newsletter-error" : undefined}
-                    placeholder="name@company.com"
-                    className={`w-full bg-white/5 border rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-300/70 focus:outline-none focus:ring-2 focus:ring-primary/40 ${
-                      newsletterError
-                        ? "border-rose-400 focus:ring-rose-400"
-                        : "border-white/15 focus:border-primary"
-                    }`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubscribing}
-                    aria-label="Subscribe"
-                    className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold px-3 py-1.5 rounded-lg transition shrink-0 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                <div>
+                  <label
+                    htmlFor="footer-newsletter-email"
+                    className="text-xs font-bold text-white block leading-snug"
                   >
-                    {isSubscribing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Send className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-                {newsletterError && (
-                  <p id="footer-newsletter-error" role="alert" className="text-[11px] font-medium text-rose-300">
-                    {newsletterError}
+                    {newsletterTitle}
+                  </label>
+                  <p className="text-[11px] text-slate-300/85 mt-0.5 leading-snug">
+                    {newsletterSubtitle}
                   </p>
-                )}
-              </form>
-            )}
+                </div>
+              </div>
+
+              {subscribed ? (
+                <div className="text-[11px] text-white font-semibold flex items-center gap-1.5 bg-primary/20 border border-primary/35 rounded-lg px-2.5 py-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-primary" /> Subscribed successfully!
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 bg-black/25 border border-white/10 rounded-xl p-1 focus-within:border-primary/60 transition-colors">
+                    <input
+                      id="footer-newsletter-email"
+                      type="email"
+                      value={newsletterEmail}
+                      onChange={(e) => {
+                        setNewsletterEmail(e.target.value);
+                        if (newsletterError) setNewsletterError(null);
+                      }}
+                      aria-invalid={Boolean(newsletterError)}
+                      aria-describedby={newsletterError ? "footer-newsletter-error" : undefined}
+                      placeholder="Enter your email address"
+                      className="w-full bg-transparent px-2.5 py-1.5 text-xs text-white placeholder-slate-300/70 border-0 focus:outline-none focus:ring-0"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSubscribing}
+                      aria-label="Subscribe"
+                      className="bg-primary hover:bg-primary-hover text-primary-foreground border border-white/20 font-bold p-2 rounded-lg transition shrink-0 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      {isSubscribing ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+                  {newsletterError && (
+                    <p id="footer-newsletter-error" role="alert" className="text-[11px] font-medium text-rose-300">
+                      {newsletterError}
+                    </p>
+                  )}
+                </form>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Column 2 & 3: Compact Dynamic Footer Menu Columns (max 5 items each) */}
-        {columnItems.length > 0 ? (
-          columnItems.slice(0, 2).map((col) => (
-            <div key={col.id} className="space-y-2.5">
-              <span className="font-heading font-bold text-white text-xs uppercase tracking-wider block">
-                {col.label}
-              </span>
-              <ul className="space-y-2 text-slate-300">
-                {col.children.slice(0, 5).map((link) => (
-                  <li key={link.id}>
-                    <Link
-                      href={link.url || "/"}
-                      className="hover:text-white transition-colors block truncate font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        ) : (
-          <>
-            {/* Column 2: Core Services (Top 5) */}
-            <div className="space-y-2.5">
-              <span className="font-heading font-bold text-white text-xs uppercase tracking-wider block">
-                Services
-              </span>
-              <ul className="space-y-2 text-slate-300">
-                {siteConfig.services.slice(0, 5).map((srv) => (
-                  <li key={srv.slug}>
-                    <Link
-                      href={`/services/${srv.slug}`}
-                      className="hover:text-white transition-colors block truncate font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {srv.title}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link
-                    href="/services"
-                    className="inline-flex items-center gap-1 text-primary hover:underline font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    <span>All Services</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </li>
-              </ul>
+          {/* Right Side: 3 Link Columns + Bottom Trust Highlights (Span 8) */}
+          <div className="lg:col-span-8 flex flex-col justify-between gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
+              {/* Column 1 & 2: Dynamic or Fallback Services + Industries */}
+              {columnItems.length > 0 ? (
+                columnItems.slice(0, 2).map((col, colIdx) => {
+                  const ColIcon = colIdx === 0 ? Layers : Building2;
+                  return (
+                    <div key={col.id} className="space-y-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-white/10 border border-white/15 text-white flex items-center justify-center shrink-0">
+                          <ColIcon className="w-3.5 h-3.5" />
+                        </span>
+                        <div>
+                          <span className="font-heading font-bold text-white text-sm block leading-none">
+                            {col.label}
+                          </span>
+                          <span className="block h-0.5 w-7 bg-gradient-to-r from-white/70 to-transparent rounded-full mt-1.5" />
+                        </div>
+                      </div>
+                      <ul className="space-y-2 text-slate-300">
+                        {col.children.slice(0, 6).map((link) => (
+                          <li key={link.id}>
+                            <Link
+                              href={link.url || "/"}
+                              className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            >
+                              <span className="truncate">{link.label}</span>
+                              <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                            </Link>
+                          </li>
+                        ))}
+                        {col.label.toLowerCase().includes("service") && (
+                          <li>
+                            <Link
+                              href="/services"
+                              className="inline-flex items-center gap-1 text-white hover:underline font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              <span>All Services</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  );
+                })
+              ) : (
+                <>
+                  {/* Fallback Services */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                        <Layers className="w-3.5 h-3.5" />
+                      </span>
+                      <div>
+                        <span className="font-heading font-bold text-white text-sm block leading-none">
+                          Services
+                        </span>
+                        <span className="block h-0.5 w-7 bg-gradient-to-r from-primary to-transparent rounded-full mt-1.5" />
+                      </div>
+                    </div>
+                    <ul className="space-y-2 text-slate-300">
+                      {siteConfig.services.slice(0, 6).map((srv) => (
+                        <li key={srv.slug}>
+                          <Link
+                            href={`/services/${srv.slug}`}
+                            className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          >
+                            <span className="truncate">{srv.title}</span>
+                            <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                          </Link>
+                        </li>
+                      ))}
+                      <li>
+                        <Link
+                          href="/services"
+                          className="inline-flex items-center gap-1 text-primary hover:underline font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>All Services</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Fallback Industries */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                        <Building2 className="w-3.5 h-3.5" />
+                      </span>
+                      <div>
+                        <span className="font-heading font-bold text-white text-sm block leading-none">
+                          Industries
+                        </span>
+                        <span className="block h-0.5 w-7 bg-gradient-to-r from-primary to-transparent rounded-full mt-1.5" />
+                      </div>
+                    </div>
+                    <ul className="space-y-2 text-slate-300">
+                      {siteConfig.industries.slice(0, 6).map((ind) => (
+                        <li key={ind.slug}>
+                          <Link
+                            href={`/industries/${ind.slug}`}
+                            className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          >
+                            <span className="truncate">{ind.name}</span>
+                            <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
+
+              {/* Column 3: Company */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-white/10 border border-white/15 text-white flex items-center justify-center shrink-0">
+                    <Users className="w-3.5 h-3.5" />
+                  </span>
+                  <div>
+                    <span className="font-heading font-bold text-white text-sm block leading-none">
+                      Company
+                    </span>
+                    <span className="block h-0.5 w-7 bg-gradient-to-r from-white/70 to-transparent rounded-full mt-1.5" />
+                  </div>
+                </div>
+                <ul className="space-y-2 text-slate-300">
+                  {flatItems.length > 0 ? (
+                    flatItems.slice(0, 6).map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          href={item.url || "/"}
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span className="truncate">{item.label}</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                    ))
+                  ) : (
+                    <>
+                      <li>
+                        <Link
+                          href="/about"
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>About {companyName}</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/industries"
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>Industries</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/free-audit"
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>Free Growth Audit</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href={bookingUrl}
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>Book a Strategy Call</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/contact"
+                          className="group flex items-center justify-between gap-2 hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <span>Contact Us</span>
+                          <ChevronRight className="w-3 h-3 text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </Link>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
             </div>
 
-            {/* Column 3: Core Industries (Top 5) */}
-            <div className="space-y-2.5">
-              <span className="font-heading font-bold text-white text-xs uppercase tracking-wider block">
-                Industries
-              </span>
-              <ul className="space-y-2 text-slate-300">
-                {siteConfig.industries.slice(0, 5).map((ind) => (
-                  <li key={ind.slug}>
-                    <Link
-                      href={`/industries/${ind.slug}`}
-                      className="hover:text-white transition-colors block truncate font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {ind.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            {/* 4-Item Trust Highlights Bar */}
+            <div className="pt-6 border-t border-white/10 grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-4">
+              {trustItems.map((item, idx) => {
+                const TrustIcon = [ShieldCheck, Zap, Lock, Headphones][idx % 4] ?? ShieldCheck;
+                return (
+                  <div key={idx} className="flex items-start gap-2.5">
+                    <TrustIcon className="w-4.5 h-4.5 text-white/90 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-[11.5px] font-bold text-white leading-snug">
+                        {item.title}
+                      </div>
+                      <div className="text-[10.5px] text-slate-300/85">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </>
-        )}
-
-        {/* Column 4: Company & Quick Actions */}
-        <div className="space-y-2.5 col-span-2 lg:col-span-1">
-          <span className="font-heading font-bold text-white text-xs uppercase tracking-wider block">
-            Company
-          </span>
-          <ul className="space-y-2 text-slate-300">
-            {flatItems.length > 0 ? (
-              flatItems.slice(0, 5).map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.url || "/"}
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))
-            ) : (
-              <>
-                <li>
-                  <Link
-                    href="/about"
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    About {companyName}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/industries"
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    Industries
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/free-audit"
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    Free Growth Audit
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={bookingUrl}
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    Book a Strategy Call
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/contact"
-                    className="hover:text-white transition-colors font-medium rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    Contact Us
-                  </Link>
-                </li>
-              </>
-            )}
-          </ul>
+          </div>
         </div>
       </div>
 
       {/* Single-Line Legal & Trust Bar */}
       <div className="border-t border-white/10 bg-black/25 py-4 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-300 text-center sm:text-left">
+        <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-300 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
             <span className="font-medium text-slate-200">
               {copyrightText || `© ${new Date().getFullYear()} ${legalName}. All rights reserved.`}

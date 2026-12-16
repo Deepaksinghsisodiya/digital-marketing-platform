@@ -141,14 +141,14 @@ export const PricingBlock: React.FC<PricingBlockProps> = ({ block }) => {
   };
 
   return (
-    <section className="py-20 sm:py-28 relative overflow-hidden bg-slate-50/70 border-y border-slate-200/80">
+    <section className="py-6 sm:py-8 lg:py-10 relative overflow-hidden bg-slate-50/70 border-y border-slate-200/80">
       {/* Background glow accents */}
       <div
         aria-hidden="true"
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/5 blur-[160px] rounded-full pointer-events-none"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <SectionHeading
           eyebrow="Commercial Retainers & SLA"
           title={sectionTitle}

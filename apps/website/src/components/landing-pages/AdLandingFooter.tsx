@@ -20,7 +20,7 @@ export function AdLandingFooter({ platform = "google", settings }: AdLandingFoot
 
   return (
     <footer className="w-full border-t border-slate-200 bg-slate-50 text-slate-600 text-xs py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-[1270px] mx-auto space-y-6">
         {/* Compliance Disclaimer */}
         <div className="p-4 rounded-xl bg-white border border-slate-200/80 text-[11px] leading-relaxed text-slate-500">
           <div className="flex items-start gap-2">

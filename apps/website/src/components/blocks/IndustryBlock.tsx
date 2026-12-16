@@ -113,8 +113,8 @@ export const IndustryBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     industries[Math.min(selectedIdx, industries.length - 1)] ?? DEFAULT_INDUSTRIES[0]!;
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-200/80 text-slate-900 w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-6 sm:py-8 lg:py-10 bg-white border-t border-slate-200/80 text-slate-900 w-full">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-8 sm:mb-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-primary/10 text-primary border border-primary/20">

@@ -3,49 +3,62 @@
 import React, { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
-import { motion } from "framer-motion";
 import type { CmsBlock } from "../../lib/cms";
 import {
   ArrowRight,
+  ArrowUpRight,
+  ArrowDownRight,
   ChevronLeft,
   ChevronRight,
   Pause,
   Play,
+  Star,
+  Globe,
+  BarChart2,
+  ShieldCheck,
+  Target,
+  Search,
+  Share2,
+  BarChart3,
 } from "lucide-react";
 import { MagneticButton } from "../motion/MagneticButton";
+import { type HeroMetricConfig } from "../home/HeroResultsVisual";
 import { InstantAuditModal } from "../home/InstantAuditModal";
+import { useReducedMotion } from "../motion/useReducedMotion";
 
-export type HeroLayoutVariant = "split-clean-media" | "centered-editorial";
+export type HeroLayoutVariant = "split-dashboard" | "split-clean-media" | "centered-editorial";
 export type HeroHeightMode = "screen" | "compact";
 export type HeroSurfaceTheme = "light" | "tinted" | "dark";
 
-export interface HeroSlide {
+export interface HeroSlide extends HeroMetricConfig {
   id?: string;
   enabled?: boolean;
   tag?: string;
+  eyebrow?: string;
   tabLabel?: string;
   headline: string;
   headlineHighlightWords?: number;
-  subheadline?: string;
+  subheadline: string;
   primaryCtaText?: string;
   primaryCtaLink?: string;
   secondaryCtaText?: string;
   secondaryCtaLink?: string;
   imageUrl?: string;
   imageAlt?: string;
+  imageBadge?: string;
   overlayOpacity?: number;
   showQuickAudit?: boolean;
   auditPlaceholder?: string;
   auditButtonText?: string;
-  metricTitle?: string;
-  metricValue?: string;
-  metricLabel?: string;
-  metricDelta?: string;
+  urgencyText?: string;
+  ratingText?: string;
+  socialProofText?: string;
+  trustBadges?: string[];
 }
 
-function renderHighlightedHeadline(headline: string, highlightWords = 0) {
+function renderHighlightedHeadline(headline: string, highlightWords = 1, isDark = false) {
   const words = headline.trim().split(/\s+/);
-  if (!highlightWords || words.length < highlightWords + 3) {
+  if (highlightWords <= 0 || words.length < Math.max(5, highlightWords + 3)) {
     return headline;
   }
   const splitAt = words.length - highlightWords;
@@ -54,14 +67,42 @@ function renderHighlightedHeadline(headline: string, highlightWords = 0) {
   return (
     <>
       {leading}{" "}
-      <span className="text-primary">{trailing}</span>
+      <span className="relative inline-block">
+        <span>{trailing}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 180 12"
+          fill="none"
+          preserveAspectRatio="none"
+          className={`absolute -bottom-1.5 left-0 w-full h-2.5 pointer-events-none ${
+            isDark ? "text-accent" : "text-primary"
+          }`}
+        >
+          <path
+            d="M3 8.5C45 3.5 115 2.5 177 7.5"
+            stroke="currentColor"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
     </>
   );
 }
 
+const SERVICE_MINI_STRIP = [
+  { label: "SEO", icon: Search },
+  { label: "Paid Ads", icon: Target },
+  { label: "Social Media", icon: Share2 },
+  { label: "Conversion", icon: BarChart3 },
+];
+
 export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
   const { content } = block;
+  const isReduced = useReducedMotion();
   const uid = useId().replace(/:/g, "");
+  const areaGradId = `hero-stripe-area-${uid}`;
+  const lineGradId = `hero-stripe-line-${uid}`;
 
   let rawSlides: HeroSlide[] = [];
 
@@ -73,7 +114,8 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     rawSlides = [
       {
         id: "slide-1",
-        tag: (content.tag as string) || "",
+        tag: (content.tag as string) || (content.eyebrow as string) || "",
+        tabLabel: (content.tabLabel as string) || "",
         headline: content.headline as string,
         headlineHighlightWords:
           typeof content.headlineHighlightWords === "number"
@@ -86,24 +128,40 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
         secondaryCtaLink: (content.secondaryCtaLink as string) || "",
         imageUrl: (content.imageUrl as string) || "",
         imageAlt: (content.imageAlt as string) || (content.headline as string),
-        overlayOpacity: typeof content.overlayOpacity === "number" ? content.overlayOpacity : 0.5,
+        imageBadge: (content.imageBadge as string) || "",
         showQuickAudit: content.showQuickAudit as boolean | undefined,
         auditPlaceholder: (content.auditPlaceholder as string) || "",
         auditButtonText: (content.auditButtonText as string) || "",
+        urgencyText: (content.urgencyText as string) || "",
+        ratingText: (content.ratingText as string) || "",
+        socialProofText: (content.socialProofText as string) || "",
+        trustBadges: Array.isArray(content.trustBadges)
+          ? (content.trustBadges as string[])
+          : undefined,
         metricTitle: (content.metricTitle as string) || "",
-        metricValue: (content.metricValue as string) || "",
+        metricBadge: (content.metricBadge as string) || "",
         metricLabel: (content.metricLabel as string) || "",
+        metricValue: (content.metricValue as string) || "",
         metricDelta: (content.metricDelta as string) || "",
+        metricSubtitle: (content.metricSubtitle as string) || "",
+        metricFooterNote: (content.metricFooterNote as string) || "",
+        stat1Label: (content.stat1Label as string) || "",
+        stat1Value: (content.stat1Value as string) || "",
+        stat1Sub: (content.stat1Sub as string) || "",
+        stat2Label: (content.stat2Label as string) || "",
+        stat2Value: (content.stat2Value as string) || "",
+        stat2Sub: (content.stat2Sub as string) || "",
       },
     ];
   }
 
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [auditDomain, setAuditDomain] = useState("");
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
   const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [isManualPaused, setIsManualPaused] = useState(false);
-
+  const showHeroUrgency = block.settings?.showHeroUrgency !== false;
   const showInstantAuditModal = block.settings?.showInstantAuditModal !== false;
   const layoutVariant = ((block.settings?.layoutVariant || content?.layoutVariant || "split-clean-media") as HeroLayoutVariant);
   const heightMode = ((block.settings?.heightMode || content?.heightMode || "screen") as HeroHeightMode);
@@ -147,24 +205,25 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
       ? parsedInterval < 100
         ? parsedInterval * 1000
         : parsedInterval
-      : 4000;
+      : 3000;
 
   useEffect(() => {
     if (!autoplayEnabled) return;
     const timer = setInterval(() => {
       if (emblaApi) {
         emblaApi.scrollNext();
+      } else {
+        setSelectedIndex((prev) => (prev + 1) % rawSlides.length);
       }
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [autoplayEnabled, emblaApi, intervalMs]);
+  }, [autoplayEnabled, emblaApi, intervalMs, rawSlides.length]);
 
   if (rawSlides.length === 0) {
     return null;
   }
 
   const safeIndex = selectedIndex < rawSlides.length ? selectedIndex : 0;
-  const slide = rawSlides[safeIndex]!;
 
   const goToSlide = (targetIdx: number) => {
     const normalized = ((targetIdx % rawSlides.length) + rawSlides.length) % rawSlides.length;
@@ -195,21 +254,13 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
     surfaceTheme === "dark"
       ? "bg-slate-950 text-white border-b border-slate-800"
       : surfaceTheme === "tinted"
-        ? "bg-gradient-to-b from-primary/[0.03] via-white to-white text-slate-900 border-b border-slate-200/60"
-        : "bg-white text-slate-900 border-b border-slate-200/60";
+        ? "bg-gradient-to-b from-primary/[0.04] via-white to-white text-slate-900 border-b border-slate-200/80"
+        : "bg-white text-slate-900 border-b border-slate-200/80";
 
   const heightClass =
     heightMode === "compact"
-      ? "py-4 sm:py-6"
-      : "lg:min-h-[calc(100vh-104px)]";
-
-  const hasValidImage =
-    typeof slide.imageUrl === "string" &&
-    !slide.imageUrl.startsWith("blob:") &&
-    !imgErrors[safeIndex];
-  const hasMetric = Boolean(
-    slide.metricValue?.trim() || slide.metricTitle?.trim(),
-  );
+      ? "py-0"
+      : "";
 
   return (
     <section
@@ -218,298 +269,451 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
         if (e.key === "ArrowRight") nextSlide();
         if (e.key === "ArrowLeft") prevSlide();
       }}
-      className={`relative w-full overflow-x-clip ${sectionThemeClass} ${heightClass} flex flex-col`}
+      className={`relative w-full overflow-x-clip ${sectionThemeClass} ${heightClass} flex flex-col justify-between`}
     >
+      {/* Subtle Hairline Grid (No AI Glow Blobs) */}
       {showGridBackdrop && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 [background-size:72px_72px] opacity-25 ${
+          className={`pointer-events-none absolute inset-0 [background-size:72px_72px] opacity-60 ${
             isDarkTheme
-              ? "bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)]"
-              : "bg-[linear-gradient(to_right,rgba(15,23,42,0.01)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.01)_1px,transparent_1px)]"
+              ? "bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)]"
+              : "bg-[linear-gradient(to_right,rgba(15,23,42,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.025)_1px,transparent_1px)]"
           }`}
         />
       )}
 
-      <div ref={emblaRef} className="relative z-10 w-full flex-1 flex items-center overflow-hidden">
+      {/* Embla Infinite-Loop Smooth Horizontal Carousel Viewport */}
+      <div
+        ref={emblaRef}
+        className="relative z-10 w-full flex-1 flex items-center overflow-hidden"
+      >
         <div className="flex items-center w-full">
-          {rawSlides.map((s, idx) => {
-            const isActive = idx === safeIndex;
-            const tagText = s.tag || "";
+          {rawSlides.map((slide, slideIdx) => {
+            const tagText = slide.tag || slide.eyebrow || "";
             const isInvalidBlob =
-              typeof s.imageUrl === "string" && s.imageUrl.startsWith("blob:");
-            const imageUrl = !s.imageUrl || isInvalidBlob ? "" : s.imageUrl;
-            const hasValidImage =
-              Boolean(imageUrl) && !imgErrors[idx];
+              typeof slide.imageUrl === "string" && slide.imageUrl.startsWith("blob:");
+            const imageUrl = !slide.imageUrl || isInvalidBlob ? "" : slide.imageUrl;
+            const hasValidImage = Boolean(imageUrl) && !imgErrors[slideIdx];
+            const hasStats = Boolean(slide.stat1Value?.trim() || slide.stat2Value?.trim());
+            const showMetricsCard =
+              block.settings?.showMetricsCard === true &&
+              layoutVariant === "split-dashboard" &&
+              Boolean(slide.metricValue?.trim() || slide.metricTitle?.trim() || hasStats);
+            const hasMetrics = showMetricsCard;
+            const hasVisual = hasValidImage || hasMetrics;
+            const isCenteredLayout = layoutVariant === "centered-editorial" || !hasVisual;
+            const stat1Down = Boolean(slide.stat1Value?.trim().startsWith("-"));
+            const isActiveSlide = slideIdx === safeIndex;
+            const HeadingTag = slideIdx === 0 ? "h1" : "h2";
 
             return (
               <div
-                key={s.id || idx}
-                aria-hidden={!isActive}
-                className={`w-full shrink-0 transition-opacity duration-700 ${
-                  isActive ? "opacity-100" : "opacity-0 pointer-events-none"
+                key={slide.id || slideIdx}
+                aria-hidden={!isActiveSlide}
+                className={`w-full shrink-0 transition-opacity duration-500 ${
+                  isActiveSlide ? "opacity-100" : "opacity-35"
                 }`}
               >
-                <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-14 xl:py-20">
+                <div className="relative w-full max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center w-full">
+                    {/* Left Column: Clean Editorial Copy */}
+                    <div
+                      className={
+                        isCenteredLayout
+                          ? "lg:col-span-12 max-w-3xl mx-auto flex flex-col items-center text-center space-y-5"
+                          : "lg:col-span-6 relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left space-y-5"
+                      }
+                    >
+              {(tagText || slide.imageBadge) && (
+                <div className={`flex flex-wrap items-center gap-3 ${isCenteredLayout ? "justify-center" : "justify-center lg:justify-start"}`}>
+                  {tagText && (
+                    <span className={`text-[11px] font-bold uppercase tracking-[0.14em] ${
+                      isDarkTheme ? "text-slate-300" : "text-slate-600"
+                    }`}>
+                      {tagText}
+                    </span>
+                  )}
+                  <span className={`h-[2px] w-10 rounded-full ${isDarkTheme ? "bg-accent" : "bg-primary"}`} />
+                  {slide.imageBadge && (
+                    <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      isDarkTheme
+                        ? "bg-slate-800 text-slate-300"
+                        : "bg-slate-100 text-slate-600"
+                    }`}>
+                      {slide.imageBadge}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <HeadingTag className={`font-heading text-3xl min-[375px]:text-4xl sm:text-5xl lg:text-[52px] xl:text-[56px] 2xl:text-[62px] font-bold tracking-[-0.03em] leading-[1.08] max-w-xl xl:max-w-2xl ${
+                isDarkTheme ? "text-white" : "text-slate-950"
+              }`}>
+                {renderHighlightedHeadline(slide.headline, slide.headlineHighlightWords ?? 1, isDarkTheme)}
+              </HeadingTag>
+
+              {slide.subheadline && (
+                <p className={`text-sm sm:text-base md:text-[17px] max-w-xl leading-[1.65] font-normal ${
+                  isDarkTheme ? "text-slate-300" : "text-slate-600"
+                }`}>
+                  {slide.subheadline}
+                </p>
+              )}
+
+              {(slide.primaryCtaText || slide.secondaryCtaText) && (
+                <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1 w-full sm:w-auto ${
+                  isCenteredLayout ? "justify-center" : "justify-center lg:justify-start"
+                }`}>
+                  {slide.primaryCtaText && (
+                    <MagneticButton>
+                      <Link
+                        href={slide.primaryCtaLink || "/contact"}
+                        className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 transition-all w-full sm:w-auto cursor-pointer"
+                      >
+                        <span>{slide.primaryCtaText}</span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
+                      </Link>
+                    </MagneticButton>
+                  )}
+
+                  {slide.secondaryCtaText && (
+                    <Link
+                      href={slide.secondaryCtaLink || "/services"}
+                      className={`inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold shadow-2xs transition-all w-full sm:w-auto ${
+                        isDarkTheme
+                          ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
+                          : "bg-white hover:bg-slate-50 border-slate-300/90 hover:border-slate-400 text-slate-800 hover:text-primary"
+                      }`}
+                    >
+                      <Play className="w-3.5 h-3.5 text-primary fill-primary/15 shrink-0" />
+                      <span>{slide.secondaryCtaText}</span>
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {slide.showQuickAudit === true && block.settings?.showQuickAuditBar === true && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (showInstantAuditModal) {
+                      setAuditModalOpen(true);
+                    } else if (typeof window !== "undefined") {
+                      const targetUrl = auditDomain.trim()
+                        ? `/free-audit?url=${encodeURIComponent(auditDomain.trim())}`
+                        : "/free-audit";
+                      window.location.href = targetUrl;
+                    }
+                  }}
+                  className="w-full max-w-md pt-0.5"
+                >
+                  <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1.5 p-1.5 rounded-xl border shadow-xs focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/15 transition-all ${
+                    isDarkTheme
+                      ? "bg-slate-900 border-slate-700"
+                      : "bg-white border-slate-200/90"
+                  }`}>
+                    <div className="flex items-center gap-2 flex-1 px-2.5 min-w-0">
+                      <Globe className="w-4 h-4 text-slate-400 shrink-0" />
+                      <input
+                        type="text"
+                        value={auditDomain}
+                        onChange={(e) => setAuditDomain(e.target.value)}
+                        placeholder={slide.auditPlaceholder?.trim() || "Enter website URL (e.g. yoursite.com)"}
+                        aria-label="Website URL for free audit"
+                        className={`w-full bg-transparent text-xs border-0 outline-none focus:outline-none focus:ring-0 py-1.5 sm:py-1 ${
+                          isDarkTheme
+                            ? "text-white placeholder:text-slate-400"
+                            : "text-slate-800 placeholder:text-slate-400"
+                        }`}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    >
+                      <span>{slide.auditButtonText?.trim() || "Free Audit"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {block.settings?.showSocialProof === true &&
+              (slide.ratingText || slide.socialProofText || (showHeroUrgency && slide.urgencyText?.trim())) ? (
+                <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs ${
+                  isCenteredLayout ? "justify-center" : "justify-center lg:justify-start"
+                } ${isDarkTheme ? "text-slate-300" : "text-slate-500"}`}>
+                  {slide.ratingText && (
+                    <div className={`inline-flex items-center gap-1.5 font-semibold ${
+                      isDarkTheme ? "text-white" : "text-slate-700"
+                    }`}>
+                      <div className="flex items-center text-amber-500">
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                      </div>
+                      <span>{slide.ratingText}</span>
+                    </div>
+                  )}
+                  {slide.ratingText && slide.socialProofText && (
+                    <span className={isDarkTheme ? "text-slate-600" : "text-slate-300"}>&bull;</span>
+                  )}
+                  {slide.socialProofText && <span>{slide.socialProofText}</span>}
+                  {showHeroUrgency && slide.urgencyText?.trim() && (
+                    <>
+                      {(slide.ratingText || slide.socialProofText) && (
+                        <span className={`${isDarkTheme ? "text-slate-600" : "text-slate-300"} hidden sm:inline`}>&bull;</span>
+                      )}
+                      <span className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium ${
+                        isDarkTheme ? "text-emerald-300" : "text-slate-600"
+                      }`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                        {slide.urgencyText.trim()}
+                      </span>
+                    </>
+                  )}
+                </div>
+              ) : (
+                !isCenteredLayout && (
                   <div
-                    className={`grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center`}
+                    className={`grid grid-cols-2 sm:grid-cols-4 sm:divide-x gap-y-3 sm:gap-y-0 pt-2 w-full max-w-md ${
+                      isDarkTheme ? "sm:divide-slate-800" : "sm:divide-slate-200"
+                    }`}
                   >
-                    {layoutVariant === "centered-editorial" ? (
-                      <>
-                        <div className="lg:col-span-12 max-w-3xl mx-auto text-center">
-                          {tagText && (
-                            <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full text-[10px] font-semibold tracking-wider border mb-8 ${
-                              isDarkTheme
-                                ? "text-accent bg-accent/10 border-accent/20"
-                                : "text-primary bg-primary/5 border-primary/10"
-                            }`}>
-                              {tagText}
-                            </span>
-                          )}
+                    {SERVICE_MINI_STRIP.map((item) => {
+                      const StripIcon = item.icon;
+                      return (
+                        <div
+                          key={item.label}
+                          className="flex flex-col items-center text-center gap-1.5 px-2 first:pl-0"
+                        >
+                          <StripIcon
+                            className={`w-4.5 h-4.5 ${
+                              isDarkTheme ? "text-accent" : "text-primary"
+                            }`}
+                          />
+                          <span
+                            className={`text-[11px] font-semibold whitespace-nowrap ${
+                              isDarkTheme ? "text-slate-300" : "text-slate-700"
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              )}
+            </div>
 
-                          <h1 className={`font-heading text-4xl sm:text-5xl md:text-[56px] lg:text-[64px] xl:text-[72px] font-bold tracking-[-0.025em] leading-[1.1] mb-8 ${
-                            isDarkTheme ? "text-white" : "text-slate-950"
-                          }`}>
-                            {renderHighlightedHeadline(
-                              s.headline,
-                              s.headlineHighlightWords ?? 0,
-                            )}
-                          </h1>
-
-                          {s.subheadline && (
-                            <p className={`text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-[1.75] font-normal mb-12 ${
-                              isDarkTheme ? "text-slate-300" : "text-slate-600"
-                            }`}>
-                              {s.subheadline}
-                            </p>
-                          )}
-
-                          {(s.primaryCtaText || s.secondaryCtaText) && (
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-6 mt-4">
-                              {s.primaryCtaText && (
-                                <MagneticButton>
-                                  <Link
-                                    href={s.primaryCtaLink || "/contact"}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-8 py-4 text-base font-semibold text-primary-foreground shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 transition-all w-full sm:w-auto cursor-pointer"
-                                  >
-                                    <span>{s.primaryCtaText}</span>
-                                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
-                                  </Link>
-                                </MagneticButton>
+          {/* Right / Bottom Visual Column */}
+          {hasVisual && (
+            <div
+              className={
+                layoutVariant === "centered-editorial"
+                  ? "lg:col-span-12 relative pt-2 sm:pt-4"
+                  : "lg:col-span-6 relative py-2 sm:py-4"
+              }
+            >
+                {hasMetrics ? (
+                  <div className="relative mx-auto max-w-xl 2xl:max-w-[620px]">
+                    {/* Clean Grounded Editorial Showcase Card (No AI Glassmorphism / Halo) */}
+                    <div className={`rounded-2xl border overflow-hidden shadow-md ${
+                      isDarkTheme
+                        ? "bg-slate-900 border-slate-800"
+                        : "bg-white border-slate-200"
+                    }`}>
+                      {/* Top Editorial Image */}
+                      <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
+                        {hasValidImage ? (
+                          <img
+                            src={imageUrl}
+                            alt={slide.imageAlt || slide.metricTitle || slide.headline}
+                            onError={() => setImgErrors((prev) => ({ ...prev, [slideIdx]: true }))}
+                            className="w-full h-full object-cover object-center"
+                          />
+                        ) : (
+                          <img
+                            src="/images/hero-bg.jpg"
+                            alt={slide.imageAlt || slide.metricTitle || slide.headline}
+                            className="w-full h-full object-cover object-center"
+                          />
+                        )}
+                        {(slide.metricTitle || slide.metricBadge) && (
+                          <>
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/20 to-transparent pointer-events-none" />
+                            <div className="absolute bottom-3 inset-x-4 flex items-center justify-between gap-2">
+                              {slide.metricTitle && (
+                                <span className="text-xs font-semibold text-white truncate">
+                                  {slide.metricTitle}
+                                </span>
                               )}
-
-                              {s.secondaryCtaText && (
-                                <Link
-                                  href={s.secondaryCtaLink || "/services"}
-                                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-8 py-4 text-base font-semibold shadow-xs transition-all w-full sm:w-auto ${
-                                    isDarkTheme
-                                      ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
-                                      : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-800 hover:text-primary"
-                                  }`}
-                                >
-                                  <span>{s.secondaryCtaText}</span>
-                                </Link>
+                              {slide.metricBadge && (
+                                <span className="hidden min-[380px]:inline-flex px-2.5 py-0.5 rounded-md bg-white/95 text-[11px] font-semibold text-slate-900 shrink-0 ml-auto">
+                                  {slide.metricBadge}
+                                </span>
                               )}
                             </div>
-                          )}
+                          </>
+                        )}
+                      </div>
 
-                          {s.showQuickAudit === true && showInstantAuditModal && (
-                            <button
-                              type="button"
-                              onClick={() => setAuditModalOpen(true)}
-                              className={`mt-8 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
-                                isDarkTheme
-                                  ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-                                  : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
-                              }`}
-                            >
-                              <span>{s.auditButtonText?.trim() || "Free Website Audit"}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          )}
+                      {/* Structured Financial / Analytics Strip */}
+                      <div className={`p-5 sm:p-6 space-y-4 ${
+                        isDarkTheme ? "bg-slate-900" : "bg-white"
+                      }`}>
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <div>
+                            {slide.metricLabel && (
+                              <span className={`text-[11px] uppercase font-semibold tracking-wider block ${
+                                isDarkTheme ? "text-slate-400" : "text-slate-500"
+                              }`}>
+                                {slide.metricLabel}
+                              </span>
+                            )}
+                            <div className="flex items-baseline gap-2.5 mt-1">
+                              {slide.metricValue && (
+                                <span className={`font-heading text-3xl sm:text-[34px] font-bold tabular-nums tracking-tight ${
+                                  isDarkTheme ? "text-white" : "text-slate-950"
+                                }`}>
+                                  {slide.metricValue}
+                                </span>
+                              )}
+                              {slide.metricDelta && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
+                                  <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
+                                  {slide.metricDelta}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <BarChart2 className="w-5 h-5 text-slate-400 hidden sm:block" />
                         </div>
 
-                        {hasValidImage && (
-                          <div className="lg:col-span-12 mt-12 sm:mt-16 lg:mt-0">
-                            <div className="relative w-full aspect-[16/9] max-w-4xl mx-auto rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-100">
-                              <img
-                                src={imageUrl}
-                                alt={s.imageAlt || s.headline}
-                                onError={() =>
-                                  setImgErrors((prev) => ({
-                                    ...prev,
-                                    [idx]: true,
-                                  }))
-                                }
-                                className="w-full h-full object-cover object-center"
-                              />
-                            </div>
+                        {/* Crisp Hairline-Divided Sub-Metrics */}
+                        {hasStats && (
+                          <div className={`grid grid-cols-1 min-[380px]:grid-cols-2 divide-y min-[380px]:divide-y-0 min-[380px]:divide-x rounded-xl border ${
+                            isDarkTheme
+                              ? "border-slate-800 divide-slate-800 bg-slate-950/60"
+                              : "border-slate-200 divide-slate-200 bg-slate-50/60"
+                          }`}>
+                            {slide.stat1Value && (
+                              <div className="p-3.5">
+                                {slide.stat1Label && (
+                                  <span className={`text-[11px] font-medium block ${
+                                    isDarkTheme ? "text-slate-400" : "text-slate-500"
+                                  }`}>
+                                    {slide.stat1Label}
+                                  </span>
+                                )}
+                                <div className="flex items-center gap-1 mt-1">
+                                  <span className={`font-heading text-lg font-bold tabular-nums ${
+                                    isDarkTheme ? "text-white" : "text-slate-950"
+                                  }`}>
+                                    {slide.stat1Value}
+                                  </span>
+                                  {stat1Down ? (
+                                    <ArrowDownRight className="w-4 h-4 text-primary" />
+                                  ) : (
+                                    <ArrowUpRight className="w-4 h-4 text-primary" />
+                                  )}
+                                </div>
+                                {slide.stat1Sub && (
+                                  <span className={`text-[11px] block truncate mt-0.5 ${
+                                    isDarkTheme ? "text-slate-400" : "text-slate-500"
+                                  }`}>
+                                    {slide.stat1Sub}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {slide.stat2Value && (
+                              <div className="p-3.5">
+                                {slide.stat2Label && (
+                                  <span className={`text-[11px] font-medium block ${
+                                    isDarkTheme ? "text-slate-400" : "text-slate-500"
+                                  }`}>
+                                    {slide.stat2Label}
+                                  </span>
+                                )}
+                                <div className="flex items-center gap-1 mt-1">
+                                  <span className={`font-heading text-lg font-bold tabular-nums ${
+                                    isDarkTheme ? "text-white" : "text-slate-950"
+                                  }`}>
+                                    {slide.stat2Value}
+                                  </span>
+                                  <ArrowUpRight className="w-4 h-4 text-primary" />
+                                </div>
+                                {slide.stat2Sub && (
+                                  <span className={`text-[11px] block truncate mt-0.5 ${
+                                    isDarkTheme ? "text-slate-400" : "text-slate-500"
+                                  }`}>
+                                    {slide.stat2Sub}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         )}
-                      </>
-                    ) : (
-                      <>
-                        {/* Left: Editorial Copy */}
-                        <div className="lg:col-span-6 flex flex-col justify-center lg:text-left space-y-10 lg:space-y-12">
-                          {tagText && (
-                            <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full text-[10px] font-semibold tracking-wider border mb-6 ${
-                              isDarkTheme
-                                ? "text-accent bg-accent/10 border-accent/20"
-                                : "text-primary bg-primary/5 border-primary/10"
-                            }`}>
-                              {tagText}
-                            </span>
-                          )}
 
-                          <h1 className={`font-heading text-3xl sm:text-4xl md:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.025em] leading-[1.1] mb-8 ${
-                            isDarkTheme ? "text-white" : "text-slate-950"
+                        {slide.metricSubtitle && (
+                          <div className={`pt-3 border-t flex items-center justify-between text-xs ${
+                            isDarkTheme
+                              ? "border-slate-800 text-slate-400"
+                              : "border-slate-100 text-slate-500"
                           }`}>
-                            {renderHighlightedHeadline(
-                              s.headline,
-                              s.headlineHighlightWords ?? 0,
-                            )}
-                          </h1>
-
-                          {s.subheadline && (
-                            <p className={`text-sm sm:text-base md:text-lg max-w-xl leading-[1.75] font-normal mb-10 ${
-                              isDarkTheme ? "text-slate-300" : "text-slate-600"
+                            <span className={`inline-flex items-center gap-1.5 font-medium ${
+                              isDarkTheme ? "text-slate-200" : "text-slate-700"
                             }`}>
-                              {s.subheadline}
-                            </p>
-                          )}
-
-                          {(s.primaryCtaText || s.secondaryCtaText) && (
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 mt-4">
-                              {s.primaryCtaText && (
-                                <MagneticButton>
-                                  <Link
-                                    href={s.primaryCtaLink || "/contact"}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-8 py-4 text-base font-semibold text-primary-foreground shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30 transition-all w-full sm:w-auto cursor-pointer"
-                                  >
-                                    <span>{s.primaryCtaText}</span>
-                                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 shrink-0" />
-                                  </Link>
-                                </MagneticButton>
-                              )}
-
-                              {s.secondaryCtaText && (
-                                <Link
-                                  href={s.secondaryCtaLink || "/services"}
-                                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-8 py-4 text-base font-semibold shadow-xs transition-all w-full sm:w-auto ${
-                                    isDarkTheme
-                                      ? "bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-slate-500 text-white"
-                                      : "bg-white hover:bg-slate-50 border-slate-200/90 hover:border-slate-300 text-slate-800 hover:text-primary"
-                                  }`}
-                                >
-                                  <span>{s.secondaryCtaText}</span>
-                                </Link>
-                              )}
-                            </div>
-                          )}
-
-                          {s.showQuickAudit === true && showInstantAuditModal && (
-                            <button
-                              type="button"
-                              onClick={() => setAuditModalOpen(true)}
-                              className={`mt-8 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-sm font-semibold transition-colors ${
-                                isDarkTheme
-                                  ? "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
-                                  : "border-slate-200/90 text-slate-800 hover:bg-slate-50 hover:border-slate-300"
-                              }`}
-                            >
-                              <span>{s.auditButtonText?.trim() || "Free Website Audit"}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Right: Image */}
-                        {hasValidImage || hasMetric ? (
-                          <div className="lg:col-span-6 relative">
-                            {hasMetric ? (
-                              <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl ${
-                                isDarkTheme ? "bg-slate-900" : "bg-white"
-                              }`}>
-                                {hasValidImage && (
-                                  <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
-                                    <img
-                                      src={imageUrl}
-                                      alt={s.imageAlt || s.headline}
-                                      onError={() =>
-                                        setImgErrors((prev) => ({
-                                          ...prev,
-                                          [idx]: true,
-                                        }))
-                                      }
-                                      className="w-full h-full object-cover object-center"
-                                    />
-                                    {(s.metricTitle || s.metricValue) && (
-                                      <>
-                                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/50 via-[#0F172A]/10 to-transparent pointer-events-none" />
-                                        <div className="absolute bottom-6 inset-x-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6">
-                                          {s.metricTitle && (
-                                            <span className="text-xs font-semibold text-white truncate">
-                                              {s.metricTitle}
-                                            </span>
-                                          )}
-                                          {s.metricValue && (
-                                            <span className="text-sm sm:text-base font-bold text-white tabular-nums">
-                                              {s.metricValue}
-                                            </span>
-                                          )}
-                                        </div>
-                                      </>
-                                    )}
-                                  </div>
-                                )}
-                                <div className="mt-6 p-6">
-                                  <div className="flex items-baseline justify-between gap-3">
-                                    <div>
-                                      {s.metricLabel && (
-                                        <span className={`text-[10px] uppercase font-semibold tracking-wider block ${
-                                          isDarkTheme ? "text-slate-400" : "text-slate-500"
-                                        }`}>
-                                          {s.metricLabel}
-                                        </span>
-                                      )}
-                                      <div className="flex items-baseline gap-2.5 mt-1">
-                                        {s.metricValue && (
-                                          <span className={`font-heading text-3xl sm:text-[34px] font-bold tabular-nums tracking-tight ${
-                                            isDarkTheme ? "text-white" : "text-slate-950"
-                                          }`}>
-                                            {s.metricValue}
-                                          </span>
-                                        )}
-                                        {s.metricDelta && (
-                                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-semibold">
-                                            <ArrowRight className="w-3.5 h-3.5 mr-0.5" />
-                                            {s.metricDelta}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-100">
-                                <img
-                                  src={imageUrl}
-                                  alt={s.imageAlt || s.headline}
-                                  onError={() =>
-                                    setImgErrors((prev) => ({
-                                      ...prev,
-                                      [idx]: true,
-                                    }))
-                                  }
-                                  className="w-full h-full object-cover object-center"
-                                />
-                              </div>
+                              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                              <span>{slide.metricSubtitle}</span>
+                            </span>
+                            {slide.metricFooterNote && (
+                              <span className="text-[11px] text-slate-400">
+                                {slide.metricFooterNote}
+                              </span>
                             )}
                           </div>
-                        ) : null}
-                      </>
-                    )}
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  hasValidImage && (
+                    <div className="relative w-full">
+                      {/* Diagonal Accent Ribbon along the Cut Edge (Desktop) */}
+                      {layoutVariant !== "centered-editorial" && (
+                        <div
+                          aria-hidden="true"
+                          className="hidden lg:block absolute -left-3 inset-y-4 w-16 bg-gradient-to-b from-primary/35 via-accent/25 to-primary/15 -skew-x-12 rounded-2xl pointer-events-none"
+                        />
+                      )}
+
+                      {/* Diagonal Split Photography Frame */}
+                      <div
+                        className={`relative aspect-[4/3] lg:aspect-[5/4] w-full overflow-hidden shadow-lg bg-slate-100 ${
+                          layoutVariant !== "centered-editorial"
+                            ? "rounded-2xl lg:rounded-l-none lg:rounded-r-3xl lg:[clip-path:polygon(14%_0%,100%_0%,100%_100%,0%_100%)]"
+                            : "rounded-2xl"
+                        }`}
+                      >
+                        <img
+                          src={imageUrl}
+                          alt={slide.imageAlt || slide.headline}
+                          onError={() => setImgErrors((prev) => ({ ...prev, [slideIdx]: true }))}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+                  )
+                )}
+            </div>
+          )}
                   </div>
                 </div>
               </div>
@@ -518,147 +722,87 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
         </div>
       </div>
 
+      {/* Minimal Left-Aligned Dots + Arrow Controls (Matching Reference Image) */}
       {isMultiSlide && (
-        <div className={`relative z-10 w-full border-t ${
-          isDarkTheme
-            ? "border-slate-800 bg-slate-950"
-            : "border-slate-200 bg-slate-50/60"
-        }`}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div
-              onMouseEnter={() => setIsHoverPaused(true)}
-              onMouseLeave={() => setIsHoverPaused(false)}
-              className="flex items-center justify-between gap-3 py-5"
-            >
-              <div className="hidden md:flex items-center gap-1 flex-1 min-w-0">
-                {rawSlides.map((s, i) => {
-                  const isActive = safeIndex === i;
-                  const titleText =
-                    s.tabLabel?.trim() || s.tag || s.headline || `Slide ${i + 1}`;
-
-                  return (
-                    <button
-                      key={s.id || i}
-                      type="button"
-                      onClick={() => goToSlide(i)}
-                      className={`relative text-left px-4 py-3 transition-colors cursor-pointer flex items-center gap-2.5 whitespace-nowrap ${
-                        isActive
-                          ? isDarkTheme
-                            ? "text-white font-semibold"
-                            : "text-slate-950 font-semibold"
-                          : isDarkTheme
-                            ? "text-slate-400 hover:text-slate-200 font-medium"
-                            : "text-slate-500 hover:text-slate-900 font-medium"
-                      }`}
-                    >
-                      {isActive && (
-                        <span className="absolute top-0 inset-x-0 h-[2px] bg-slate-200/60 dark:bg-slate-800" />
-                      )}
-                      {isActive && autoplayEnabled && (
-                        <motion.span
-                          key={`progress-${safeIndex}`}
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: intervalMs / 1000, ease: "linear" }}
-                          className="absolute top-0 inset-x-0 h-[2px] origin-left bg-primary z-10"
-                        />
-                      )}
-                      {isActive && !autoplayEnabled && (
-                        <span className="absolute top-0 inset-x-0 h-[2px] bg-primary z-10" />
-                      )}
-
-                      <span
-                        className={`text-[10px] font-mono tabular-nums ${
-                          isActive ? "text-primary font-bold" : "opacity-50"
-                        }`}
-                      >
-                        0{i + 1}
-                      </span>
-                      <span className="text-xs">{titleText}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex md:hidden items-center gap-2 py-2 flex-1">
-                <div className="flex items-center gap-1.5">
-                  {rawSlides.map((s, i) => {
-                    const isActive = safeIndex === i;
-                    return (
-                      <button
-                        key={s.id || i}
-                        type="button"
-                        onClick={() => goToSlide(i)}
-                        aria-label={`Go to slide ${i + 1}`}
-                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                          isActive
-                            ? "w-6 bg-primary"
-                            : isDarkTheme
-                              ? "w-1.5 bg-slate-700"
-                              : "w-1.5 bg-slate-300"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-                <span
-                  className={`ml-auto text-[10px] font-mono font-semibold tabular-nums ${
-                    isDarkTheme ? "text-slate-300" : "text-slate-600"
-                  }`}>
-                  0{safeIndex + 1} / 0{rawSlides.length}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1 shrink-0 py-2">
-                {content?.autoplay !== false && (
+        <div
+          onMouseEnter={() => setIsHoverPaused(true)}
+          onMouseLeave={() => setIsHoverPaused(false)}
+          className="relative z-10 w-full pb-6 sm:pb-8"
+        >
+          <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between lg:justify-start gap-6">
+            {/* Dots */}
+            <div className="flex items-center gap-2">
+              {rawSlides.map((s, i) => {
+                const isActive = safeIndex === i;
+                return (
                   <button
+                    key={s.id || i}
                     type="button"
-                    onClick={() => setIsManualPaused((prev) => !prev)}
-                    aria-label={isManualPaused ? "Resume autoplay" : "Pause autoplay"}
-                    className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-                      isDarkTheme
-                        ? "hover:bg-slate-800 text-slate-400 hover:text-white"
-                        : "hover:bg-slate-200/70 text-slate-500 hover:text-slate-900"
+                    onClick={() => goToSlide(i)}
+                    aria-label={`Go to slide ${i + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      isActive
+                        ? "w-2.5 bg-primary"
+                        : isDarkTheme
+                          ? "w-2 bg-slate-700 hover:bg-slate-500"
+                          : "w-2 bg-slate-300 hover:bg-slate-400"
                     }`}
-                  >
-                    {isManualPaused ? (
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                    ) : (
-                      <Pause className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                )}
+                  />
+                );
+              })}
+            </div>
 
+            {/* Circular Prev / Next / Pause Buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous slide"
+                className={`w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-colors cursor-pointer ${
+                  isDarkTheme
+                    ? "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                    : "bg-white border-slate-200 text-slate-600 hover:text-primary hover:border-primary/40"
+                }`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next slide"
+                className={`w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-colors cursor-pointer ${
+                  isDarkTheme
+                    ? "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                    : "bg-white border-slate-200 text-slate-600 hover:text-primary hover:border-primary/40"
+                }`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              {content?.autoplay !== false && (
                 <button
                   type="button"
-                  onClick={prevSlide}
-                  aria-label="Previous slide"
-                  className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                  onClick={() => setIsManualPaused((prev) => !prev)}
+                  aria-label={isManualPaused ? "Resume autoplay" : "Pause autoplay"}
+                  title={isManualPaused ? "Resume autoplay" : "Pause autoplay"}
+                  className={`w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs transition-colors cursor-pointer ${
                     isDarkTheme
-                      ? "hover:bg-slate-800 text-slate-400 hover:text-white"
-                      : "hover:bg-slate-200/70 text-slate-500 hover:text-slate-900"
+                      ? "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                      : "bg-white border-slate-200 text-slate-500 hover:text-primary hover:border-primary/40"
                   }`}
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  {isManualPaused ? (
+                    <Play className="w-3 h-3 fill-current" />
+                  ) : (
+                    <Pause className="w-3 h-3" />
+                  )}
                 </button>
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  aria-label="Next slide"
-                  className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
-                    isDarkTheme
-                      ? "hover:bg-slate-800 text-slate-400 hover:text-white"
-                      : "hover:bg-slate-200/70 text-slate-500 hover:text-slate-900"
-                  }`}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
+      {/* Screen-reader & SEO slide index when multi-slide */}
       {isMultiSlide && (
         <div className="sr-only">
           {rawSlides.map((s, i) => (
@@ -672,7 +816,7 @@ export const HeroBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
 
       <InstantAuditModal
         open={auditModalOpen}
-        domain=""
+        domain={auditDomain}
         onClose={() => setAuditModalOpen(false)}
       />
     </section>

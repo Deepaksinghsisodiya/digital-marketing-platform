@@ -64,8 +64,8 @@ export const StatsBlock: React.FC<{ block: CmsBlock }> = ({ block }) => {
       {/* Subtle background ambient glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[280px] bg-primary/5 blur-[100px] pointer-events-none rounded-full" />
 
-      {/* Unified max-w-7xl container with exact navbar padding (px-4 sm:px-6 lg:px-8) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+      {/* Unified max-w-[1270px] container with exact navbar padding (px-4 sm:px-6 lg:px-8) */}
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         {/* 100% Pure Responsive CSS Grid:
             - Mobile (< 640px): 1 clean full-width column (grid-cols-1) with comfortable padding and zero collision
             - Tablet (640px - 1023px): 2 balanced columns (sm:grid-cols-2)

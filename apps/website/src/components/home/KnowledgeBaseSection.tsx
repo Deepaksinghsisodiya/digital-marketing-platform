@@ -122,8 +122,8 @@ export const KnowledgeBaseSection: React.FC<{
   };
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-slate-50/70 border-t border-slate-200/80 w-full relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-6 sm:py-8 lg:py-10 bg-slate-50/70 border-t border-slate-200/80 w-full relative overflow-hidden">
+      <div className="max-w-[1270px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
           <div className="space-y-2.5">
