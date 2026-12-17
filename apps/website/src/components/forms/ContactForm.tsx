@@ -156,7 +156,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           service: service || "General Growth Inquiry",
           budget: budget || "Not Specified",
           ...(websiteUrl.trim() ? { websiteUrl: websiteUrl.trim() } : {}),
-          ...(message.trim() ? { notes: message.trim() } : {}),
+          ...(message.trim() ? { message: message.trim() } : {}),
           ...(utm.landingPageUrl ? { landingPageUrl: utm.landingPageUrl } : {}),
           ...(utm.gclid ? { gclid: utm.gclid } : {}),
           ...(utm.fbclid ? { fbclid: utm.fbclid } : {}),

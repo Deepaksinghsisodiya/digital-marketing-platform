@@ -186,7 +186,20 @@ public sealed class CmsService : ICmsService
             return (false, "Page not found.", null);
         }
 
-        var clientToken = Convert.FromBase64String(request.VersionToken);
+        if (string.IsNullOrWhiteSpace(request.VersionToken))
+        {
+            return (false, "VersionToken is required.", null);
+        }
+
+        byte[] clientToken;
+        try
+        {
+            clientToken = Convert.FromBase64String(request.VersionToken);
+        }
+        catch (FormatException)
+        {
+            return (false, "Invalid VersionToken format.", null);
+        }
         if (!page.Version.SequenceEqual(clientToken))
         {
             return (false, "Concurrency conflict (409): Page has been modified by another editor.", null);

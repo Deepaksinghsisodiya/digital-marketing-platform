@@ -27,7 +27,7 @@ public class IdentityPolicyUnitTests
         Permissions.All.ShouldContain(Permissions.TasksManage);
         Permissions.All.ShouldContain(Permissions.ThemesView);
         Permissions.All.ShouldContain(Permissions.ThemesManage);
-        Permissions.All.Count.ShouldBe(18);
+        Permissions.All.Count.ShouldBe(19);
     }
 
     [Fact]

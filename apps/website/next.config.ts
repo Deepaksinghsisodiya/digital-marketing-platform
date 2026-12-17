@@ -3,9 +3,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const devAdminOrigin =
+  process.env.NODE_ENV !== "production" ? " http://localhost:5173" : "";
 const cspFrameAncestors = process.env.CSP_FRAME_ANCESTORS
   ? `'self' ${process.env.CSP_FRAME_ANCESTORS}`
-  : "'self'";
+  : `'self'${devAdminOrigin}`;
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
